@@ -31,6 +31,20 @@
     "plugins": [
       "expo-font",
       "expo-router"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "e5d2a52a-7c21-450d-9c21-92b57021581a"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/e5d2a52a-7c21-450d-9c21-92b57021581a"
+    }
   }
 }
