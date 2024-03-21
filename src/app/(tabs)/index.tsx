@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   
 
   iconText: {
-    color: '#03c194', // Text color
+    color: ' stt', // Text color
     marginTop: 4, // Space between icon and text
     fontSize:13,
     fontFamily: 'InterBold',
