@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
+import React, { useState,useContext } from 'react';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { ImageBackground, StyleSheet, View, Text, TextInput, Pressable, TouchableOpacity, Image, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,25 +14,26 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import colors from '@utils/colors';
-import exampleImage from '@assets/favicon.png';
+import bannerImage from '@assets/bannerlogo.png';
+import { I18nContext } from '@app/_layout';
 
 function LogoTitle() {
-  const exampleImageUri = Image.resolveAssetSource(exampleImage).uri;
+  const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   return (
     <Image
-      style={{ width: 45, height: 45 }}
-      source={{ uri: exampleImageUri }}
+      style={{ width: 140, height:45 }}
+      source={{ uri: bannerImageUri }}
     />
   );
 }
 export default function HomeScreen() {
+  const i18n = useContext(I18nContext);
   const [text, setText] = useState('');
   const [showRecord, setShowRecord] = useState(false);
   const [recording, setRecording] = useState<Recording>();
   const [audioMetering, setAudioMetering] = useState<number[]>([]);
   const metering = useSharedValue(-100);
-  const exampleImageUri = Image.resolveAssetSource(exampleImage).uri;
+  const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
 
   const { height } = useWindowDimensions();
   async function startRecording() {
@@ -112,7 +113,7 @@ export default function HomeScreen() {
     <View style={[styles.page]}>
       <Stack.Screen
         options={{
-          headerStyle: { backgroundColor: 'lightgray' },
+          headerStyle: { backgroundColor: '#8bd3ca' },
           headerTintColor: '#fff',
           headerTitleStyle: {
             fontWeight: 'bold',
@@ -127,7 +128,7 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <Text
             style={styles.title}
-          > AI Text Simplify
+          > {i18n?.translate('aitextsimplify')}
           </Text>
         </View>
         <View style={styles.containerInput}>
@@ -161,7 +162,7 @@ export default function HomeScreen() {
     <Pressable onPress={() => setShowRecord(true)} style={styles.toolbar}>
       <Ionicons name="reorder-two-outline" size={32} color="#03c194" />
     </Pressable>
-    <Text style={styles.iconText}>Easy Read</Text>
+    <Text style={styles.iconText}>{i18n?.translate('easyread')}</Text>
   </View>
 
   {/* Icon and Text Container 2 */}
@@ -212,7 +213,7 @@ const styles = StyleSheet.create({
     // alignItems: 'center',
     // justifyContent: 'center',
     flex: 1,
-    backgroundColor: 'lightgray',
+    backgroundColor: '#8bd3ca',
   },
   image: {
     flex: 1.0,
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
 
   },
   containerInput: {
-    backgroundColor: 'transparent',
+    backgroundColor: 'white',
     flexDirection: 'row',
     alignItems: 'flex-end',
     borderWidth: 3,
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
     elevation: 7,
   },
   containerOutput: {
-    backgroundColor: 'transparent',
+    backgroundColor: 'white',
     flexDirection: 'row',
     alignItems: 'flex-end',
     borderWidth: 3,
@@ -312,9 +313,9 @@ const styles = StyleSheet.create({
     top: '10%',
   },
   title: {
-    color: 'black',
+    color: 'white',
     fontSize: 30,
-    backgroundColor:'lightgray',
+    backgroundColor:'#8bd3ca',
     fontFamily: 'InterSemi',
     letterSpacing: 3.0,
     paddingTop: 10
@@ -373,7 +374,7 @@ const styles = StyleSheet.create({
   
 
   iconText: {
-    color: ' stt', // Text color
+    color: 'black', // Text color
     marginTop: 4, // Space between icon and text
     fontSize:13,
     fontFamily: 'InterBold',
