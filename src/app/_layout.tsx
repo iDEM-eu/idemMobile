@@ -1,69 +1,94 @@
 import { Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, createContext } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-
+import { getLocales } from 'expo-localization';
+import { I18n } from 'i18n-js';
+import translations from '@utils/i18n';
 import {
-  useFonts,
-  Inter_900Black,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_400Regular,
+    useFonts,
+    Inter_900Black,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_400Regular,
 } from '@expo-google-fonts/inter';
 import {
-  AmaticSC_400Regular,
-  AmaticSC_700Bold,
+    AmaticSC_400Regular,
+    AmaticSC_700Bold,
 } from '@expo-google-fonts/amatic-sc';
 
 import * as SplashScreen from 'expo-splash-screen';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import AnimatedSplashScreen from '@/components/screen/AnimatedSplashScreen';
 
-
-
-// SplashScreen.preventAutoHideAsync();
-
-export default function RootLayout() {
-  const [appReady, setAppReady] = useState(false);
-  const [splashAnimationFinished, setSplashAnimationFinished] = useState(false);
-
-  const [fontsLoaded, fontError] = useFonts({
-    Inter: Inter_400Regular,
-    InterSemi: Inter_600SemiBold,
-    InterBold: Inter_700Bold,
-    InterBlack: Inter_900Black,
-
-    Amatic: AmaticSC_400Regular,
-    AmaticBold: AmaticSC_700Bold,
-  });
-
-  useEffect(() => {
-    if (fontsLoaded || fontError) {
-      // SplashScreen.hideAsync();
-      setAppReady(true);
-    }
-  }, [fontsLoaded, fontError]);
-
-  const showAnimatedSplash = !appReady || !splashAnimationFinished;
-  if (showAnimatedSplash) {
-    return (
-    
-      <AnimatedSplashScreen
-        onAnimationFinish={(isCancelled) => {
-          if (!isCancelled) {
-            setSplashAnimationFinished(true);
-          }
-        }}
-      />
-    );
+interface I18nType {
+    translate: (key: string) => string;
+    // Define other methods you use from i18n
   }
 
-  return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <Animated.View style={{ flex: 1 }} entering={FadeIn}>
-      <Stack>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-    </Stack>
-      </Animated.View>
-    </GestureHandlerRootView>
-  );
+// SplashScreen.preventAutoHideAsync();
+export const I18nContext = createContext<I18nType | null>(null);
+export default function RootLayout() {
+    const [appReady, setAppReady] = useState(false);
+    const [splashAnimationFinished, setSplashAnimationFinished] = useState(false);
+    const [fontsLoaded, fontError] = useFonts({
+        Inter: Inter_400Regular,
+        InterSemi: Inter_600SemiBold,
+        InterBold: Inter_700Bold,
+        InterBlack: Inter_900Black,
+
+        Amatic: AmaticSC_400Regular,
+        AmaticBold: AmaticSC_700Bold,
+    });
+
+    useEffect(() => {
+        if (fontsLoaded || fontError) {
+            // SplashScreen.hideAsync();
+            setAppReady(true);
+        }
+    }, [fontsLoaded, fontError]);
+    const [i18n, setI18n] = useState(new I18n(translations));
+
+    useEffect(() => {
+        // Your initialization code, e.g., setting locale
+
+        // Set the locale once at the beginning of your app.
+        if (getLocales()[0]) {
+            i18n.locale = getLocales()[0].languageCode ?? 'en';
+        }
+
+
+        // When a value is missing from a language it'll fall back to another language with the key present.
+        i18n.enableFallback = true;
+        setI18n(i18n);
+    }, []);
+    const showAnimatedSplash = !appReady || !splashAnimationFinished;
+
+
+
+    // To see the fallback mechanism uncomment the line below to force the app to use the Japanese language.
+    // i18n.locale = 'ja';
+    if (showAnimatedSplash) {
+        return (
+
+            <AnimatedSplashScreen
+                onAnimationFinish={(isCancelled) => {
+                    if (!isCancelled) {
+                        setSplashAnimationFinished(true);
+                    }
+                }}
+            />
+        );
+    }
+
+    return (
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <Animated.View style={{ flex: 1 }} entering={FadeIn}>
+            <I18nContext.Provider value={i18n}>
+                <Stack>
+                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                </Stack>
+                </I18nContext.Provider>
+            </Animated.View>
+        </GestureHandlerRootView>
+    );
 }
