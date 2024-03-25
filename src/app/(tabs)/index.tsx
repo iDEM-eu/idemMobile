@@ -122,7 +122,7 @@ export default function HomeScreen() {
           headerTitle: props => <LogoTitle {...props} />,
         }}
       />
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
    
 
         <View style={styles.header}>
@@ -141,19 +141,25 @@ export default function HomeScreen() {
           />
           {text.length > 0 ? (
 
-            <View style={styles.centeredIcon}>
+            <View style={styles.rightColumnBottom}>
               <Pressable onPress={() => setText('')}>
 
-                <Ionicons name="close-circle-outline" size={64} color="#03c194" />
+                <Ionicons name="close-circle-outline" size={48} color="#03c194" />
               </Pressable>
             </View>
           ) : (
-
-            <View style={styles.centeredIcon}>
+            <View style={[styles.rightColumn]}>
+    
               <Pressable onPress={() => setShowRecord(true)}>
-                <Ionicons name="mic-circle-outline" size={64} color="#03c194" />
+                <Ionicons name="mic-circle-outline" size={48} color="#03c194" />
               </Pressable>
-            </View>
+
+   
+                        <Pressable onPress={() => setShowRecord(true)}>
+                          <Ionicons name="camera-outline" size={48} color="#03c194" />
+                        </Pressable>
+
+                      </View>
           )}
         </View>
 <View style={styles.buttonsRow}>
@@ -221,23 +227,14 @@ const styles = StyleSheet.create({
 
   },
   containerInput: {
-    backgroundColor: 'white',
+    backgroundColor: '#fff',
     flexDirection: 'row',
-    alignItems: 'flex-end',
     borderWidth: 3,
     borderColor: 'dimgray',
     borderRadius: 10,
     marginLeft: 10,
     marginRight: 10,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.29,
-    shadowRadius: 4.65,
 
-    elevation: 7,
   },
   containerOutput: {
     backgroundColor: 'white',
@@ -249,15 +246,7 @@ const styles = StyleSheet.create({
     marginTop:20,
     marginLeft: 10,
     marginRight: 10,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.29,
-    shadowRadius: 4.65,
 
-    elevation: 7,
   },
   textInput: {
     flex: 1,
@@ -313,7 +302,7 @@ const styles = StyleSheet.create({
     top: '10%',
   },
   title: {
-    color: 'white',
+    color: '#000',
     fontSize: 30,
     backgroundColor:'#8bd3ca',
     fontFamily: 'InterSemi',
@@ -344,12 +333,12 @@ const styles = StyleSheet.create({
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
-      height: 3,
+      height: 8,
     },
-    shadowOpacity: 0.29,
-    shadowRadius: 4.65,
-
-    elevation: 7,
+    shadowOpacity: 0.44,
+    shadowRadius: 10.32,
+    
+    elevation: 10,
   },
   toolbar: {
     borderRadius: 50,
@@ -360,6 +349,8 @@ const styles = StyleSheet.create({
       width: 0,
       height: 3,
     },
+   alignItems: 'center', // Center align items horizontally in the container
+    flexDirection: 'column', // Stack items vertically
     shadowOpacity: 0.29,
     shadowRadius: 4.65,
 
@@ -378,11 +369,21 @@ const styles = StyleSheet.create({
     marginTop: 4, // Space between icon and text
     fontSize:13,
     fontFamily: 'InterBold',
-    alignItems: 'center', // Center align items horizontally in the container
-    flexDirection: 'column', // Stack items vertically
-    
+     
     // Any additional text styling (font size, etc.)
   },
-  
+  rightColumn: {
+    backgroundColor:'#fff',
+    flexDirection: 'column',
+    borderRadius:20,
+    marginVertical:10
+
+
+  },
+  rightColumnBottom:{
+    backgroundColor:'#fff',
+    flexDirection: 'column',
+    marginTop:'auto'
+  }
 
 });
