@@ -5,7 +5,7 @@ import { Tabs } from 'expo-router';
 
 export default function TabLayout() {
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: '#ff005a',tabBarActiveBackgroundColor: '#8bd3ca',tabBarInactiveBackgroundColor: '#8bd3ca' }}>
+    <Tabs screenOptions={{ tabBarActiveTintColor: '#000',tabBarActiveBackgroundColor: '#8bd3ca',tabBarInactiveBackgroundColor: '#8bd3ca' }}>
       <Tabs.Screen
         name="index"
         options={{
