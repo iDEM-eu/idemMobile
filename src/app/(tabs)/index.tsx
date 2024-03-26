@@ -113,7 +113,8 @@ export default function HomeScreen() {
     <View style={[styles.page]}>
       <Stack.Screen
         options={{
-          headerStyle: { backgroundColor: '#8bd3ca' },
+          headerStyle: { backgroundColor: '#8bd3ca'
+       },
           headerTintColor: '#fff',
           headerTitleStyle: {
             fontWeight: 'bold',
