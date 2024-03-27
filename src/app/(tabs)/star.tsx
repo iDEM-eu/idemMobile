@@ -3,11 +3,11 @@ import React from 'react';
 import { StyleSheet, View, Text} from 'react-native';
 
 
-export default function CameraScreen() {
+export default function StarScreen() {
     return (
 
         <View style={styles.container}>
-           <Text>Camera</Text>
+           <Text>Saved Stars</Text>
              <StatusBar style="auto" />
         </View>
       );
