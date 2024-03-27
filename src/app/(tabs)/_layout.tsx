@@ -5,7 +5,7 @@ import { Tabs } from 'expo-router';
 
 export default function TabLayout() {
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: '#000',tabBarActiveBackgroundColor: '#8bd3ca',tabBarInactiveBackgroundColor: '#8bd3ca' }}>
+    <Tabs screenOptions={{ tabBarActiveTintColor: '#48cee1',tabBarActiveBackgroundColor: '#f3f2fa',tabBarInactiveBackgroundColor: '#f3f2fa' }}>
       <Tabs.Screen
         name="index"
         options={{
@@ -14,10 +14,10 @@ export default function TabLayout() {
         }}
       />
       < Tabs.Screen
-        name="camera"
+        name="star"
         options={{
-          title: 'Camera',
-          tabBarIcon: ({ color }) => <FontAwesome size={28} name="camera" color={color} />,
+          title: 'Favourites',
+          tabBarIcon: ({ color }) => <FontAwesome size={28} name="star" color={color} />,
         }}
       />
       <Tabs.Screen
