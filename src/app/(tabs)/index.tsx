@@ -1,5 +1,5 @@
 import { Link, Stack, router } from 'expo-router';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, StyleSheet, SafeAreaView, Pressable, Image, TextInput, useWindowDimensions, Button } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -7,11 +7,57 @@ import bannerImage from '@assets/bannerlogo.png';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { I18nContext } from '@app/_layout';
+import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
+import { Audio } from "expo-av";
+Audio.setAudioModeAsync({
+  allowsRecordingIOS: false,
+  staysActiveInBackground: false,
+  playsInSilentModeIOS: true,
+  shouldDuckAndroid: true,
+  playThroughEarpieceAndroid: false,
+});
+
+
 export default function HomeScreen() {
+
+  const { state, startRecognizing, stopRecognizing,cancelRecognizing, destroyRecognizer } =
+    useVoiceRecognition();
+  const [borderColor, setBorderColor] = useState<"lightgray" | "lightgreen">(
+    "lightgray"
+  );
+  const [urlPath, setUrlPath] = useState("");
+
+
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const i18n = useContext(I18nContext);
   const { bottom } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  const [text, setText] = useState('');
+  const [translate, setTranslate] = useState(false);
+  const [record, setRecord] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  const handleSubmit = async () => {
+    console.log('handleSubmit');
+    setStopping(false);
+    console.log('setStopping');
+    if (!state.results[0]) return;
+    console.log('handleSubmit   :-0 ');
+    setText(state.results[0]);
+    JSON.stringify(state);
+    try {
+      // Fetch the audio blob from the server
+      console.log(state.results[0]);
+    } catch (e) {
+      console.error("An error occurred:", e);
+    }
+  };
+
+
+  useEffect(() => {
+    if (!state.partialResults[0]) return;
+    setText(state.partialResults[0]);
+  }, [state.partialResults]);
+
   return (
 
     <SafeAreaView style={styles.page}>
@@ -30,26 +76,42 @@ export default function HomeScreen() {
         > {i18n?.translate('aitextsimplify')}
         </Text>
       </View>
+
+
       <View style={styles.containerInput}>
         <TextInput
           style={[styles.textInput, { maxHeight: height - (bottom * 13.5) }]}
           multiline={true}
           placeholder="Type here..."
+          value={text}
+          onChangeText={setText}
         />
-        <View style={styles.bottomColumn}>
-          <Ionicons name="star" size={35} color="#48cee1" />
-          <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
-          <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
-        </View>
-        <View style={styles.rightTopColumn}>
-          {/* Assuming 'close-circle' is your close icon */}
-          <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
-        </View>
-        <View style={styles.rightColumn}>
-          {/* Assuming 'close-circle' is your close icon */}
-          <Ionicons name="close-circle" size={35} color="#48cee1" />
-        </View>
-
+        {
+          translate && (
+            <>
+              <View style={styles.bottomColumn}>
+                <Ionicons name="star" size={35} color="#48cee1" />
+                <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
+                <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
+              </View>
+              <View style={styles.rightTopColumn}>
+                <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
+              </View>
+            </>
+          )
+        }
+        {
+          (text.length > 0) && (
+            <>
+              <View style={styles.rightColumn}>
+                {/* Assuming 'close-circle' is your close icon */}
+                <Pressable onPress={() => setText('')}>
+                  <Ionicons name="close-circle" size={35} color="#48cee1" />
+                </Pressable>
+              </View>
+            </>
+          )
+        }
       </View>
       {/* Row of Buttons */}
       <View style={styles.buttonsAIRow}>
@@ -61,7 +123,7 @@ export default function HomeScreen() {
         </View>
 
         {/* Icon and Text Container 2 */}
-        
+
         <View style={styles.iconAndTextContainer}>
           <Pressable style={styles.toolbar}>
             <Ionicons name="reorder-three-outline" size={45} color="#48cee1" />
@@ -86,15 +148,38 @@ export default function HomeScreen() {
         </View>
 
         {/* Icon and Text Container 2 (Middle and Larger) */}
-        <View style={[styles.buttonContainer, styles.middleButtonContainer]}>
-          <Pressable style={styles.toolbar}>
-            <Ionicons name="mic-circle-outline" size={90} color="#48cee1" />
-          </Pressable>
-        </View>
+        <View style={[styles.buttonContainer, styles.middleButtonContainer, stopping&& styles.disabledContainer]}>
+  <Pressable
+    style={[styles.toolbar, stopping && styles.disabledButton]}
+    onPress={() => {
+      console.log('BUTTON PRESS');
+      if (record) {
+        console.log('BUTTON PRESS CANCEL');
+        setStopping(true);
+        stopRecognizing();
+        handleSubmit();
+        setRecord(false);
+      } else {
+        console.log('BUTTON PRESS START');
+        setText('');
+        startRecognizing();
+        setRecord(true);
+      }
+    }}
+    disabled={stopping}
+  >
+    <Ionicons
+      name={record ? "stop-circle-outline" : "mic-circle-outline"}
+      size={90}
+      color={stopping ? "#A9A9A9" : "#48cee1"} // Grey out the icon color if isStopping is true
+    />
+  </Pressable>
+</View>
+
 
         {/* Icon and Text Container 3 */}
         <View style={styles.buttonContainer}>
-          <Pressable style={styles.iconAlignCenter}>
+          <Pressable style={styles.iconAlignCenter}  >
             <Ionicons name="camera-outline" size={48} color="#48cee1" />
           </Pressable>
         </View>
@@ -248,5 +333,13 @@ const styles = StyleSheet.create({
     fontFamily: 'InterSemi',
 
     // Any additional text styling (font size, etc.)
+  },
+  disabledContainer: {
+    // Example style for the container
+    opacity: 0.5, // Make the container semi-transparent
+  },
+  disabledButton: {
+    // Example style for the button
+    backgroundColor: '#D3D3D3', // Change the background color to grey
   },
 });
