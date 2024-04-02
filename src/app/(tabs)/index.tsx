@@ -54,9 +54,17 @@ export default function HomeScreen() {
 
 
   useEffect(() => {
+
+  console.log(state.isRecording + ' ' + record);
+
+      setRecord(state.isRecording);
+
     if (!state.partialResults[0]) return;
     setText(state.partialResults[0]);
-  }, [state.partialResults]);
+    console.log(state.isRecording);
+
+
+  }, [state]);
 
   return (
 
@@ -148,33 +156,35 @@ export default function HomeScreen() {
         </View>
 
         {/* Icon and Text Container 2 (Middle and Larger) */}
-        <View style={[styles.buttonContainer, styles.middleButtonContainer, stopping&& styles.disabledContainer]}>
-  <Pressable
-    style={[styles.toolbar, stopping && styles.disabledButton]}
-    onPress={() => {
-      console.log('BUTTON PRESS');
-      if (record) {
-        console.log('BUTTON PRESS CANCEL');
-        setStopping(true);
-        stopRecognizing();
-        handleSubmit();
-        setRecord(false);
-      } else {
-        console.log('BUTTON PRESS START');
-        setText('');
-        startRecognizing();
-        setRecord(true);
-      }
-    }}
-    disabled={stopping}
-  >
-    <Ionicons
-      name={record ? "stop-circle-outline" : "mic-circle-outline"}
-      size={90}
-      color={stopping ? "#A9A9A9" : "#48cee1"} // Grey out the icon color if isStopping is true
-    />
-  </Pressable>
-</View>
+        <View style={[styles.buttonContainer, styles.middleButtonContainer]}>
+          <Pressable
+            style={styles.toolbar}
+            onPress={() => {
+
+               console.log('BUTTON PRESS'); 
+              if (record) {
+                console.log('BUTTON PRESS CANCEL '); 
+                setStopping(true);
+                stopRecognizing();
+                handleSubmit();
+                setRecord(false);
+              } else {
+                setRecord(true);
+                console.log('BUTTON PRESS START ! '); 
+                setText('');
+         
+                startRecognizing();
+
+              }
+            }}
+          >
+            <Ionicons
+              name={record ? "stop-circle-outline" : "mic-circle-outline"}
+              size={90}
+              color="#48cee1"
+            />
+          </Pressable>
+        </View>
 
 
         {/* Icon and Text Container 3 */}

@@ -90,12 +90,15 @@ export const useVoiceRecognition = () => {
       }));
     };
     Voice.onSpeechRecognized = () => {
+      console.log('onSpeechRecognized');
       setState((prevState) => ({ ...prevState, recognized: "√" }));
     };
     Voice.onSpeechEnd = (e: any) => {
+      console.log('onSpeechEnd');
       setState((prevState) => ({ ...prevState, end: "√", isRecording: false }));
     };
     Voice.onSpeechError = (e: SpeechErrorEvent) => {
+      console.log("onSpeechError" + JSON.stringify(e.error));
       setState((prevState) => ({
         ...prevState,
         error: JSON.stringify(e.error),
@@ -104,11 +107,13 @@ export const useVoiceRecognition = () => {
     };
     Voice.onSpeechResults = (e: SpeechResultsEvent) => {
       if (e.value) {
+        console.log(e.value);
         setState((prevState) => ({ ...prevState, results: e.value! }));
       }
     };
     Voice.onSpeechPartialResults = (e: SpeechResultsEvent) => {
       if (e.value) {
+        console.log(e.value);
         setState((prevState) => ({ ...prevState, partialResults: e.value! }));
       }
     };
