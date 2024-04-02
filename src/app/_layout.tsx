@@ -4,6 +4,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { getLocales } from 'expo-localization';
 import { I18n } from 'i18n-js';
 import translations from '@utils/i18n';
+import { LogBox } from 'react-native';
+
+
 import {
     useFonts,
     Inter_900Black,
@@ -50,7 +53,7 @@ export default function RootLayout() {
 
     useEffect(() => {
         // Your initialization code, e.g., setting locale
-
+        LogBox.ignoreLogs(['new NativeEventEmitter']); // Ignore log notification by message
         // Set the locale once at the beginning of your app.
         if (getLocales()[0]) {
             i18n.locale = getLocales()[0].languageCode ?? 'en';
