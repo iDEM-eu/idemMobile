@@ -4,6 +4,8 @@ import Voice, {
   SpeechResultsEvent,
 } from "@react-native-voice/voice";
 
+
+
 interface IState {
   recognized: string;
   pitch: string;
@@ -43,9 +45,7 @@ export const useVoiceRecognition = () => {
   const startRecognizing = useCallback(async () => {
     resetState();
     try {
-      console.log("startRecognizing");
-      await Voice.start("en-US");
-      console.log("startRecognizing Complete");
+      await Voice.start("en-EN");
     } catch (e) {
       console.error(e);
     }
@@ -53,9 +53,7 @@ export const useVoiceRecognition = () => {
 
   const stopRecognizing = useCallback(async () => {
     try {
-      console.log("stopRecognizing");
       await Voice.stop();
-      console.log("stopRecognizing Complete");
     } catch (e) {
       console.error(e);
     }
@@ -63,9 +61,7 @@ export const useVoiceRecognition = () => {
 
   const cancelRecognizing = useCallback(async () => {
     try {
-      console.log("cancelRecognizing");
       await Voice.cancel();
-      console.log("cancelRecognizing Complete");
     } catch (e) {
       console.error(e);
     }
@@ -73,7 +69,6 @@ export const useVoiceRecognition = () => {
 
   const destroyRecognizer = useCallback(async () => {
     try {
-      console.log("destroyRecognizer");
       await Voice.destroy();
     } catch (e) {
       console.error(e);
@@ -90,15 +85,12 @@ export const useVoiceRecognition = () => {
       }));
     };
     Voice.onSpeechRecognized = () => {
-      console.log('onSpeechRecognized');
       setState((prevState) => ({ ...prevState, recognized: "√" }));
     };
     Voice.onSpeechEnd = (e: any) => {
-      console.log('onSpeechEnd');
       setState((prevState) => ({ ...prevState, end: "√", isRecording: false }));
     };
     Voice.onSpeechError = (e: SpeechErrorEvent) => {
-      console.log("onSpeechError" + JSON.stringify(e.error));
       setState((prevState) => ({
         ...prevState,
         error: JSON.stringify(e.error),
@@ -107,13 +99,11 @@ export const useVoiceRecognition = () => {
     };
     Voice.onSpeechResults = (e: SpeechResultsEvent) => {
       if (e.value) {
-        console.log(e.value);
         setState((prevState) => ({ ...prevState, results: e.value! }));
       }
     };
     Voice.onSpeechPartialResults = (e: SpeechResultsEvent) => {
       if (e.value) {
-        console.log(e.value);
         setState((prevState) => ({ ...prevState, partialResults: e.value! }));
       }
     };

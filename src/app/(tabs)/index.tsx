@@ -9,24 +9,25 @@ import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { I18nContext } from '@app/_layout';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { Audio } from "expo-av";
-Audio.setAudioModeAsync({
+import * as Speech from 'expo-speech';
+
+
+/*Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
   staysActiveInBackground: false,
   playsInSilentModeIOS: true,
   shouldDuckAndroid: true,
   playThroughEarpieceAndroid: false,
-});
-
+});*/
 
 export default function HomeScreen() {
 
-  const { state, startRecognizing, stopRecognizing,cancelRecognizing, destroyRecognizer } =
-    useVoiceRecognition();
+  const {state, startRecognizing, stopRecognizing, destroyRecognizer,resetState} = useVoiceRecognition();
+
   const [borderColor, setBorderColor] = useState<"lightgray" | "lightgreen">(
     "lightgray"
   );
   const [urlPath, setUrlPath] = useState("");
-
 
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const i18n = useContext(I18nContext);
@@ -41,9 +42,9 @@ export default function HomeScreen() {
     setStopping(false);
     console.log('setStopping');
     if (!state.results[0]) return;
-    console.log('handleSubmit   :-0 ');
-    setText(state.results[0]);
-    JSON.stringify(state);
+      console.log('handleSubmit   :-0 ');
+      setText(state.results[0]);
+      JSON.stringify(state);
     try {
       // Fetch the audio blob from the server
       console.log(state.results[0]);
@@ -51,6 +52,12 @@ export default function HomeScreen() {
       console.error("An error occurred:", e);
     }
   };
+
+  const playText = () => {
+    Speech.speak(state.results[0]? state.results[0] : text ? text : 'Please, write or say something to play the message', 
+                {language:'en-US'},
+                );
+  }
 
 
   useEffect(() => {
@@ -113,7 +120,12 @@ export default function HomeScreen() {
             <>
               <View style={styles.rightColumn}>
                 {/* Assuming 'close-circle' is your close icon */}
-                <Pressable onPress={() => setText('')}>
+                <Pressable onPress={() => 
+                  {
+                    setText('');
+                    resetState();
+                  }
+                }>
                   <Ionicons name="close-circle" size={35} color="#48cee1" />
                 </Pressable>
               </View>
@@ -161,7 +173,7 @@ export default function HomeScreen() {
             style={styles.toolbar}
             onPress={() => {
 
-               console.log('BUTTON PRESS'); 
+              console.log('BUTTON PRESS'); 
               if (record) {
                 console.log('BUTTON PRESS CANCEL '); 
                 setStopping(true);
@@ -172,18 +184,24 @@ export default function HomeScreen() {
                 setRecord(true);
                 console.log('BUTTON PRESS START ! '); 
                 setText('');
-         
+                console.log(state.results[0]);
                 startRecognizing();
 
               }
             }}
           >
+        
             <Ionicons
               name={record ? "stop-circle-outline" : "mic-circle-outline"}
               size={90}
               color="#48cee1"
             />
           </Pressable>
+        </View>
+
+        <View>
+            {/* Play sound */}
+            <Button title='Play message' onPress={playText}></Button>
         </View>
 
 
