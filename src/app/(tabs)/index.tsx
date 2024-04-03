@@ -343,6 +343,7 @@ const styles = StyleSheet.create({
     fontFamily: 'InterSemi',
     minHeight: 100, // Starting height of the TextInput
     maxHeight: 300, // Max height to allow growth
+    paddingBottom:30
   },
   rightColumn: {
     position: 'absolute',
