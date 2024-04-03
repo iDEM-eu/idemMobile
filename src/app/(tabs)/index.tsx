@@ -24,7 +24,7 @@ export default function HomeScreen() {
   const { state, startRecognizing, stopRecognizing,cancelRecognizing, destroyRecognizer } =
     useVoiceRecognition();
     const {capitostate,capitoSimplify} = useCapitoService();
-
+    const [textInputKey, setTextInputKey] = useState(0);
     const [isSimplify, setIsSimplify] = useState(false);
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const i18n = useContext(I18nContext);
@@ -55,10 +55,21 @@ export default function HomeScreen() {
       return;
     setIsSimplify(true); // Show the loader
     //message, locale, proficiency
-    const result = await capitoSimplify(text, "en", proficiency);
-    setText(result.content);
-    setTranslate(true);
-    setIsSimplify(false); // Hide the loader once the call is complete
+    try{
+      const result = await capitoSimplify(text, "en", proficiency);
+      setText(result.content);
+      setTranslate(true);
+       // Increment key to force TextInput to re-render
+    setTextInputKey(prevKey => prevKey + 1);
+    }catch(error){
+      console.error('Error in capitoSimplify:', error);
+    }
+    finally{
+
+      setIsSimplify(false); // Hide the loader once the call is complete
+    }
+
+
 
   };
 //cool way to make async function 
@@ -117,8 +128,9 @@ useEffect(() => {
 
       <View style={styles.containerInput}>
         <TextInput
-          style={[styles.textInput, { maxHeight: height - (bottom * 13.5) }, translate ? { paddingTop: 30 } : {}, // Conditionally apply padding
+          style={[styles.textInput, { maxHeight: height - (bottom * 13.5) }, translate ? { paddingTop: 40 } : {}, // Conditionally apply padding
         ]}
+        key={textInputKey}
           multiline={true}
           placeholder="Type here..."
           value={text}
@@ -232,7 +244,7 @@ useEffect(() => {
       </View>
       {isSimplify && (
     <View style={styles.activityIndicatorStyle}>
-      <ActivityIndicator size="large" color="#FFFFFF" />
+      <ActivityIndicator size="large" color="#48cee1"  />
     </View>
   )}
     </SafeAreaView>
@@ -351,7 +363,7 @@ const styles = StyleSheet.create({
     top: 0, // Positioned at the bottom of the container
     left: 0, // Ensures the view starts from the left edge
     right: 0, // Ensures the view stretches to the right edge
-    backgroundColor: 'rgba(255, 255, 255, 0.2)', // Semi-transparent background
+    backgroundColor: 'rgba(255, 255, 255, 0.6)', // Semi-transparent background
     flexDirection: 'row',
     justifyContent: 'center', // Centers the child items horizontally
     alignItems: 'center', // Centers the child items vertically, if needed
@@ -401,7 +413,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center', // Center horizontally
     justifyContent: 'center', // Center vertically
-    backgroundColor: 'rgba(0,0,0,0.1)', // Optional: Add a semi-transparent overlay
+    backgroundColor: 'rgba(255,255,255,0.8)', // Optional: Add a semi-transparent overlay
   },
   container: {
     flex: 1, // Make sure this view takes up the full screen
