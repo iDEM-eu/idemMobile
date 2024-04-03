@@ -1,6 +1,6 @@
 import { Link, Stack, router } from 'expo-router';
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, StyleSheet, SafeAreaView, Pressable, Image, TextInput, useWindowDimensions, Button } from 'react-native';
+import { Text, View, StyleSheet, SafeAreaView, Pressable, Image, TextInput, useWindowDimensions, Button, ActivityIndicator } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import bannerImage from '@assets/bannerlogo.png';
@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { I18nContext } from '@app/_layout';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
+import { useCapitoService } from "@hooks/useCapitoService";
 import { Audio } from "expo-av";
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
@@ -22,12 +23,9 @@ export default function HomeScreen() {
 
   const { state, startRecognizing, stopRecognizing,cancelRecognizing, destroyRecognizer } =
     useVoiceRecognition();
-  const [borderColor, setBorderColor] = useState<"lightgray" | "lightgreen">(
-    "lightgray"
-  );
-  const [urlPath, setUrlPath] = useState("");
+    const {capitostate,capitoSimplify} = useCapitoService();
 
-
+    const [isSimplify, setIsSimplify] = useState(false);
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const i18n = useContext(I18nContext);
   const { bottom } = useSafeAreaInsets();
@@ -52,6 +50,34 @@ export default function HomeScreen() {
     }
   };
 
+  const simplifyText = async(proficiency) =>{
+    if(text === '')
+      return;
+    setIsSimplify(true); // Show the loader
+    //message, locale, proficiency
+    const result = await capitoSimplify(text, "en", proficiency);
+    setText(result.content);
+    setTranslate(true);
+    setIsSimplify(false); // Hide the loader once the call is complete
+
+  };
+//cool way to make async function 
+/*
+useEffect(() => {
+ (async () => {
+    try{
+        //console.log("CAPITOLOGIN")
+       // const result = await capitoLogin();
+        //console.log(result);
+
+    }
+    catch(e){
+        console.error(e);
+    }
+
+})();
+
+},[]);*/
 
   useEffect(() => {
 
@@ -68,9 +94,12 @@ export default function HomeScreen() {
 
   return (
 
+
     <SafeAreaView style={styles.page}>
+
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="light" />
+
       <View style={styles.banner}>
 
         <Image
@@ -88,7 +117,8 @@ export default function HomeScreen() {
 
       <View style={styles.containerInput}>
         <TextInput
-          style={[styles.textInput, { maxHeight: height - (bottom * 13.5) }]}
+          style={[styles.textInput, { maxHeight: height - (bottom * 13.5) }, translate ? { paddingTop: 30 } : {}, // Conditionally apply padding
+        ]}
           multiline={true}
           placeholder="Type here..."
           value={text}
@@ -113,7 +143,7 @@ export default function HomeScreen() {
             <>
               <View style={styles.rightColumn}>
                 {/* Assuming 'close-circle' is your close icon */}
-                <Pressable onPress={() => setText('')}>
+                <Pressable onPress={() => {setText(''); setTranslate(false);}}>
                   <Ionicons name="close-circle" size={35} color="#48cee1" />
                 </Pressable>
               </View>
@@ -124,7 +154,9 @@ export default function HomeScreen() {
       {/* Row of Buttons */}
       <View style={styles.buttonsAIRow}>
         <View style={styles.iconAndTextContainer}>
-          <Pressable style={styles.toolbar}>
+          <Pressable style={styles.toolbar}   onPress={() => {
+              simplifyText('a1');
+          }}>
             <Ionicons name="reorder-two-outline" size={45} color="#48cee1" />
           </Pressable>
           <Text style={styles.iconText}>{i18n?.translate('easyread')}</Text>
@@ -133,7 +165,9 @@ export default function HomeScreen() {
         {/* Icon and Text Container 2 */}
 
         <View style={styles.iconAndTextContainer}>
-          <Pressable style={styles.toolbar}>
+        <Pressable style={styles.toolbar}   onPress={() => {
+              simplifyText('a2');
+          }}>
             <Ionicons name="reorder-three-outline" size={45} color="#48cee1" />
           </Pressable>
           <Text style={styles.iconText}>{i18n?.translate('easylanguage')}</Text>
@@ -141,7 +175,9 @@ export default function HomeScreen() {
 
         {/* Icon and Text Container 3 */}
         <View style={styles.iconAndTextContainer}>
-          <Pressable style={styles.toolbar}>
+        <Pressable style={styles.toolbar}   onPress={() => {
+              simplifyText('b1');
+          }}>
             <Ionicons name="reorder-four-outline" size={45} color="#48cee1" />
           </Pressable>
           <Text style={styles.iconText}>{i18n?.translate('simplelanguage')}</Text>
@@ -172,7 +208,7 @@ export default function HomeScreen() {
                 setRecord(true);
                 console.log('BUTTON PRESS START ! '); 
                 setText('');
-         
+                
                 startRecognizing();
 
               }
@@ -194,6 +230,11 @@ export default function HomeScreen() {
           </Pressable>
         </View>
       </View>
+      {isSimplify && (
+    <View style={styles.activityIndicatorStyle}>
+      <ActivityIndicator size="large" color="#FFFFFF" />
+    </View>
+  )}
     </SafeAreaView>
   );
 
@@ -307,10 +348,10 @@ const styles = StyleSheet.create({
   },
   bottomColumn: {
     position: 'absolute',
-    bottom: 0, // Positioned at the bottom of the container
+    top: 0, // Positioned at the bottom of the container
     left: 0, // Ensures the view starts from the left edge
     right: 0, // Ensures the view stretches to the right edge
-    backgroundColor: 'rgba(255, 255, 255, 0.5)', // Semi-transparent background
+    backgroundColor: 'rgba(255, 255, 255, 0.2)', // Semi-transparent background
     flexDirection: 'row',
     justifyContent: 'center', // Centers the child items horizontally
     alignItems: 'center', // Centers the child items vertically, if needed
@@ -351,5 +392,18 @@ const styles = StyleSheet.create({
   disabledButton: {
     // Example style for the button
     backgroundColor: '#D3D3D3', // Change the background color to grey
+  },
+  activityIndicatorStyle: {
+    position: 'absolute', // Use absolute positioning to overlay on the screen content
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    alignItems: 'center', // Center horizontally
+    justifyContent: 'center', // Center vertically
+    backgroundColor: 'rgba(0,0,0,0.1)', // Optional: Add a semi-transparent overlay
+  },
+  container: {
+    flex: 1, // Make sure this view takes up the full screen
   },
 });

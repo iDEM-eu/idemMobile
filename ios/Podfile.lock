@@ -99,6 +99,8 @@ PODS:
     - React-NativeModulesApple
     - React-RCTAppDelegate
     - ReactCommon/turbomodule/core
+  - ExpoSecureStore (12.8.1):
+    - ExpoModulesCore
   - EXSplashScreen (0.26.4):
     - ExpoModulesCore
     - glog
@@ -1219,6 +1221,7 @@ DEPENDENCIES:
   - ExpoLinearGradient (from `../node_modules/expo-linear-gradient/ios`)
   - ExpoLocalization (from `../node_modules/expo-localization/ios`)
   - ExpoModulesCore (from `../node_modules/expo-modules-core`)
+  - ExpoSecureStore (from `../node_modules/expo-secure-store/ios`)
   - EXSplashScreen (from `../node_modules/expo-splash-screen/ios`)
   - EXStructuredHeaders (from `../node_modules/expo-structured-headers/ios`)
   - EXUpdates (from `../node_modules/expo-updates/ios`)
@@ -1327,6 +1330,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-localization/ios"
   ExpoModulesCore:
     :path: "../node_modules/expo-modules-core"
+  ExpoSecureStore:
+    :path: "../node_modules/expo-secure-store/ios"
   EXSplashScreen:
     :path: "../node_modules/expo-splash-screen/ios"
   EXStructuredHeaders:
@@ -1461,6 +1466,7 @@ SPEC CHECKSUMS:
   ExpoLinearGradient: 7f13ee7466362dabb30f0e2484d4e1455415b23c
   ExpoLocalization: f5ad6a8152b53baed6c5ed3fe522c5f117bcac65
   ExpoModulesCore: 4da018019ca7ff36bba0acf12753924c58e0a42d
+  ExpoSecureStore: 0640e26280963f57a84b75e90f75f028e57cd03c
   EXSplashScreen: cf8bfbe73c751a1ec05d5e5ec4d69c5dbf0d59e1
   EXStructuredHeaders: 68e2a63647e2dd0c5e88ed193f00ca19e6b03cf1
   EXUpdates: d6509ff8d2e2e4b8bee94dfbb84ca6853ccadb98
