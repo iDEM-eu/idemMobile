@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { useEffect, useState, createContext } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { getLocales } from 'expo-localization';
+import { RootSiblingParent } from 'react-native-root-siblings';
 import { I18n } from 'i18n-js';
 import translations from '@utils/i18n';
 import { LogBox } from 'react-native';
@@ -106,6 +107,8 @@ export default function RootLayout() {
 
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
+              <RootSiblingParent>{/* <- use RootSiblingParent to wrap your root component */}
+
             <Animated.View style={{ flex: 1 }} entering={FadeIn}>
             <I18nContext.Provider value={i18n}>
                 <Stack>
@@ -113,6 +116,7 @@ export default function RootLayout() {
                 </Stack>
                 </I18nContext.Provider>
             </Animated.View>
+            </RootSiblingParent>
         </GestureHandlerRootView>
 
     );
