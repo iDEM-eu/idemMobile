@@ -10,6 +10,9 @@ import { I18nContext } from '@app/_layout';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { Audio } from "expo-av";
+import * as Speech from 'expo-speech';
+import * as Sharing from 'expo-sharing';
+
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
   staysActiveInBackground: false,
@@ -18,14 +21,15 @@ Audio.setAudioModeAsync({
   playThroughEarpieceAndroid: false,
 });
 
-
 export default function HomeScreen() {
 
-  const { state, startRecognizing, stopRecognizing,cancelRecognizing, destroyRecognizer } =
+  const { state, startRecognizing, stopRecognizing,cancelRecognizing, destroyRecognizer,resetState} =
     useVoiceRecognition();
     const {capitostate,capitoSimplify} = useCapitoService();
     const [textInputKey, setTextInputKey] = useState(0);
     const [isSimplify, setIsSimplify] = useState(false);
+
+
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const i18n = useContext(I18nContext);
   const { bottom } = useSafeAreaInsets();
@@ -39,9 +43,9 @@ export default function HomeScreen() {
     setStopping(false);
     console.log('setStopping');
     if (!state.results[0]) return;
-    console.log('handleSubmit   :-0 ');
-    setText(state.results[0]);
-    JSON.stringify(state);
+      console.log('handleSubmit   :-0 ');
+      setText(state.results[0]);
+      JSON.stringify(state);
     try {
       // Fetch the audio blob from the server
       console.log(state.results[0]);
@@ -50,7 +54,7 @@ export default function HomeScreen() {
     }
   };
 
-  const simplifyText = async(proficiency) =>{
+  const simplifyText = async(proficiency: string) =>{
     if(text === '')
       return;
     setIsSimplify(true); // Show the loader
@@ -89,6 +93,11 @@ useEffect(() => {
 })();
 
 },[]);*/
+  const playText = () => {
+    Speech.speak(state.results[0]? state.results[0] : text ? text : 'Please, write or say something to play the message', 
+                {language:'en-US'},
+                );
+  }
 
   useEffect(() => {
 
@@ -142,7 +151,11 @@ useEffect(() => {
               <View style={styles.bottomColumn}>
                 <Ionicons name="star" size={35} color="#48cee1" />
                 <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
-                <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
+                <Pressable
+                  onPress={playText}
+                >
+                  <Ionicons name="play-circle-outline" size={35} color="#48cee1"/>
+                </Pressable>
               </View>
               <View style={styles.rightTopColumn}>
                 <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
@@ -155,7 +168,13 @@ useEffect(() => {
             <>
               <View style={styles.rightColumn}>
                 {/* Assuming 'close-circle' is your close icon */}
-                <Pressable onPress={() => {setText(''); setTranslate(false);}}>
+                <Pressable onPress={() => 
+                  {
+                    setText('');
+                    setTranslate(false);
+                    resetState();
+                  }
+                }>
                   <Ionicons name="close-circle" size={35} color="#48cee1" />
                 </Pressable>
               </View>
@@ -209,7 +228,7 @@ useEffect(() => {
             style={styles.toolbar}
             onPress={() => {
 
-               console.log('BUTTON PRESS'); 
+              console.log('BUTTON PRESS'); 
               if (record) {
                 console.log('BUTTON PRESS CANCEL '); 
                 setStopping(true);
@@ -220,12 +239,12 @@ useEffect(() => {
                 setRecord(true);
                 console.log('BUTTON PRESS START ! '); 
                 setText('');
-                
                 startRecognizing();
 
               }
             }}
           >
+        
             <Ionicons
               name={record ? "stop-circle-outline" : "mic-circle-outline"}
               size={90}
@@ -233,7 +252,6 @@ useEffect(() => {
             />
           </Pressable>
         </View>
-
 
         {/* Icon and Text Container 3 */}
         <View style={styles.buttonContainer}>
