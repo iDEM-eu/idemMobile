@@ -2,9 +2,10 @@ import React from 'react';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-
+import FavsContextProvider from '@context/FavsContextProvider';
 export default function TabLayout() {
   return (
+    <FavsContextProvider>
     <Tabs screenOptions={{ tabBarActiveTintColor: '#48cee1',tabBarActiveBackgroundColor: '#f3f2fa',tabBarInactiveBackgroundColor: '#f3f2fa' }}>
       <Tabs.Screen
         name="index"
@@ -35,5 +36,6 @@ export default function TabLayout() {
         }}
       />
     </Tabs>
+    </FavsContextProvider>
   );
 }
