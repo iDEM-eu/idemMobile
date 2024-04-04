@@ -10,15 +10,15 @@ import { I18nContext } from '@app/_layout';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { Audio } from "expo-av";
 import * as Speech from 'expo-speech';
+import * as Sharing from 'expo-sharing';
 
-
-/*Audio.setAudioModeAsync({
+Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
   staysActiveInBackground: false,
   playsInSilentModeIOS: true,
   shouldDuckAndroid: true,
   playThroughEarpieceAndroid: false,
-});*/
+});
 
 export default function HomeScreen() {
 
@@ -58,7 +58,6 @@ export default function HomeScreen() {
                 {language:'en-US'},
                 );
   }
-
 
   useEffect(() => {
 
@@ -131,6 +130,17 @@ export default function HomeScreen() {
               </View>
             </>
           )
+        }
+        { /* Share Button */
+          <View>
+            <Pressable onPress={
+              () => {
+                Sharing.shareAsync(state.results[0]);
+              }
+            }>
+              <Ionicons name="share-social-outline"  size={35} color="#48cee1"/>
+            </Pressable>
+          </View>
         }
       </View>
       {/* Row of Buttons */}
