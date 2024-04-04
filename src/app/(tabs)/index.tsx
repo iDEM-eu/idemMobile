@@ -8,12 +8,16 @@ import bannerImage from '@assets/bannerlogo.png';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { I18nContext } from '@app/_layout';
-import { useVoiceRecognition } from '@hooks/useVoiceRecognition';
-import { useCapitoService } from '@hooks/useCapitoService';
-import { Starred } from '@types/index'
-import { Audio } from 'expo-av';
-import uuid from 'react-native-uuid';
+
+import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
+import { useCapitoService } from "@hooks/useCapitoService";
 import { useFavs } from '@context/FavsContextProvider';
+import { Starred } from '@types/index'
+import uuid from 'react-native-uuid';
+import { Audio } from "expo-av";
+import * as Speech from 'expo-speech';
+import * as Sharing from 'expo-sharing';
+
 
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
@@ -23,10 +27,10 @@ Audio.setAudioModeAsync({
   playThroughEarpieceAndroid: false,
 });
 
-
 export default function HomeScreen() {
 
-  const { state, startRecognizing, stopRecognizing, cancelRecognizing, destroyRecognizer } =
+
+  const { state, startRecognizing, stopRecognizing, cancelRecognizing, destroyRecognizer,resetState } =
     useVoiceRecognition();
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
@@ -34,6 +38,7 @@ export default function HomeScreen() {
   const [isSimplify, setIsSimplify] = useState(false);
   const [mySimplify, setMySimplify] = useState<Starred | null>(null);
   const [favs, setFavs] = useState<Starred[]>([]);
+
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const i18n = useContext(I18nContext);
   const { bottom } = useSafeAreaInsets();
@@ -48,9 +53,9 @@ export default function HomeScreen() {
     setStopping(false);
     console.log('setStopping');
     if (!state.results[0]) return;
-    console.log('handleSubmit   :-0 ');
-    setText(state.results[0]);
-    JSON.stringify(state);
+      console.log('handleSubmit   :-0 ');
+      setText(state.results[0]);
+      JSON.stringify(state);
     try {
       // Fetch the audio blob from the server
       console.log(state.results[0]);
@@ -58,6 +63,7 @@ export default function HomeScreen() {
       console.error("An error occurred:", e);
     }
   };
+
 
   const simplifyText = async (proficiency) => {
     if (!text.trim()) {
@@ -67,6 +73,7 @@ export default function HomeScreen() {
      
       return; // Early return if text is empty or only whitespace
     }
+
     setIsSimplify(true); // Show the loader
   
     // Define a mapping from proficiency to the corresponding field in mySimplify
@@ -131,6 +138,7 @@ export default function HomeScreen() {
     }
   };
 
+
   const saveToFavourites = async () => {
 // Add a Toast on screen.
 addFav(mySimplify);
@@ -155,6 +163,13 @@ let toast = Toast.show('Added to favourites.', {
   })();
   
   },[]);*/
+
+  const playText = () => {
+    Speech.speak(state.results[0]? state.results[0] : text ? text : 'Please, write or say something to play the message', 
+                {language:'en-US'},
+                );
+  }
+
 
   useEffect(() => {
 
@@ -211,7 +226,11 @@ let toast = Toast.show('Added to favourites.', {
                 <Ionicons name="star" size={35} color="#48cee1" />
                 </Pressable>
                 <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
-                <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
+                <Pressable
+                  onPress={playText}
+                >
+                  <Ionicons name="play-circle-outline" size={35} color="#48cee1"/>
+                </Pressable>
               </View>
               <View style={styles.rightTopColumn}>
               {
@@ -234,7 +253,15 @@ let toast = Toast.show('Added to favourites.', {
             <>
               <View style={styles.rightColumn}>
                 {/* Assuming 'close-circle' is your close icon */}
-                <Pressable onPress={() => { setText(''); setTranslate(false);setMySimplify(null); }}>
+                <Pressable onPress={() => 
+                  {
+                    setText('');
+                    setTranslate(false);
+                    setMySimplify(null);
+                    resetState();
+                  }
+                }>
+
                   <Ionicons name="close-circle" size={35} color="#48cee1" />
                 </Pressable>
               </View>
@@ -288,7 +315,7 @@ let toast = Toast.show('Added to favourites.', {
             style={styles.toolbar}
             onPress={() => {
 
-              console.log('BUTTON PRESS');
+
               if (record) {
                 console.log('BUTTON PRESS CANCEL ');
                 setStopping(true);
@@ -299,12 +326,11 @@ let toast = Toast.show('Added to favourites.', {
                 setRecord(true);
                 console.log('BUTTON PRESS START ! ');
                 setText('');
-
                 startRecognizing();
-
               }
             }}
           >
+        
             <Ionicons
               name={record ? "stop-circle-outline" : "mic-circle-outline"}
               size={90}
@@ -312,7 +338,6 @@ let toast = Toast.show('Added to favourites.', {
             />
           </Pressable>
         </View>
-
 
         {/* Icon and Text Container 3 */}
         <View style={styles.buttonContainer}>
