@@ -11,7 +11,8 @@ import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { Audio } from "expo-av";
 import * as Speech from 'expo-speech';
-import * as Sharing from 'expo-sharing';
+
+//import * as Sharing from 'expo-sharing'; NOT WORKING
 
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
@@ -113,7 +114,7 @@ useEffect(() => {
       });
     }
     catch (error){
-      //console.error(error.message);
+      console.error(error.message);
     }
   }
 
@@ -208,7 +209,7 @@ useEffect(() => {
           )
         }
       </View>
-      
+
       {/* Row of Buttons */}
       <View style={styles.buttonsAIRow}>
         <View style={styles.iconAndTextContainer}>
