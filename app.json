@@ -48,14 +48,19 @@
         }
       ],
       "expo-localization",
-      "expo-secure-store"
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Allow $(PRODUCT_NAME) to access your Face ID biometric data."
+        }
+      ]
     ],
     "extra": {
       "router": {
         "origin": false
       },
       "eas": {
-        "projectId": "e5d2a52a-7c21-450d-9c21-92b57021581a"
+        "projectId": "your-project-id-here"
       }
     },
     "runtimeVersion": {
