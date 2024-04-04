@@ -1,6 +1,6 @@
 import { Link, Stack, router } from 'expo-router';
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, StyleSheet, SafeAreaView, Pressable, Image, TextInput, useWindowDimensions, Button, ActivityIndicator } from 'react-native';
+import { Text, View, StyleSheet, SafeAreaView, Pressable, Image, TextInput, useWindowDimensions, Button, ActivityIndicator, Share } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import bannerImage from '@assets/bannerlogo.png';
@@ -22,22 +22,26 @@ Audio.setAudioModeAsync({
 });
 
 export default function HomeScreen() {
+  //Voice Recognition
+  const { state, startRecognizing, stopRecognizing,cancelRecognizing, destroyRecognizer,resetState} = useVoiceRecognition();
+  
+  //Capito API
+  const {capitostate,capitoSimplify} = useCapitoService();
+  const [textInputKey, setTextInputKey] = useState(0);
+  const [isSimplify, setIsSimplify] = useState(false);
 
-  const { state, startRecognizing, stopRecognizing,cancelRecognizing, destroyRecognizer,resetState} =
-    useVoiceRecognition();
-    const {capitostate,capitoSimplify} = useCapitoService();
-    const [textInputKey, setTextInputKey] = useState(0);
-    const [isSimplify, setIsSimplify] = useState(false);
-
-
+  //Images
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const i18n = useContext(I18nContext);
   const { bottom } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+
+  //Voice Recognition methods
   const [text, setText] = useState('');
   const [translate, setTranslate] = useState(false);
   const [record, setRecord] = useState(false);
   const [stopping, setStopping] = useState(false);
+
   const handleSubmit = async () => {
     console.log('handleSubmit');
     setStopping(false);
@@ -93,11 +97,26 @@ useEffect(() => {
 })();
 
 },[]);*/
+
+  //Text-to-Speech
   const playText = () => {
     Speech.speak(state.results[0]? state.results[0] : text ? text : 'Please, write or say something to play the message', 
                 {language:'en-US'},
                 );
   }
+
+  //Share button
+  const onShare = async () => {
+    try{
+      const result = await Share.share({
+        message: ('Simplified text from iDEM Modile: ' + '\n' + text),
+      });
+    }
+    catch (error){
+      //console.error(error.message);
+    }
+  }
+
 
   useEffect(() => {
 
@@ -150,12 +169,19 @@ useEffect(() => {
             <>
               <View style={styles.bottomColumn}>
                 <Ionicons name="star" size={35} color="#48cee1" />
-                <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
+
+                <Pressable
+                  onPress={onShare}
+                >
+                  <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
+                </Pressable>
+
                 <Pressable
                   onPress={playText}
                 >
                   <Ionicons name="play-circle-outline" size={35} color="#48cee1"/>
                 </Pressable>
+
               </View>
               <View style={styles.rightTopColumn}>
                 <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
@@ -182,6 +208,7 @@ useEffect(() => {
           )
         }
       </View>
+      
       {/* Row of Buttons */}
       <View style={styles.buttonsAIRow}>
         <View style={styles.iconAndTextContainer}>
