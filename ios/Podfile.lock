@@ -101,6 +101,10 @@ PODS:
     - ReactCommon/turbomodule/core
   - ExpoSecureStore (12.8.1):
     - ExpoModulesCore
+  - ExpoSharing (11.10.0):
+    - ExpoModulesCore
+  - ExpoSpeech (11.7.0):
+    - ExpoModulesCore
   - EXSplashScreen (0.26.4):
     - ExpoModulesCore
     - glog
@@ -1224,6 +1228,8 @@ DEPENDENCIES:
   - ExpoLocalization (from `../node_modules/expo-localization/ios`)
   - ExpoModulesCore (from `../node_modules/expo-modules-core`)
   - ExpoSecureStore (from `../node_modules/expo-secure-store/ios`)
+  - ExpoSharing (from `../node_modules/expo-sharing/ios`)
+  - ExpoSpeech (from `../node_modules/expo-speech/ios`)
   - EXSplashScreen (from `../node_modules/expo-splash-screen/ios`)
   - EXStructuredHeaders (from `../node_modules/expo-structured-headers/ios`)
   - EXUpdates (from `../node_modules/expo-updates/ios`)
@@ -1335,6 +1341,10 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-modules-core"
   ExpoSecureStore:
     :path: "../node_modules/expo-secure-store/ios"
+  ExpoSharing:
+    :path: "../node_modules/expo-sharing/ios"
+  ExpoSpeech:
+    :path: "../node_modules/expo-speech/ios"
   EXSplashScreen:
     :path: "../node_modules/expo-splash-screen/ios"
   EXStructuredHeaders:
@@ -1472,6 +1482,8 @@ SPEC CHECKSUMS:
   ExpoLocalization: f5ad6a8152b53baed6c5ed3fe522c5f117bcac65
   ExpoModulesCore: 4da018019ca7ff36bba0acf12753924c58e0a42d
   ExpoSecureStore: 0640e26280963f57a84b75e90f75f028e57cd03c
+  ExpoSharing: 5c6522f56717ae28e704ed597244d43b6272ae25
+  ExpoSpeech: c839b2c0b21a4016246d34d16a30c2dcf9546420
   EXSplashScreen: cf8bfbe73c751a1ec05d5e5ec4d69c5dbf0d59e1
   EXStructuredHeaders: 68e2a63647e2dd0c5e88ed193f00ca19e6b03cf1
   EXUpdates: d6509ff8d2e2e4b8bee94dfbb84ca6853ccadb98
