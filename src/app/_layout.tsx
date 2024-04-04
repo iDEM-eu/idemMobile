@@ -5,6 +5,7 @@ import { getLocales } from 'expo-localization';
 import { I18n } from 'i18n-js';
 import translations from '@utils/i18n';
 import { LogBox } from 'react-native';
+import { useCapitoService } from "@hooks/useCapitoService";
 
 
 import {
@@ -22,6 +23,7 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import AnimatedSplashScreen from '@/components/screen/AnimatedSplashScreen';
+
 
 interface I18nType {
     translate: (key: string) => string;
@@ -42,11 +44,30 @@ export default function RootLayout() {
         Amatic: AmaticSC_400Regular,
         AmaticBold: AmaticSC_700Bold,
     });
-
+    const {capitoAuthentication } = useCapitoService();
+    useEffect(() => {
+        (async () => {
+           try{
+               console.log("CAPITOLOGIN")
+               const result = await capitoAuthentication();
+               console.log(result);
+       
+           }
+           catch(e){
+               console.error(e);
+           }
+       
+       })();
+       
+       },[]);
     useEffect(() => {
         if (fontsLoaded || fontError) {
             // SplashScreen.hideAsync();
+
             setAppReady(true);
+
+              
+
         }
     }, [fontsLoaded, fontError]);
     const [i18n, setI18n] = useState(new I18n(translations));
@@ -93,5 +114,6 @@ export default function RootLayout() {
                 </I18nContext.Provider>
             </Animated.View>
         </GestureHandlerRootView>
+
     );
 }
