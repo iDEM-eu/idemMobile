@@ -151,7 +151,11 @@ useEffect(() => {
               <View style={styles.bottomColumn}>
                 <Ionicons name="star" size={35} color="#48cee1" />
                 <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
-                <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
+                <Pressable
+                  onPress={playText}
+                >
+                  <Ionicons name="play-circle-outline" size={35} color="#48cee1"/>
+                </Pressable>
               </View>
               <View style={styles.rightTopColumn}>
                 <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
@@ -176,17 +180,6 @@ useEffect(() => {
               </View>
             </>
           )
-        }
-        { /* Share Button */
-          <View>
-            <Pressable onPress={
-              () => {
-                Sharing.shareAsync(state.results[0]);
-              }
-            }>
-              <Ionicons name="share-social-outline"  size={35} color="#48cee1"/>
-            </Pressable>
-          </View>
         }
       </View>
       {/* Row of Buttons */}
@@ -259,12 +252,6 @@ useEffect(() => {
             />
           </Pressable>
         </View>
-
-        <View>
-            {/* Play sound */}
-            <Button title='Play message' onPress={playText}></Button>
-        </View>
-
 
         {/* Icon and Text Container 3 */}
         <View style={styles.buttonContainer}>
