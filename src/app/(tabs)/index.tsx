@@ -1,6 +1,8 @@
 import { Link, Stack, router } from 'expo-router';
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, StyleSheet, SafeAreaView, Pressable, Image, TextInput, useWindowDimensions, Button, ActivityIndicator } from 'react-native';
+import { Text, View, StyleSheet, SafeAreaView,
+   Pressable,TouchableWithoutFeedback,
+    Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import Toast from 'react-native-root-toast';
 import { StatusBar } from 'expo-status-bar';
@@ -146,6 +148,15 @@ let toast = Toast.show('Added to favourites.', {
   duration: Toast.durations.LONG,
 });
   };
+  const hideKeyBoard = async () => {
+    Keyboard.dismiss()
+  }
+  const DismissKeyboard = ({ children }) => (
+    <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()} accessible={false}>
+    {children}
+  </TouchableWithoutFeedback>
+  );
+  
   //cool way to make async function 
   /*
   useEffect(() => {
@@ -186,12 +197,15 @@ let toast = Toast.show('Added to favourites.', {
 
   return (
 
-
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={styles.page}
+    >
     <SafeAreaView style={styles.page}>
 
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
-
+      <DismissKeyboard>
       <View style={styles.banner}>
 
         <Image
@@ -199,6 +213,8 @@ let toast = Toast.show('Added to favourites.', {
           source={{ uri: bannerImageUri }}
         />
       </View>
+      </DismissKeyboard>
+      <DismissKeyboard>
       <View style={styles.header}>
         <Text
           style={styles.title}
@@ -206,69 +222,64 @@ let toast = Toast.show('Added to favourites.', {
         </Text>
       </View>
 
+      </DismissKeyboard>
 
-      <View style={styles.containerInput}>
-        <TextInput
-          style={[styles.textInput, { maxHeight: height - (bottom * 13.5) }, translate ? { paddingTop: 40 } : {}, // Conditionally apply padding
-          ]}
-          key={textInputKey}
-          multiline={true}
-          placeholder="Type here..."
-          value={text}
-          onChangeText={setText}
-        />
+    
+  {/* No need for an extra wrapping <View> here since DismissKeyboard should already return a single child */}
+  <View style={styles.containerInput}>
+    <TextInput
+      style={[
+        styles.textInput,
         {
-          translate && (
-            <>
-              <View style={styles.bottomColumn}>
-                <Ionicons name="resize-outline" size={35} color="#48cee1" />
-                <Pressable onPress={saveToFavourites}>
-                <Ionicons name="star" size={35} color="#48cee1" />
-                </Pressable>
-                <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
-                <Pressable
-                  onPress={playText}
-                >
-                  <Ionicons name="play-circle-outline" size={35} color="#48cee1"/>
-                </Pressable>
-              </View>
-              <View style={styles.rightTopColumn}>
-              {
-  (!mySimplify || (mySimplify && mySimplify.originalText !== text)) && (
-    <View style={styles.rightTopColumn}>
-      <Pressable onPress={showOriginalText}>
-        <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
-      </Pressable>
-    </View>
-  )
-}
-
-
-              </View>
-            </>
-          )
-        }
-        {
-          (text.length > 0) && (
-            <>
-              <View style={styles.rightColumn}>
-                {/* Assuming 'close-circle' is your close icon */}
-                <Pressable onPress={() => 
-                  {
-                    setText('');
-                    setTranslate(false);
-                    setMySimplify(null);
-                    resetState();
-                  }
-                }>
-
-                  <Ionicons name="close-circle" size={35} color="#48cee1" />
-                </Pressable>
-              </View>
-            </>
-          )
-        }
+          maxHeight: height - (bottom * 13.5),
+        },
+        translate ? { paddingTop: 40 } : {},
+      ]}
+      key={textInputKey}
+      multiline={true}
+      placeholder="Type here..."
+      value={text}
+      onChangeText={setText}
+    />
+    {translate && (
+      <>
+        <View style={styles.bottomColumn}>
+          <Ionicons name="resize-outline" size={35} color="#48cee1" />
+          <Pressable onPress={saveToFavourites}>
+            <Ionicons name="star" size={35} color="#48cee1" />
+          </Pressable>
+          <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
+          <Pressable onPress={playText}>
+            <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
+          </Pressable>
+        </View>
+        <View style={styles.rightTopColumn}>
+          {(!mySimplify || (mySimplify && mySimplify.originalText !== text)) && (
+            <Pressable onPress={showOriginalText}>
+              <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
+            </Pressable>
+          )}
+        </View>
+      </>
+    )}
+    {text.length > 0 && (
+      <View style={styles.rightColumn}>
+        <Pressable
+          onPress={() => {
+            setText('');
+            setTranslate(false);
+            setMySimplify(null);
+            resetState();
+          }}
+        >
+          <Ionicons name="close-circle" size={35} color="#48cee1" />
+        </Pressable>
       </View>
+    )}
+  </View>
+  <DismissKeyboard>
+        <View style={styles.page}>
+
       {/* Row of Buttons */}
       <View style={styles.buttonsAIRow}>
         <View style={styles.iconAndTextContainer}>
@@ -301,6 +312,8 @@ let toast = Toast.show('Added to favourites.', {
           <Text style={styles.iconText}>{i18n?.translate('simplelanguage')}</Text>
         </View>
       </View>
+      </View>
+      </DismissKeyboard>
       <View style={styles.buttonsRow}>
         {/* Icon and Text Container 1 */}
         <View style={styles.buttonContainer}>
@@ -323,6 +336,7 @@ let toast = Toast.show('Added to favourites.', {
                 handleSubmit();
                 setRecord(false);
               } else {
+                hideKeyBoard();
                 setRecord(true);
                 console.log('BUTTON PRESS START ! ');
                 setText('');
@@ -346,12 +360,17 @@ let toast = Toast.show('Added to favourites.', {
           </Pressable>
         </View>
       </View>
+      
+
       {isSimplify && (
         <View style={styles.activityIndicatorStyle}>
           <ActivityIndicator size="large" color="#48cee1" />
         </View>
       )}
+
     </SafeAreaView>
+  
+    </KeyboardAvoidingView>
   );
 
 }
