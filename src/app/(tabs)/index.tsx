@@ -2,7 +2,7 @@ import { Link, Stack, router } from 'expo-router';
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, StyleSheet, SafeAreaView,
    Pressable,TouchableWithoutFeedback,
-    Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
+    Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Share } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import Toast from 'react-native-root-toast';
 import { StatusBar } from 'expo-status-bar';
@@ -14,7 +14,7 @@ import { I18nContext } from '@app/_layout';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useFavs } from '@context/FavsContextProvider';
-import { Starred } from '@types/index'
+import { Starred } from '@types/index';
 import uuid from 'react-native-uuid';
 import { Audio } from "expo-av";
 import * as Speech from 'expo-speech';
@@ -65,6 +65,18 @@ export default function HomeScreen() {
       console.error("An error occurred:", e);
     }
   };
+
+  //Share button
+  const onShare = async () => {
+    try{
+      const result = await Share.share({
+        message: ('Simplified text from iDEM Modile: ' + '\n' + text),
+      });
+    }
+    catch (error:any){
+      console.error(error.message);
+    }
+  }
 
 
   const simplifyText = async (proficiency) => {
@@ -248,7 +260,11 @@ let toast = Toast.show('Added to favourites.', {
           <Pressable onPress={saveToFavourites}>
             <Ionicons name="star" size={35} color="#48cee1" />
           </Pressable>
-          <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
+          <Pressable
+                  onPress={onShare}
+                >
+                  <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
+                </Pressable>
           <Pressable onPress={playText}>
             <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
           </Pressable>
