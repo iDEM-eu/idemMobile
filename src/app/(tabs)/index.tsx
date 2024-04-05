@@ -18,7 +18,7 @@ import { Starred } from '@types/index'
 import uuid from 'react-native-uuid';
 import { Audio } from "expo-av";
 import * as Speech from 'expo-speech';
-import * as Sharing from 'expo-sharing';
+import Constants from "expo-constants";
 
 
 Audio.setAudioModeAsync({
@@ -197,10 +197,7 @@ let toast = Toast.show('Added to favourites.', {
 
   return (
 
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.page}
-    >
+
     <SafeAreaView style={styles.page}>
 
       <Stack.Screen options={{ headerShown: false }} />
@@ -369,8 +366,7 @@ let toast = Toast.show('Added to favourites.', {
       )}
 
     </SafeAreaView>
-  
-    </KeyboardAvoidingView>
+
   );
 
 }
@@ -378,6 +374,7 @@ const styles = StyleSheet.create({
   page: {
     // alignItems: 'center',
     // justifyContent: 'center',
+    paddingTop: Constants.statusBarHeight,
     flex: 1,
     backgroundColor: '#f3f2fa',
   },
