@@ -1,8 +1,10 @@
 import { Link, Stack, router } from 'expo-router';
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, StyleSheet, SafeAreaView,
-   Pressable,TouchableWithoutFeedback,
-    Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Share } from 'react-native';
+import {
+  Text, View, StyleSheet, SafeAreaView,
+  Pressable, TouchableWithoutFeedback,
+  Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Share
+} from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import Toast from 'react-native-root-toast';
 import { StatusBar } from 'expo-status-bar';
@@ -10,7 +12,7 @@ import bannerImage from '@assets/bannerlogo.png';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { I18nContext } from '@app/_layout';
-
+import { useRouter } from 'expo-router';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useFavs } from '@context/FavsContextProvider';
@@ -19,6 +21,7 @@ import uuid from 'react-native-uuid';
 import { Audio } from "expo-av";
 import * as Speech from 'expo-speech';
 import Constants from "expo-constants";
+
 
 
 Audio.setAudioModeAsync({
@@ -32,7 +35,7 @@ Audio.setAudioModeAsync({
 export default function HomeScreen() {
 
 
-  const { state, startRecognizing, stopRecognizing, cancelRecognizing, destroyRecognizer,resetState } =
+  const { state, startRecognizing, stopRecognizing, cancelRecognizing, destroyRecognizer, resetState } =
     useVoiceRecognition();
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
@@ -49,15 +52,15 @@ export default function HomeScreen() {
   const [translate, setTranslate] = useState(false);
   const [record, setRecord] = useState(false);
   const [stopping, setStopping] = useState(false);
-  
+  const router = useRouter();
   const handleSubmit = async () => {
     console.log('handleSubmit');
     setStopping(false);
     console.log('setStopping');
     if (!state.results[0]) return;
-      console.log('handleSubmit   :-0 ');
-      setText(state.results[0]);
-      JSON.stringify(state);
+    console.log('handleSubmit   :-0 ');
+    setText(state.results[0]);
+    JSON.stringify(state);
     try {
       // Fetch the audio blob from the server
       console.log(state.results[0]);
@@ -68,12 +71,12 @@ export default function HomeScreen() {
 
   //Share button
   const onShare = async () => {
-    try{
+    try {
       const result = await Share.share({
         message: ('Simplified text from iDEM Modile: ' + '\n' + text),
       });
     }
-    catch (error:any){
+    catch (error: any) {
       console.error(error.message);
     }
   }
@@ -84,21 +87,21 @@ export default function HomeScreen() {
       let toast = Toast.show('Must provide input text.', {
         duration: Toast.durations.SHORT,
       });
-     
+
       return; // Early return if text is empty or only whitespace
     }
 
     setIsSimplify(true); // Show the loader
-  
+
     // Define a mapping from proficiency to the corresponding field in mySimplify
     const proficiencyMap = {
       'a1': 'easyRead',
       'a2': 'easyLanguage',
       'b1': 'simpleLanguage',
     };
-  
+
     const proficiencyField = proficiencyMap[proficiency];
-  
+
     // Check if the field for the given proficiency exists and has content
     if (mySimplify && mySimplify[proficiencyField]) {
       // If content exists, use it directly and skip the service call
@@ -143,32 +146,37 @@ export default function HomeScreen() {
       setIsSimplify(false); // Hide the loader once the call is complete
     }
   };
-  
-  
+
+
   const showOriginalText = async () => {
     console.log("showOriginalText");
     if (mySimplify && mySimplify.originalText) {
-        setText(mySimplify.originalText);
+      setText(mySimplify.originalText);
     }
   };
 
 
   const saveToFavourites = async () => {
-// Add a Toast on screen.
-addFav(mySimplify);
-let toast = Toast.show('Added to favourites.', {
-  duration: Toast.durations.LONG,
-});
+    // Add a Toast on screen.
+    addFav(mySimplify);
+    let toast = Toast.show('Added to favourites.', {
+      duration: Toast.durations.LONG,
+    });
   };
+  /*
+  const goFullScreen = async () => {
+    router.push(`/components/screen/FullScreen?text=${encodeURIComponent(text)}`);
+  }*/
+
   const hideKeyBoard = async () => {
     Keyboard.dismiss()
   }
   const DismissKeyboard = ({ children }) => (
     <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()} accessible={false}>
-    {children}
-  </TouchableWithoutFeedback>
+      {children}
+    </TouchableWithoutFeedback>
   );
-  
+
   //cool way to make async function 
   /*
   useEffect(() => {
@@ -188,9 +196,9 @@ let toast = Toast.show('Added to favourites.', {
   },[]);*/
 
   const playText = () => {
-    Speech.speak(state.results[0]? state.results[0] : text ? text : 'Please, write or say something to play the message', 
-                {language:'en-US'},
-                );
+    Speech.speak(state.results[0] ? state.results[0] : text ? text : 'Please, write or say something to play the message',
+      { language: 'en-US' },
+    );
   }
 
 
@@ -215,21 +223,21 @@ let toast = Toast.show('Added to favourites.', {
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
       <DismissKeyboard>
-      <View style={styles.banner}>
+        <View style={styles.banner}>
 
-        <Image
-          style={{ width: 140, height: 45 }}
-          source={{ uri: bannerImageUri }}
-        />
-      </View>
+          <Image
+            style={{ width: 140, height: 45 }}
+            source={{ uri: bannerImageUri }}
+          />
+        </View>
       </DismissKeyboard>
       <DismissKeyboard>
-      <View style={styles.header}>
-        <Text
-          style={styles.title}
-        > {i18n?.translate('aitextsimplify')}
-        </Text>
-      </View>
+        <View style={styles.header}>
+          <Text
+            style={styles.title}
+          > {i18n?.translate('aitextsimplify')}
+          </Text>
+        </View>
 
       </DismissKeyboard>
 
@@ -253,7 +261,17 @@ let toast = Toast.show('Added to favourites.', {
     {translate && (
       <>
         <View style={styles.bottomColumn}>
+        <Link
+        href={{
+          pathname: "/pages/FullScreen",
+          // /* 1. Navigate to the details route with query params */
+          params: { originalText: mySimplify?.originalText, easyRead:mySimplify?.easyRead,
+            easyLanguage:mySimplify?.easyLanguage,simplifyText:mySimplify?.simpleLanguage},
+        }}
+      >
+              
           <Ionicons name="resize-outline" size={35} color="#48cee1" />
+          </Link>
           <Pressable onPress={saveToFavourites}>
             <Ionicons name="star" size={35} color="#48cee1" />
           </Pressable>
@@ -291,39 +309,39 @@ let toast = Toast.show('Added to favourites.', {
   <DismissKeyboard>
         <View style={styles.page}>
 
-      {/* Row of Buttons */}
-      <View style={styles.buttonsAIRow}>
-        <View style={styles.iconAndTextContainer}>
-          <Pressable style={styles.toolbar} onPress={() => {
-            simplifyText('a1');
-          }}>
-            <Ionicons name="reorder-two-outline" size={45} color="#48cee1" />
-          </Pressable>
-          <Text style={styles.iconText}>{i18n?.translate('easyread')}</Text>
-        </View>
+          {/* Row of Buttons */}
+          <View style={styles.buttonsAIRow}>
+            <View style={styles.iconAndTextContainer}>
+              <Pressable style={styles.toolbar} onPress={() => {
+                simplifyText('a1');
+              }}>
+                <Ionicons name="reorder-two-outline" size={45} color="#48cee1" />
+              </Pressable>
+              <Text style={styles.iconText}>{i18n?.translate('easyread')}</Text>
+            </View>
 
-        {/* Icon and Text Container 2 */}
+            {/* Icon and Text Container 2 */}
 
-        <View style={styles.iconAndTextContainer}>
-          <Pressable style={styles.toolbar} onPress={() => {
-            simplifyText('a2');
-          }}>
-            <Ionicons name="reorder-three-outline" size={45} color="#48cee1" />
-          </Pressable>
-          <Text style={styles.iconText}>{i18n?.translate('easylanguage')}</Text>
-        </View>
+            <View style={styles.iconAndTextContainer}>
+              <Pressable style={styles.toolbar} onPress={() => {
+                simplifyText('a2');
+              }}>
+                <Ionicons name="reorder-three-outline" size={45} color="#48cee1" />
+              </Pressable>
+              <Text style={styles.iconText}>{i18n?.translate('easylanguage')}</Text>
+            </View>
 
-        {/* Icon and Text Container 3 */}
-        <View style={styles.iconAndTextContainer}>
-          <Pressable style={styles.toolbar} onPress={() => {
-            simplifyText('b1');
-          }}>
-            <Ionicons name="reorder-four-outline" size={45} color="#48cee1" />
-          </Pressable>
-          <Text style={styles.iconText}>{i18n?.translate('simplelanguage')}</Text>
+            {/* Icon and Text Container 3 */}
+            <View style={styles.iconAndTextContainer}>
+              <Pressable style={styles.toolbar} onPress={() => {
+                simplifyText('b1');
+              }}>
+                <Ionicons name="reorder-four-outline" size={45} color="#48cee1" />
+              </Pressable>
+              <Text style={styles.iconText}>{i18n?.translate('simplelanguage')}</Text>
+            </View>
+          </View>
         </View>
-      </View>
-      </View>
       </DismissKeyboard>
       <View style={styles.buttonsRow}>
         {/* Icon and Text Container 1 */}
@@ -355,7 +373,7 @@ let toast = Toast.show('Added to favourites.', {
               }
             }}
           >
-        
+
             <Ionicons
               name={record ? "stop-circle-outline" : "mic-circle-outline"}
               size={90}
@@ -371,7 +389,7 @@ let toast = Toast.show('Added to favourites.', {
           </Pressable>
         </View>
       </View>
-      
+
 
       {isSimplify && (
         <View style={styles.activityIndicatorStyle}>
