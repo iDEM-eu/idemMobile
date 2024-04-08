@@ -11,7 +11,7 @@
         "@app/*":["src/app/*"],
         "@hooks/*":["hooks/*"],
         "@context/*":["src/app/context/*"],
-        "@types/*":["src/types/*"]
+        "@customTypes/*":["src/customTypes/*"],
       }
     }
   
