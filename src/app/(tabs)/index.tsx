@@ -14,7 +14,7 @@ import { I18nContext } from '@app/_layout';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useFavs } from '@context/FavsContextProvider';
-import { Starred } from '@types/index';
+import { Starred } from '@customTypes/index';
 import uuid from 'react-native-uuid';
 import { Audio } from "expo-av";
 import * as Speech from 'expo-speech';
@@ -257,11 +257,9 @@ let toast = Toast.show('Added to favourites.', {
           <Pressable onPress={saveToFavourites}>
             <Ionicons name="star" size={35} color="#48cee1" />
           </Pressable>
-          <Pressable
-                  onPress={onShare}
-                >
-                  <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
-                </Pressable>
+          <Pressable onPress={onShare}>
+            <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
+          </Pressable>
           <Pressable onPress={playText}>
             <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
           </Pressable>
