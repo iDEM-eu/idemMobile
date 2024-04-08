@@ -9,7 +9,7 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Starred } from '@types/index'
+import { Starred } from '@customTypes/index';
 
 type FavsContext = {
     favs: Starred[];
