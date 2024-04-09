@@ -326,7 +326,7 @@ export default function HomeScreen() {
     )}
   </View>
   <DismissKeyboard>
-        <View style={styles.page}>
+        <View style={styles.buttonToolbar}>
 
           {/* Row of Buttons */}
           <View style={styles.buttonsAIRow}>
@@ -426,6 +426,13 @@ const styles = StyleSheet.create({
     // alignItems: 'center',
     // justifyContent: 'center',
     paddingTop: Constants.statusBarHeight,
+    flex: 1,
+    backgroundColor: '#f3f2fa',
+  },
+  buttonToolbar: {
+    // alignItems: 'center',
+    // justifyContent: 'center',
+    paddingTop: 10,
     flex: 1,
     backgroundColor: '#f3f2fa',
   },
@@ -542,7 +549,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     backgroundColor: 'rgba(242, 243, 248, 0.9)', // Optional: Semi-transparent background for the button row
-    padding: 10, // Padding around buttons for aesthetics
+    padding: 0, // Padding around buttons for aesthetics
     borderRadius: 20,
   },
   iconAndTextContainer: {
