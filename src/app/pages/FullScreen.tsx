@@ -59,6 +59,7 @@ const onboardingSteps: OnboardingStep[] = [];
 
   if (typeof item.originalText === 'string' && item.originalText?.length > 0) {
     // Your logic here
+    console.log("original " + item.originalText );
     onboardingSteps.push({
       title: 'Original Text',
       description: item.originalText,
@@ -66,6 +67,7 @@ const onboardingSteps: OnboardingStep[] = [];
   }
   if (typeof item.easyRead === 'string' && item.easyRead?.length > 0) {
     // Your logic here
+    console.log("easyRead " + item.easyRead );
     onboardingSteps.push({
       title: 'Easy Read',
       description: item.easyRead,
@@ -73,6 +75,7 @@ const onboardingSteps: OnboardingStep[] = [];
   }
   if (typeof item.easyLanguage === 'string' && item.easyLanguage?.length > 0) {
     // Your logic here
+    console.log("easyLanguage " +item.easyLanguage );
     onboardingSteps.push({
       title: 'Easy Language',
       description: item.easyLanguage,
@@ -80,6 +83,7 @@ const onboardingSteps: OnboardingStep[] = [];
   }
   if (typeof item.simpleLanguage === 'string' && item.simpleLanguage?.length > 0) {
     // Your logic here
+    console.log("simpleLanguage " +item.simpleLanguage );
     onboardingSteps.push({
       title: 'Simple Language',
       description: item.simpleLanguage,
