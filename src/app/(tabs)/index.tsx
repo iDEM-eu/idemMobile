@@ -40,6 +40,8 @@ export default function HomeScreen() {
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
+
+  const [showSize, SetSize] = useState(false);
   const [isSimplify, setIsSimplify] = useState(false);
   const [mySimplify, setMySimplify] = useState<Starred | null>(null);
   const [favs, setFavs] = useState<Starred[]>([]);
@@ -82,7 +84,7 @@ export default function HomeScreen() {
   }
 
 
-  const simplifyText = async (proficiency) => {
+  const simplifyText = async (proficiency:string) => {
     if (!text.trim()) {
       let toast = Toast.show('Must provide input text.', {
         duration: Toast.durations.SHORT,
@@ -99,22 +101,30 @@ export default function HomeScreen() {
       'a2': 'easyLanguage',
       'b1': 'simpleLanguage',
     };
+    let proficiencyField: string | undefined;
 
-    const proficiencyField = proficiencyMap[proficiency];
+    if (proficiency in proficiencyMap) {
+      proficiencyField = proficiencyMap[proficiency as keyof typeof proficiencyMap];
+    } else {
+      // Handle the case where proficiency is not a valid key
+      proficiencyField = 'easyRead';
+    }
 
-    // Check if the field for the given proficiency exists and has content
-    if (mySimplify && mySimplify[proficiencyField]) {
-      // If content exists, use it directly and skip the service call
-      setText(mySimplify[proficiencyField]);
-      setIsSimplify(false); // Hide the loader
-      return;
+    if (mySimplify && proficiencyField in mySimplify) {
+      const field = proficiencyField as keyof Starred;
+      const content = mySimplify[field];
+      if (content) {
+        setText(content);
+        setIsSimplify(false); // Hide the loader
+        return;
+      }
     }
     let textToSimplify = text; // Default to using the input text
 
     // Check if mySimplify is null, and if so, create a new data object with a UUID
     if (!mySimplify) {
       const newData = {
-        id: uuid.v4(),
+        id: uuid.v4() as string,
         originalText: text,
         easyRead: '', // Placeholder, to be updated with real data
         easyLanguage: '',
@@ -127,19 +137,21 @@ export default function HomeScreen() {
     }
     try {
       const result = await capitoSimplify(textToSimplify, "en", proficiency);
-      console.log('SUCCESS!!');
-
-      // Use the result to update mySimplify state based on proficiency
-      setMySimplify(prevData => ({
-        ...prevData, // Spread the previous data (or use the new data if it was just created)
-        easyRead: proficiency === 'a1' ? result.content : prevData.easyRead,
-        easyLanguage: proficiency === 'a2' ? result.content : prevData.easyLanguage,
-        simpleLanguage: proficiency === 'b1' ? result.content : prevData.simpleLanguage,
-      }));
-
+      setMySimplify(prevData => {
+        // Check if prevData is null and initialize it if necessary
+        const safePrevData = prevData ?? { id: '', originalText: '', easyRead: '', easyLanguage: '', simpleLanguage: '' };
+      
+        // Update only the relevant proficiency field based on the current proficiency
+        return {
+          ...safePrevData,
+          easyRead: proficiency === 'a1' ? result.content : safePrevData.easyRead,
+          easyLanguage: proficiency === 'a2' ? result.content : safePrevData.easyLanguage,
+          simpleLanguage: proficiency === 'b1' ? result.content : safePrevData.simpleLanguage,
+        };
+      });
       setText(result.content);
       setTranslate(true);
-      setTextInputKey(prevKey => prevKey + 1);
+      //setTextInputKey(prevKey => prevKey + 1);
     } catch (error) {
       console.error('Error in capitoSimplify:', error);
     } finally {
@@ -163,10 +175,7 @@ export default function HomeScreen() {
       duration: Toast.durations.LONG,
     });
   };
-  /*
-  const goFullScreen = async () => {
-    router.push(`/components/screen/FullScreen?text=${encodeURIComponent(text)}`);
-  }*/
+
 
   const hideKeyBoard = async () => {
     Keyboard.dismiss()
@@ -204,16 +213,25 @@ export default function HomeScreen() {
 
   useEffect(() => {
 
-    console.log(state.isRecording + ' ' + record);
+   // console.log(state.isRecording + ' ' + record);
 
     setRecord(state.isRecording);
 
     if (!state.partialResults[0]) return;
     setText(state.partialResults[0]);
-    console.log(state.isRecording);
+    //console.log(state.isRecording);
 
 
   }, [state]);
+  useEffect(() => {
+    // This code runs after `mySimplify` has been updated.
+    console.log("!!!!!!!!!!!!!  Use Effect !!!!!!!!!!!!!" + JSON.stringify(mySimplify));
+    // Here, you can place the code that should run after the state update.
+    // If you're navigating away or performing an action based on the new state,
+    // it should be done here.
+  }, [mySimplify,]); // The effect depends on `mySimplify`, so it runs when `mySimplify` changes.
+  
+
 
   return (
 
@@ -261,12 +279,13 @@ export default function HomeScreen() {
     {translate && (
       <>
         <View style={styles.bottomColumn}>
+          
         <Link
         href={{
           pathname: "/pages/FullScreen",
           // /* 1. Navigate to the details route with query params */
           params: { originalText: mySimplify?.originalText, easyRead:mySimplify?.easyRead,
-            easyLanguage:mySimplify?.easyLanguage,simplifyText:mySimplify?.simpleLanguage},
+            easyLanguage:mySimplify?.easyLanguage,simpleLanguage:mySimplify?.simpleLanguage},
         }}
       >
               
@@ -459,15 +478,6 @@ const styles = StyleSheet.create({
     // Styles for your Pressable components, if needed
     backgroundColor: 'rgba(255, 255, 255, 0.8)',
     borderRadius: 55,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 5,
-    },
-    shadowOpacity: 0.36,
-    shadowRadius: 6.68,
-
-    elevation: 11,
     marginBottom: 10
   },
   buttonText: {
