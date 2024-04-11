@@ -1,14 +1,18 @@
 import { Link, Stack, router } from 'expo-router';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   Text, View, StyleSheet, SafeAreaView,
   Pressable, TouchableWithoutFeedback,
-  Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Share
+  Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Share,
+  TouchableOpacity
 } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import Toast from 'react-native-root-toast';
 import { StatusBar } from 'expo-status-bar';
 import bannerImage from '@assets/bannerlogo.png';
+import a1Image from '@assets/a1.png';
+import a2Image from '@assets/a2.png';
+import b1Image from '@assets/b1.png';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { I18nContext } from '@app/_layout';
@@ -21,6 +25,8 @@ import uuid from 'react-native-uuid';
 import { Audio } from "expo-av";
 import * as Speech from 'expo-speech';
 import Constants from "expo-constants";
+import { Animated, Dimensions } from 'react-native';
+
 
 
 
@@ -34,7 +40,7 @@ Audio.setAudioModeAsync({
 
 export default function HomeScreen() {
 
-
+  const screenWidth = Dimensions.get('window').width;
   const { state, startRecognizing, stopRecognizing, cancelRecognizing, destroyRecognizer, resetState } =
     useVoiceRecognition();
   const { capitostate, capitoSimplify } = useCapitoService();
@@ -45,8 +51,17 @@ export default function HomeScreen() {
   const [isSimplify, setIsSimplify] = useState(false);
   const [mySimplify, setMySimplify] = useState<Starred | null>(null);
   const [favs, setFavs] = useState<Starred[]>([]);
+  const [keyboardOffset, setKeyboardOffset] = useState(0);
+  const [maxHeightText, setMaxHeightText] = useState(300);
+  const [hideControls, setHideControls] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  // Ref for the animated value
+  const slideAnim = useRef(new Animated.Value(screenWidth)).current; // Start off-screen
 
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+  const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
+  const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
+  const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
   const i18n = useContext(I18nContext);
   const { bottom } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -55,6 +70,11 @@ export default function HomeScreen() {
   const [record, setRecord] = useState(false);
   const [stopping, setStopping] = useState(false);
   const router = useRouter();
+  const [inputFocused, setInputFocused] = useState(false);
+  const [delayFocus, setDelayFocus] = useState(true);
+
+  const [overlayVisible, setOverlayVisible] = useState(true);
+  const inputRef = useRef<TextInput>(null);
   const handleSubmit = async () => {
     console.log('handleSubmit');
     setStopping(false);
@@ -84,7 +104,7 @@ export default function HomeScreen() {
   }
 
 
-  const simplifyText = async (proficiency:string) => {
+  const simplifyText = async (proficiency: string) => {
     if (!text.trim()) {
       let toast = Toast.show('Must provide input text.', {
         duration: Toast.durations.SHORT,
@@ -140,7 +160,7 @@ export default function HomeScreen() {
       setMySimplify(prevData => {
         // Check if prevData is null and initialize it if necessary
         const safePrevData = prevData ?? { id: '', originalText: '', easyRead: '', easyLanguage: '', simpleLanguage: '' };
-      
+
         // Update only the relevant proficiency field based on the current proficiency
         return {
           ...safePrevData,
@@ -156,6 +176,7 @@ export default function HomeScreen() {
       console.error('Error in capitoSimplify:', error);
     } finally {
       setIsSimplify(false); // Hide the loader once the call is complete
+      hideKeyBoard();
     }
   };
 
@@ -178,10 +199,11 @@ export default function HomeScreen() {
 
 
   const hideKeyBoard = async () => {
-    Keyboard.dismiss()
+    console.log("DISMISS KEYBOARD");
+    Keyboard.dismiss();
   }
   const DismissKeyboard = ({ children }) => (
-    <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()} accessible={false}>
+    <TouchableWithoutFeedback onPress={() => { Keyboard.dismiss(); setTimeout(() => setHideControls(false), 500); }} accessible={false}>
       {children}
     </TouchableWithoutFeedback>
   );
@@ -203,17 +225,67 @@ export default function HomeScreen() {
   })();
   
   },[]);*/
+  const handleSpeechDone = () => {
+    setIsPlaying(false);
+    console.log('Speech has finished');
+  };
+
+  const handleSpeechError = (error: any) => {
+    console.error("Error during speech", error);
+    setIsPlaying(false); // Consider updating state on error as well
+  };
 
   const playText = () => {
-    Speech.speak(state.results[0] ? state.results[0] : text ? text : 'Please, write or say something to play the message',
-      { language: 'en-US' },
-    );
+    const speechOptions = {
+      onDone: handleSpeechDone,
+      onError: handleSpeechError,
+      language: 'en-US'
+    };
+    if (isPlaying === false) {
+      Speech.speak(state.results[0] ? state.results[0] : text ? text : 'Please, write or say something to play the message',
+        speechOptions,
+      );
+      setIsPlaying(true);
+    } else {
+      Speech.stop().then(() => {
+        // This function is called once Speech.stop() has completed
+        setIsPlaying(false);
+      }).catch(error => {
+        console.error("Error stopping speech", error);
+        // Handle any errors that occur during the stop process
+      });
+    }
   }
-
+  const stopPlayText = () => {
+    console.log("stopPlayText");
+    if (isPlaying === true) {
+      Speech.stop().then(() => {
+        // This function is called once Speech.stop() has completed
+        setIsPlaying(false);
+      }).catch(error => {
+        console.error("Error stopping speech", error);
+        // Handle any errors that occur during the stop process
+      });
+    }
+  }
+  const navigatetoFullScreen = () => {
+    stopPlayText();
+   /* pathname: "/pages/FullScreen",
+    params: {
+      originalText: mySimplify?.originalText,
+      easyRead: mySimplify?.easyRead,
+      easyLanguage: mySimplify?.easyLanguage,
+      simpleLanguage: mySimplify?.simpleLanguage
+    }*/
+    router.push({ pathname: "/pages/FullScreen", params: {  originalText: mySimplify?.originalText,
+      easyRead: mySimplify?.easyRead,
+      easyLanguage: mySimplify?.easyLanguage,
+      simpleLanguage: mySimplify?.simpleLanguage } });
+  }
 
   useEffect(() => {
 
-   // console.log(state.isRecording + ' ' + record);
+    // console.log(state.isRecording + ' ' + record);
 
     setRecord(state.isRecording);
 
@@ -230,194 +302,352 @@ export default function HomeScreen() {
     // If you're navigating away or performing an action based on the new state,
     // it should be done here.
   }, [mySimplify,]); // The effect depends on `mySimplify`, so it runs when `mySimplify` changes.
-  
 
 
+  useEffect(() => {
+    const keyboardShowSub = Keyboard.addListener('keyboardDidShow', (event) => {
+      // setKeyboardOffset(event.endCoordinates.height); // Adjust based on keyboard height
+
+      // setTimeout(() => setHideControls(true), 50); // Delay hiding controls
+
+      setHideControls(true);
+      console.log('show Keyboard');
+    });
+
+    const keyboardHideSub = Keyboard.addListener('keyboardDidHide', () => {
+      //setKeyboardOffset(0); // Reset offset when keyboard is hidden
+      console.log('hide Keyboard');
+      //setMaxHeightText(300);
+      hideKeyBoard();
+      // setTimeout(() => setHideControls(false), 50); // Delay hiding controls
+      setHideControls(false);
+    });
+
+    return () => {
+      keyboardShowSub.remove();
+      keyboardHideSub.remove();
+    };
+  }, []);
+  useEffect(() => {
+    if (hideControls === false) {
+      // Slide in from the right
+      Animated.timing(slideAnim, {
+        toValue: 0, // Slide to the original position
+        duration: 500, // Duration of the animation
+        useNativeDriver: true, // Use native driver for better performance
+      }).start(() => { setOverlayVisible(true); });
+    } else {
+      // Slide out to the right
+      Animated.timing(slideAnim, {
+        toValue: screenWidth, // Slide out off-screen to the right
+        duration: 500, // Duration of the animation
+        useNativeDriver: true,
+      }).start(() => {
+        console.log("Animation DONE set focus ");
+
+        //  inputRef.current.focus();
+
+
+      });
+    }
+  }, [hideControls, slideAnim]);
   return (
 
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+    >
+      <SafeAreaView style={styles.page}>
 
-    <SafeAreaView style={styles.page}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <StatusBar style="dark" />
+        <DismissKeyboard>
+          <View style={styles.banner}>
 
-      <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style="dark" />
-      <DismissKeyboard>
-        <View style={styles.banner}>
-
-          <Image
-            style={{ width: 140, height: 45 }}
-            source={{ uri: bannerImageUri }}
-          />
-        </View>
-      </DismissKeyboard>
-      <DismissKeyboard>
-        <View style={styles.header}>
-          <Text
-            style={styles.title}
-          > {i18n?.translate('aitextsimplify')}
-          </Text>
-        </View>
-
-      </DismissKeyboard>
-
-    
-  {/* No need for an extra wrapping <View> here since DismissKeyboard should already return a single child */}
-  <View style={styles.containerInput}>
-    <TextInput
-      style={[
-        styles.textInput,
-        {
-          maxHeight: height - (bottom * 13.5),
-        },
-        translate ? { paddingTop: 40 } : {},
-      ]}
-      key={textInputKey}
-      multiline={true}
-      placeholder="Type here..."
-      value={text}
-      onChangeText={setText}
-    />
-    {translate && (
-      <>
-        <View style={styles.bottomColumn}>
-          
-        <Link
-        href={{
-          pathname: "/pages/FullScreen",
-          // /* 1. Navigate to the details route with query params */
-          params: { originalText: mySimplify?.originalText, easyRead:mySimplify?.easyRead,
-            easyLanguage:mySimplify?.easyLanguage,simpleLanguage:mySimplify?.simpleLanguage},
-        }}
-      >
-              
-          <Ionicons name="resize-outline" size={35} color="#48cee1" />
-          </Link>
-          <Pressable onPress={saveToFavourites}>
-            <Ionicons name="star" size={35} color="#48cee1" />
-          </Pressable>
-          <Pressable onPress={onShare}>
-            <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
-          </Pressable>
-          <Pressable onPress={playText}>
-            <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
-          </Pressable>
-        </View>
-        <View style={styles.rightTopColumn}>
-          {(!mySimplify || (mySimplify && mySimplify.originalText !== text)) && (
-            <Pressable onPress={showOriginalText}>
-              <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
-            </Pressable>
-          )}
-        </View>
-      </>
-    )}
-    {text.length > 0 && (
-      <View style={styles.rightColumn}>
-        <Pressable
-          onPress={() => {
-            setText('');
-            setTranslate(false);
-            setMySimplify(null);
-            resetState();
-          }}
-        >
-          <Ionicons name="close-circle" size={35} color="#48cee1" />
-        </Pressable>
-      </View>
-    )}
-  </View>
-  <DismissKeyboard>
-        <View style={styles.buttonToolbar}>
-
-          {/* Row of Buttons */}
-          <View style={styles.buttonsAIRow}>
-            <View style={styles.iconAndTextContainer}>
-              <Pressable style={styles.toolbar} onPress={() => {
-                simplifyText('a1');
-              }}>
-                <Ionicons name="reorder-two-outline" size={45} color="#48cee1" />
-              </Pressable>
-              <Text style={styles.iconText}>{i18n?.translate('easyread')}</Text>
-            </View>
-
-            {/* Icon and Text Container 2 */}
-
-            <View style={styles.iconAndTextContainer}>
-              <Pressable style={styles.toolbar} onPress={() => {
-                simplifyText('a2');
-              }}>
-                <Ionicons name="reorder-three-outline" size={45} color="#48cee1" />
-              </Pressable>
-              <Text style={styles.iconText}>{i18n?.translate('easylanguage')}</Text>
-            </View>
-
-            {/* Icon and Text Container 3 */}
-            <View style={styles.iconAndTextContainer}>
-              <Pressable style={styles.toolbar} onPress={() => {
-                simplifyText('b1');
-              }}>
-                <Ionicons name="reorder-four-outline" size={45} color="#48cee1" />
-              </Pressable>
-              <Text style={styles.iconText}>{i18n?.translate('simplelanguage')}</Text>
-            </View>
-          </View>
-        </View>
-      </DismissKeyboard>
-      <View style={styles.buttonsRow}>
-        {/* Icon and Text Container 1 */}
-        <View style={styles.buttonContainer}>
-          <Pressable style={styles.iconAlignCenter}>
-            <Ionicons name="folder-open-outline" size={48} color="#48cee1" />
-          </Pressable>
-        </View>
-
-        {/* Icon and Text Container 2 (Middle and Larger) */}
-        <View style={[styles.buttonContainer, styles.middleButtonContainer]}>
-          <Pressable
-            style={styles.toolbar}
-            onPress={() => {
-
-
-              if (record) {
-                console.log('BUTTON PRESS CANCEL ');
-                setStopping(true);
-                stopRecognizing();
-                handleSubmit();
-                setRecord(false);
-              } else {
-                hideKeyBoard();
-                setRecord(true);
-                console.log('BUTTON PRESS START ! ');
-                setText('');
-                startRecognizing();
-              }
-            }}
-          >
-
-            <Ionicons
-              name={record ? "stop-circle-outline" : "mic-circle-outline"}
-              size={90}
-              color="#48cee1"
+            <Image
+              style={{ width: 140, height: 45 }}
+              source={{ uri: bannerImageUri }}
             />
-          </Pressable>
+          </View>
+        </DismissKeyboard>
+        <DismissKeyboard>
+          <View style={styles.header}>
+            <Text
+              style={styles.title}
+            > {i18n?.translate('aitextsimplify')}
+            </Text>
+          </View>
+
+        </DismissKeyboard>
+
+
+        {/* No need for an extra wrapping <View> here since DismissKeyboard should already return a single child */}
+        <View style={styles.containerInput}>
+          {overlayVisible && (
+            <TouchableOpacity
+              style={styles.overlay}
+              onPress={() => {
+                console.log("PRESSED");
+                setTimeout(() => {
+                  // setMaxHeightText(150);
+                  setTimeout(() => {
+                    requestAnimationFrame(() => {
+                      console.log("requestAnimationFrame");
+                      if (inputRef.current !== null) {
+                        inputRef.current.focus(); // Attempt to focus within the next frame
+                      }
+                    });
+                  }, 500);
+                }, 100);
+
+                setHideControls(true);
+                setOverlayVisible(false);
+              }}
+              activeOpacity={1} // Make it visually "invisible" as an overlay
+            >
+
+              {translate && (
+                <>
+                  <View style={[styles.bottomColumn, { zIndex: overlayVisible ? 0 : 1 }]}>
+
+                    <Pressable onPress={navigatetoFullScreen}>
+
+                        <Ionicons name="resize-outline" size={35} color="#48cee1" />
+                  
+                    </Pressable>
+                    <Pressable onPress={saveToFavourites}>
+                      <Ionicons name="star" size={35} color="#48cee1" />
+                    </Pressable>
+                    <Pressable onPress={onShare}>
+                      <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
+                    </Pressable>
+                    <Pressable onPress={playText}>
+                      {isPlaying ? (
+                        <Ionicons name="stop-circle-outline" size={35} color="#48cee1" />
+                      ) : (
+                        <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
+                      )}
+
+
+
+                    </Pressable>
+                  </View>
+                  <View style={styles.rightTopColumn}>
+                    {(!mySimplify || (mySimplify && mySimplify.originalText !== text)) && (
+                      <Pressable onPress={showOriginalText}>
+                        <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
+                      </Pressable>
+                    )}
+                  </View>
+                </>
+              )}
+              {text.length > 0 && (
+                <View style={styles.rightColumn}>
+                  <Pressable
+                    onPress={() => {
+                      stopPlayText();
+                      setText('');
+                      setTranslate(false);
+                      setMySimplify(null);
+                      resetState();
+                    }}
+                  >
+                    <Ionicons name="close-circle" size={35} color="#48cee1" />
+                  </Pressable>
+                </View>
+              )}
+
+            </TouchableOpacity>
+          )}
+          <TextInput
+            ref={inputRef}
+            editable={true} //   editable
+            style={[styles.textInput, { zIndex: overlayVisible ? 0 : 1 }, ,
+            hideControls ? text.length != 0 ? { maxHeight: 360, paddingTop: 35, paddingBottom: 0, fontSize: 17, fontFamily: 'InterSemi' } : { fontSize: 15, fontFamily: 'InterSemi' } : { maxHeight: 360, paddingTop: 35, paddingBottom: 0, fontSize: 17, fontFamily: 'InterSemi' }
+            ]}
+            multiline={true}
+            placeholder="Type here..."
+            value={text}
+            onChangeText={setText}
+            onBlur={() => {
+              // setOverlayVisible(true);
+            }}
+          />
+
+          {translate && (
+            <>
+              <View style={[styles.bottomColumn, { zIndex: overlayVisible ? 0 : 1 }]}>
+
+                <Link
+                  href={{
+                    pathname: "/pages/FullScreen",
+                    // /* 1. Navigate to the details route with query params */
+                    params: {
+                      originalText: mySimplify?.originalText, easyRead: mySimplify?.easyRead,
+                      easyLanguage: mySimplify?.easyLanguage, simpleLanguage: mySimplify?.simpleLanguage
+                    },
+                  }}
+                >
+
+                  <Ionicons name="resize-outline" size={35} color="#48cee1" />
+                </Link>
+                <Pressable onPress={saveToFavourites}>
+                  <Ionicons name="star" size={35} color="#48cee1" />
+                </Pressable>
+                <Pressable onPress={onShare}>
+                  <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
+                </Pressable>
+                <Pressable onPress={playText}>
+                  <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
+                </Pressable>
+              </View>
+              <View
+                style={[styles.rightTopColumn, { zIndex: overlayVisible ? 0 : 1 }]}
+              >
+                {(!mySimplify || (mySimplify && mySimplify.originalText !== text)) && (
+                  <Pressable onPress={showOriginalText}>
+                    <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
+                  </Pressable>
+                )}
+              </View>
+            </>
+          )}
+          {text.length > 0 && (
+            <View style={[styles.rightColumn, { zIndex: overlayVisible ? 0 : 1 }]}>
+              <Pressable
+                onPress={() => {
+                  setText('');
+                  setTranslate(false);
+                  setMySimplify(null);
+                  resetState();
+                }}
+              >
+                <Ionicons name="close-circle" size={35} color="#48cee1" />
+              </Pressable>
+            </View>
+          )}
+
         </View>
+        {text === null || (text.length === 0 || hideControls === false || Platform.OS === 'ios') && (
+          <DismissKeyboard>
 
-        {/* Icon and Text Container 3 */}
-        <View style={styles.buttonContainer}>
-          <Pressable style={styles.iconAlignCenter}  >
-            <Ionicons name="camera-outline" size={48} color="#48cee1" />
-          </Pressable>
-        </View>
-      </View>
+            <View style={styles.buttonToolbar}>
+
+              {/* Row of Buttons */}
+
+              <View style={styles.buttonsAIRow}>
+                <Pressable style={styles.toolbarai} onPress={() => {
+                  simplifyText('a1');
+                }}>
+                  <Image
+                    style={{ width: 45, height: 45 }}
+                    source={{ uri: a1ImageUri }}
+                  />
+                  <Text style={styles.iconTextai}>{i18n?.translate('easyread')}</Text>
+                </Pressable>
 
 
-      {isSimplify && (
-        <View style={styles.activityIndicatorStyle}>
-          <ActivityIndicator size="large" color="#48cee1" />
-        </View>
-      )}
 
-    </SafeAreaView>
+                {/* Icon and Text Container 2 */}
 
+
+                <Pressable style={styles.toolbarai} onPress={() => {
+                  simplifyText('a2');
+                }}>
+                  <Image
+                    style={{ width: 45, height: 45 }}
+                    source={{ uri: a2ImageUri }}
+                  />
+                  <Text style={styles.iconTextai}>{i18n?.translate('easylanguage')}</Text>
+                </Pressable>
+
+
+
+                {/* Icon and Text Container 3 */}
+
+                <Pressable style={styles.toolbarai} onPress={() => {
+                  simplifyText('b1');
+                }}>
+                  <Image
+                    style={{ width: 45, height: 45 }}
+                    source={{ uri: b1ImageUri }}
+                  />
+                  <Text style={styles.iconTextai}>{i18n?.translate('simplelanguage')}</Text>
+                </Pressable>
+
+
+              </View>
+
+            </View>
+
+          </DismissKeyboard>
+
+        )}
+        <Animated.View
+          style={[
+            styles.buttonsRow,
+            {
+              transform: [{ translateX: slideAnim }], // Apply animated value here
+            },
+          ]}
+        >
+          {/* Icon and Text Container 1 */}
+          <View style={styles.buttonContainer}>
+            <Pressable style={styles.iconAlignCenter}>
+              <Ionicons name="folder-open-outline" size={48} color="#48cee1" />
+            </Pressable>
+          </View>
+
+          {/* Icon and Text Container 2 (Middle and Larger) */}
+          <View style={[styles.buttonContainer, styles.middleButtonContainer]}>
+            <Pressable
+              style={styles.toolbar}
+              onPress={() => {
+
+
+                if (record) {
+                  console.log('BUTTON PRESS CANCEL ');
+                  setStopping(true);
+                  stopRecognizing();
+                  handleSubmit();
+                  setRecord(false);
+                } else {
+                  hideKeyBoard();
+                  setRecord(true);
+                  console.log('BUTTON PRESS START ! ');
+                  setText('');
+                  startRecognizing();
+                }
+              }}
+            >
+
+              <Ionicons
+                name={record ? "stop-circle-outline" : "mic-circle-outline"}
+                size={90}
+                color="#48cee1"
+              />
+            </Pressable>
+          </View>
+
+          {/* Icon and Text Container 3 */}
+          <View style={styles.buttonContainer}>
+            <Pressable style={styles.iconAlignCenter}  >
+              <Ionicons name="camera-outline" size={48} color="#48cee1" />
+            </Pressable>
+          </View>
+        </Animated.View>
+
+
+
+        {isSimplify && (
+          <View style={styles.activityIndicatorStyle}>
+            <ActivityIndicator size="large" color="#48cee1" />
+          </View>
+        )}
+
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 
 }
@@ -432,9 +662,11 @@ const styles = StyleSheet.create({
   buttonToolbar: {
     // alignItems: 'center',
     // justifyContent: 'center',
-    paddingTop: 10,
+    paddingTop: 0,
+    minHeight: 1000,
     flex: 1,
     backgroundColor: '#f3f2fa',
+
   },
   pageContent: {
     padding: 20,
@@ -468,11 +700,13 @@ const styles = StyleSheet.create({
     alignItems: 'center', // Ensure the items are vertically centered
     justifyContent: 'space-between',
     paddingHorizontal: 10, // Adjust as necessary for spacing from screen edges
+
   },
   buttonContainer: {
     flex: 1, // Flex applied to ensure equal spacing
     alignItems: 'center', // Center horizontally in container
     justifyContent: 'center', // Center vertically in container
+    backgroundColor: '#f3f2fa'
   },
   middleButtonContainer: {
     // Adjust this if you want to explicitly set the height similar to the middle icon
@@ -486,6 +720,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.8)',
     borderRadius: 55,
     marginBottom: 10
+  },
+  toolbarai: {
+    backgroundColor: '#48cee1', // Example color
+    width: 100, // Uniform width for all buttons
+    height: 120, // Height adjusted to accommodate both image and text
+    borderRadius: 20, // Rounded corners
+    justifyContent: 'center', // Centers the content vertically
+    alignItems: 'center', // Centers the content horizontally
+    margin: 5, // Margin around each button to avoid clutter
   },
   buttonText: {
     color: '#FDFDFD',
@@ -504,15 +747,41 @@ const styles = StyleSheet.create({
     marginRight: 10,
 
   },
+  overlay: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    zIndex: 5, // Ensure this overlays the TextInput
+    backgroundColor: 'transparent', // Transparent so it doesn't visually interfere
+  },
+
   textInput: {
     flex: 1,
-    paddingTop: 10,
     paddingLeft: 10,
-    fontSize: 18,
+    fontSize: 15,
     fontFamily: 'InterSemi',
     minHeight: 100, // Starting height of the TextInput
-    maxHeight: 300, // Max height to allow growth
-    paddingBottom: 30
+    maxHeight: 360,
+    paddingTop: 50,
+    paddingBottom: 30,
+    borderRadius: 10,
+    backgroundColor: "white",
+    color: "grey"
+
+  },
+  textInputOver: {
+    flex: 1,
+    paddingLeft: 10,
+    fontSize: 15,
+    fontFamily: 'InterSemi',
+    minHeight: 100, // Starting height of the TextInput
+    maxHeight: 360,
+    paddingTop: 50,
+    paddingBottom: 30,
+    borderRadius: 10,
+    backgroundColor: "red",
+    color: "grey"
+
   },
   rightColumn: {
     position: 'absolute',
@@ -548,8 +817,8 @@ const styles = StyleSheet.create({
     bottom: 0, // Positioned at the bottom of the container
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(242, 243, 248, 0.9)', // Optional: Semi-transparent background for the button row
-    padding: 0, // Padding around buttons for aesthetics
+    backgroundColor: '#f3f2fa', // Optional: Semi-transparent background for the button row
+    paddingTop: 10, // Padding around buttons for aesthetics
     borderRadius: 20,
   },
   iconAndTextContainer: {
@@ -568,6 +837,17 @@ const styles = StyleSheet.create({
 
     // Any additional text styling (font size, etc.)
   },
+  iconTextai: {
+    color: '#fff', // Text color contrast with button background
+    marginTop: 8, // Space between image and text
+    fontSize: 12, // Ensure text is readable and fits within the button
+    fontFamily: 'InterSemi',
+    textAlign: 'center', // Center the text horizontally
+    paddingLeft: 5, // Padding on the left
+    paddingRight: 5, // Padding on the right
+  },
+
+
   disabledContainer: {
     // Example style for the container
     opacity: 0.5, // Make the container semi-transparent
@@ -589,4 +869,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1, // Make sure this view takes up the full screen
   },
+  inputWrapper: {
+    backgroundColor: "red",
+    flex: 1
+  }
 });

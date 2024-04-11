@@ -112,7 +112,7 @@ export default function RootLayout() {
             <Animated.View style={{ flex: 1 }} entering={FadeIn}>
             <I18nContext.Provider value={i18n}>
                 <Stack>
-                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                    <Stack.Screen name="(tabs)" options={{ headerShown: false }}  />
                 </Stack>
                 </I18nContext.Provider>
             </Animated.View>
