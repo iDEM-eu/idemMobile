@@ -1,8 +1,10 @@
 import { Link, Stack, router } from 'expo-router';
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, StyleSheet, SafeAreaView,
-   Pressable,TouchableWithoutFeedback,
-    Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Share } from 'react-native';
+import {
+  Text, View, StyleSheet, SafeAreaView,
+  Pressable, TouchableWithoutFeedback,
+  Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Share
+} from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import Toast from 'react-native-root-toast';
 import { StatusBar } from 'expo-status-bar';
@@ -10,7 +12,7 @@ import bannerImage from '@assets/bannerlogo.png';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { I18nContext } from '@app/_layout';
-
+import { useRouter } from 'expo-router';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useFavs } from '@context/FavsContextProvider';
@@ -19,6 +21,7 @@ import uuid from 'react-native-uuid';
 import { Audio } from "expo-av";
 import * as Speech from 'expo-speech';
 import Constants from "expo-constants";
+
 
 
 Audio.setAudioModeAsync({
@@ -32,11 +35,13 @@ Audio.setAudioModeAsync({
 export default function HomeScreen() {
 
 
-  const { state, startRecognizing, stopRecognizing, cancelRecognizing, destroyRecognizer,resetState } =
+  const { state, startRecognizing, stopRecognizing, cancelRecognizing, destroyRecognizer, resetState } =
     useVoiceRecognition();
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
+
+  const [showSize, SetSize] = useState(false);
   const [isSimplify, setIsSimplify] = useState(false);
   const [mySimplify, setMySimplify] = useState<Starred | null>(null);
   const [favs, setFavs] = useState<Starred[]>([]);
@@ -49,15 +54,15 @@ export default function HomeScreen() {
   const [translate, setTranslate] = useState(false);
   const [record, setRecord] = useState(false);
   const [stopping, setStopping] = useState(false);
-  
+  const router = useRouter();
   const handleSubmit = async () => {
     console.log('handleSubmit');
     setStopping(false);
     console.log('setStopping');
     if (!state.results[0]) return;
-      console.log('handleSubmit   :-0 ');
-      setText(state.results[0]);
-      JSON.stringify(state);
+    console.log('handleSubmit   :-0 ');
+    setText(state.results[0]);
+    JSON.stringify(state);
     try {
       // Fetch the audio blob from the server
       console.log(state.results[0]);
@@ -68,50 +73,58 @@ export default function HomeScreen() {
 
   //Share button
   const onShare = async () => {
-    try{
+    try {
       const result = await Share.share({
         message: ('Simplified text from iDEM Modile: ' + '\n' + text),
       });
     }
-    catch (error:any){
+    catch (error: any) {
       console.error(error.message);
     }
   }
 
 
-  const simplifyText = async (proficiency) => {
+  const simplifyText = async (proficiency:string) => {
     if (!text.trim()) {
       let toast = Toast.show('Must provide input text.', {
         duration: Toast.durations.SHORT,
       });
-     
+
       return; // Early return if text is empty or only whitespace
     }
 
     setIsSimplify(true); // Show the loader
-  
+
     // Define a mapping from proficiency to the corresponding field in mySimplify
     const proficiencyMap = {
       'a1': 'easyRead',
       'a2': 'easyLanguage',
       'b1': 'simpleLanguage',
     };
-  
-    const proficiencyField = proficiencyMap[proficiency];
-  
-    // Check if the field for the given proficiency exists and has content
-    if (mySimplify && mySimplify[proficiencyField]) {
-      // If content exists, use it directly and skip the service call
-      setText(mySimplify[proficiencyField]);
-      setIsSimplify(false); // Hide the loader
-      return;
+    let proficiencyField: string | undefined;
+
+    if (proficiency in proficiencyMap) {
+      proficiencyField = proficiencyMap[proficiency as keyof typeof proficiencyMap];
+    } else {
+      // Handle the case where proficiency is not a valid key
+      proficiencyField = 'easyRead';
+    }
+
+    if (mySimplify && proficiencyField in mySimplify) {
+      const field = proficiencyField as keyof Starred;
+      const content = mySimplify[field];
+      if (content) {
+        setText(content);
+        setIsSimplify(false); // Hide the loader
+        return;
+      }
     }
     let textToSimplify = text; // Default to using the input text
 
     // Check if mySimplify is null, and if so, create a new data object with a UUID
     if (!mySimplify) {
       const newData = {
-        id: uuid.v4(),
+        id: uuid.v4() as string,
         originalText: text,
         easyRead: '', // Placeholder, to be updated with real data
         easyLanguage: '',
@@ -124,51 +137,55 @@ export default function HomeScreen() {
     }
     try {
       const result = await capitoSimplify(textToSimplify, "en", proficiency);
-      console.log('SUCCESS!!');
-
-      // Use the result to update mySimplify state based on proficiency
-      setMySimplify(prevData => ({
-        ...prevData, // Spread the previous data (or use the new data if it was just created)
-        easyRead: proficiency === 'a1' ? result.content : prevData.easyRead,
-        easyLanguage: proficiency === 'a2' ? result.content : prevData.easyLanguage,
-        simpleLanguage: proficiency === 'b1' ? result.content : prevData.simpleLanguage,
-      }));
-
+      setMySimplify(prevData => {
+        // Check if prevData is null and initialize it if necessary
+        const safePrevData = prevData ?? { id: '', originalText: '', easyRead: '', easyLanguage: '', simpleLanguage: '' };
+      
+        // Update only the relevant proficiency field based on the current proficiency
+        return {
+          ...safePrevData,
+          easyRead: proficiency === 'a1' ? result.content : safePrevData.easyRead,
+          easyLanguage: proficiency === 'a2' ? result.content : safePrevData.easyLanguage,
+          simpleLanguage: proficiency === 'b1' ? result.content : safePrevData.simpleLanguage,
+        };
+      });
       setText(result.content);
       setTranslate(true);
-      setTextInputKey(prevKey => prevKey + 1);
+      //setTextInputKey(prevKey => prevKey + 1);
     } catch (error) {
       console.error('Error in capitoSimplify:', error);
     } finally {
       setIsSimplify(false); // Hide the loader once the call is complete
     }
   };
-  
-  
+
+
   const showOriginalText = async () => {
     console.log("showOriginalText");
     if (mySimplify && mySimplify.originalText) {
-        setText(mySimplify.originalText);
+      setText(mySimplify.originalText);
     }
   };
 
 
   const saveToFavourites = async () => {
-// Add a Toast on screen.
-addFav(mySimplify);
-let toast = Toast.show('Added to favourites.', {
-  duration: Toast.durations.LONG,
-});
+    // Add a Toast on screen.
+    addFav(mySimplify);
+    let toast = Toast.show('Added to favourites.', {
+      duration: Toast.durations.LONG,
+    });
   };
+
+
   const hideKeyBoard = async () => {
     Keyboard.dismiss()
   }
   const DismissKeyboard = ({ children }) => (
     <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()} accessible={false}>
-    {children}
-  </TouchableWithoutFeedback>
+      {children}
+    </TouchableWithoutFeedback>
   );
-  
+
   //cool way to make async function 
   /*
   useEffect(() => {
@@ -188,24 +205,33 @@ let toast = Toast.show('Added to favourites.', {
   },[]);*/
 
   const playText = () => {
-    Speech.speak(state.results[0]? state.results[0] : text ? text : 'Please, write or say something to play the message', 
-                {language:'en-US'},
-                );
+    Speech.speak(state.results[0] ? state.results[0] : text ? text : 'Please, write or say something to play the message',
+      { language: 'en-US' },
+    );
   }
 
 
   useEffect(() => {
 
-    console.log(state.isRecording + ' ' + record);
+   // console.log(state.isRecording + ' ' + record);
 
     setRecord(state.isRecording);
 
     if (!state.partialResults[0]) return;
     setText(state.partialResults[0]);
-    console.log(state.isRecording);
+    //console.log(state.isRecording);
 
 
   }, [state]);
+  useEffect(() => {
+    // This code runs after `mySimplify` has been updated.
+    console.log("!!!!!!!!!!!!!  Use Effect !!!!!!!!!!!!!" + JSON.stringify(mySimplify));
+    // Here, you can place the code that should run after the state update.
+    // If you're navigating away or performing an action based on the new state,
+    // it should be done here.
+  }, [mySimplify,]); // The effect depends on `mySimplify`, so it runs when `mySimplify` changes.
+  
+
 
   return (
 
@@ -215,21 +241,21 @@ let toast = Toast.show('Added to favourites.', {
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
       <DismissKeyboard>
-      <View style={styles.banner}>
+        <View style={styles.banner}>
 
-        <Image
-          style={{ width: 140, height: 45 }}
-          source={{ uri: bannerImageUri }}
-        />
-      </View>
+          <Image
+            style={{ width: 140, height: 45 }}
+            source={{ uri: bannerImageUri }}
+          />
+        </View>
       </DismissKeyboard>
       <DismissKeyboard>
-      <View style={styles.header}>
-        <Text
-          style={styles.title}
-        > {i18n?.translate('aitextsimplify')}
-        </Text>
-      </View>
+        <View style={styles.header}>
+          <Text
+            style={styles.title}
+          > {i18n?.translate('aitextsimplify')}
+          </Text>
+        </View>
 
       </DismissKeyboard>
 
@@ -253,7 +279,18 @@ let toast = Toast.show('Added to favourites.', {
     {translate && (
       <>
         <View style={styles.bottomColumn}>
+          
+        <Link
+        href={{
+          pathname: "/pages/FullScreen",
+          // /* 1. Navigate to the details route with query params */
+          params: { originalText: mySimplify?.originalText, easyRead:mySimplify?.easyRead,
+            easyLanguage:mySimplify?.easyLanguage,simpleLanguage:mySimplify?.simpleLanguage},
+        }}
+      >
+              
           <Ionicons name="resize-outline" size={35} color="#48cee1" />
+          </Link>
           <Pressable onPress={saveToFavourites}>
             <Ionicons name="star" size={35} color="#48cee1" />
           </Pressable>
@@ -289,41 +326,41 @@ let toast = Toast.show('Added to favourites.', {
     )}
   </View>
   <DismissKeyboard>
-        <View style={styles.page}>
+        <View style={styles.buttonToolbar}>
 
-      {/* Row of Buttons */}
-      <View style={styles.buttonsAIRow}>
-        <View style={styles.iconAndTextContainer}>
-          <Pressable style={styles.toolbar} onPress={() => {
-            simplifyText('a1');
-          }}>
-            <Ionicons name="reorder-two-outline" size={45} color="#48cee1" />
-          </Pressable>
-          <Text style={styles.iconText}>{i18n?.translate('easyread')}</Text>
+          {/* Row of Buttons */}
+          <View style={styles.buttonsAIRow}>
+            <View style={styles.iconAndTextContainer}>
+              <Pressable style={styles.toolbar} onPress={() => {
+                simplifyText('a1');
+              }}>
+                <Ionicons name="reorder-two-outline" size={45} color="#48cee1" />
+              </Pressable>
+              <Text style={styles.iconText}>{i18n?.translate('easyread')}</Text>
+            </View>
+
+            {/* Icon and Text Container 2 */}
+
+            <View style={styles.iconAndTextContainer}>
+              <Pressable style={styles.toolbar} onPress={() => {
+                simplifyText('a2');
+              }}>
+                <Ionicons name="reorder-three-outline" size={45} color="#48cee1" />
+              </Pressable>
+              <Text style={styles.iconText}>{i18n?.translate('easylanguage')}</Text>
+            </View>
+
+            {/* Icon and Text Container 3 */}
+            <View style={styles.iconAndTextContainer}>
+              <Pressable style={styles.toolbar} onPress={() => {
+                simplifyText('b1');
+              }}>
+                <Ionicons name="reorder-four-outline" size={45} color="#48cee1" />
+              </Pressable>
+              <Text style={styles.iconText}>{i18n?.translate('simplelanguage')}</Text>
+            </View>
+          </View>
         </View>
-
-        {/* Icon and Text Container 2 */}
-
-        <View style={styles.iconAndTextContainer}>
-          <Pressable style={styles.toolbar} onPress={() => {
-            simplifyText('a2');
-          }}>
-            <Ionicons name="reorder-three-outline" size={45} color="#48cee1" />
-          </Pressable>
-          <Text style={styles.iconText}>{i18n?.translate('easylanguage')}</Text>
-        </View>
-
-        {/* Icon and Text Container 3 */}
-        <View style={styles.iconAndTextContainer}>
-          <Pressable style={styles.toolbar} onPress={() => {
-            simplifyText('b1');
-          }}>
-            <Ionicons name="reorder-four-outline" size={45} color="#48cee1" />
-          </Pressable>
-          <Text style={styles.iconText}>{i18n?.translate('simplelanguage')}</Text>
-        </View>
-      </View>
-      </View>
       </DismissKeyboard>
       <View style={styles.buttonsRow}>
         {/* Icon and Text Container 1 */}
@@ -355,7 +392,7 @@ let toast = Toast.show('Added to favourites.', {
               }
             }}
           >
-        
+
             <Ionicons
               name={record ? "stop-circle-outline" : "mic-circle-outline"}
               size={90}
@@ -371,7 +408,7 @@ let toast = Toast.show('Added to favourites.', {
           </Pressable>
         </View>
       </View>
-      
+
 
       {isSimplify && (
         <View style={styles.activityIndicatorStyle}>
@@ -389,6 +426,13 @@ const styles = StyleSheet.create({
     // alignItems: 'center',
     // justifyContent: 'center',
     paddingTop: Constants.statusBarHeight,
+    flex: 1,
+    backgroundColor: '#f3f2fa',
+  },
+  buttonToolbar: {
+    // alignItems: 'center',
+    // justifyContent: 'center',
+    paddingTop: 10,
     flex: 1,
     backgroundColor: '#f3f2fa',
   },
@@ -441,15 +485,6 @@ const styles = StyleSheet.create({
     // Styles for your Pressable components, if needed
     backgroundColor: 'rgba(255, 255, 255, 0.8)',
     borderRadius: 55,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 5,
-    },
-    shadowOpacity: 0.36,
-    shadowRadius: 6.68,
-
-    elevation: 11,
     marginBottom: 10
   },
   buttonText: {
@@ -514,7 +549,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     backgroundColor: 'rgba(242, 243, 248, 0.9)', // Optional: Semi-transparent background for the button row
-    padding: 10, // Padding around buttons for aesthetics
+    padding: 0, // Padding around buttons for aesthetics
     borderRadius: 20,
   },
   iconAndTextContainer: {
