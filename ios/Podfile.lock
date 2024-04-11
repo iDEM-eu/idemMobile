@@ -170,7 +170,7 @@ PODS:
     - FBLazyVector (= 0.73.5)
     - RCTRequired (= 0.73.5)
     - React-Core (= 0.73.5)
-  - ReachabilitySwift (5.0.0)
+  - ReachabilitySwift (5.2.1)
   - React (0.73.5):
     - React-Core (= 0.73.5)
     - React-Core/DevSupport (= 0.73.5)
@@ -1499,7 +1499,7 @@ SPEC CHECKSUMS:
   RCT-Folly: 7169b2b1c44399c76a47b5deaaba715eeeb476c0
   RCTRequired: 2544c0f1081a5fa12e108bb8cb40e5f4581ccd87
   RCTTypeSafety: 50efabe2b115c11ed03fbf3fd79e2f163ddb5d7c
-  ReachabilitySwift: 985039c6f7b23a1da463388634119492ff86c825
+  ReachabilitySwift: 5ae15e16814b5f9ef568963fb2c87aeb49158c66
   React: 84221d5e0ce297bc57c4b6af539a62d812d89f10
   React-callinvoker: 5d17577ecc7f784535ebedf3aad4bcbf8f4b5117
   React-Codegen: 857e7984fc277aadde2a7a427288b6918ece7b2b
