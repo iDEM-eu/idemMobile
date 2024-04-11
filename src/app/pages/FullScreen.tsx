@@ -3,6 +3,7 @@ import React, { useEffect,useState } from 'react';
 import { Text, View, StyleSheet, SafeAreaView, Pressable, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
+import * as Speech from 'expo-speech';
 import {
   GestureDetector,
   Gesture,
@@ -18,6 +19,7 @@ import Animated, {
   SlideInRight,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Constants from 'expo-constants';
 
 /*
 const onboardingSteps = [
@@ -55,11 +57,19 @@ export default function FullScreen() {
   const item = useLocalSearchParams();
 // Declare an empty array of OnboardingStep objects
 const onboardingSteps: OnboardingStep[] = []; 
+// Define a type for the boundaries
+type WordBoundaries = {
+  start: number;
+  end: number;
+  word:string;
+} | null;
+
   const {originalText,easyRead,easyLanguage,simpleLanguage} = item;
+  const [spokenWordBoundaries, setSpokenWordBoundaries] = useState<WordBoundaries>(null);
 
   if (typeof item.originalText === 'string' && item.originalText?.length > 0) {
     // Your logic here
-    console.log("original " + item.originalText );
+   // console.log("original " + item.originalText );
     onboardingSteps.push({
       title: 'Original Text',
       description: item.originalText,
@@ -67,7 +77,7 @@ const onboardingSteps: OnboardingStep[] = [];
   }
   if (typeof item.easyRead === 'string' && item.easyRead?.length > 0) {
     // Your logic here
-    console.log("easyRead " + item.easyRead );
+   // console.log("easyRead " + item.easyRead );
     onboardingSteps.push({
       title: 'Easy Read',
       description: item.easyRead,
@@ -75,7 +85,7 @@ const onboardingSteps: OnboardingStep[] = [];
   }
   if (typeof item.easyLanguage === 'string' && item.easyLanguage?.length > 0) {
     // Your logic here
-    console.log("easyLanguage " +item.easyLanguage );
+   // console.log("easyLanguage " +item.easyLanguage );
     onboardingSteps.push({
       title: 'Easy Language',
       description: item.easyLanguage,
@@ -83,13 +93,13 @@ const onboardingSteps: OnboardingStep[] = [];
   }
   if (typeof item.simpleLanguage === 'string' && item.simpleLanguage?.length > 0) {
     // Your logic here
-    console.log("simpleLanguage " +item.simpleLanguage );
+    //console.log("simpleLanguage " +item.simpleLanguage );
     onboardingSteps.push({
       title: 'Simple Language',
       description: item.simpleLanguage,
     });
   }
-
+  const [isPlaying,setIsPlaying] = useState(false);
   const [screenIndex, setScreenIndex] = useState(0);
   const data = onboardingSteps[screenIndex];
   const onContinue = () => {
@@ -112,6 +122,7 @@ const onboardingSteps: OnboardingStep[] = [];
 
   const endOnboarding = () => {
     setScreenIndex(0);
+    stopPlayText();
     router.back();
   };
 
@@ -119,6 +130,66 @@ const onboardingSteps: OnboardingStep[] = [];
     Gesture.Fling().direction(Directions.LEFT).onEnd(onContinue),
     Gesture.Fling().direction(Directions.RIGHT).onEnd(onBack)
   );
+  const handleSpeechDone = () => {
+    setIsPlaying(false);
+    console.log('Speech has finished');
+  };
+  
+  const handleSpeechError = (error: any) => {
+    console.error("Error during speech", error);
+    setIsPlaying(false); // Consider updating state on error as well
+  }; 
+  
+  const onBoundary = (boundaries: any) => {
+    const {charIndex, charLength} = boundaries;
+    const word = data.description.substring(charIndex, charIndex+charLength)
+    console.log(boundaries, word)
+    setSpokenWordBoundaries({
+      start: charIndex,
+      end: charLength,
+      word
+    });
+  }; 
+  const playText = () => {
+    const speechOptions = {
+      onDone: handleSpeechDone,
+      onError: handleSpeechError,
+      onBoundary:onBoundary,
+      language: 'en-US' 
+    };
+ 
+    if(isPlaying === false){
+      Speech.speak(data.description.length > 0 ? data.description : 'Please, write or say something to play the message',
+      speechOptions,
+      
+    );
+    setIsPlaying(true);
+    }else{
+      Speech.stop().then(() => {
+        // This function is called once Speech.stop() has completed
+        setIsPlaying(false);
+      }).catch(error => {
+        console.error("Error stopping speech", error);
+        // Handle any errors that occur during the stop process
+      });
+    }
+
+  }
+  const stopPlayText = () => {
+    if(isPlaying === true){
+    Speech.stop().then(() => {
+      // This function is called once Speech.stop() has completed
+      setIsPlaying(false);
+    }).catch(error => {
+      console.error("Error stopping speech", error);
+      // Handle any errors that occur during the stop process
+    });
+  }
+  }
+  // Conditionally render text parts
+  const before = spokenWordBoundaries ? data.description.substring(0, spokenWordBoundaries.start) :  data.description;
+  const during = spokenWordBoundaries ?  data.description.substring(spokenWordBoundaries.start, spokenWordBoundaries.end) : '';
+  const after = spokenWordBoundaries ?  data.description.substring(spokenWordBoundaries.end) : '';
 
   return (
     <SafeAreaView style={styles.page}>
@@ -150,12 +221,15 @@ const onboardingSteps: OnboardingStep[] = [];
             </Animated.Text>
 
           <ScrollView style={styles.scrollView}>
+
             <Animated.Text
               entering={SlideInRight.delay(50)}
               exiting={SlideOutLeft}
               style={styles.description}
-            >
-              {data.description}
+            > 
+            
+             { data.description }
+        
             </Animated.Text>
             </ScrollView>
             <View style={styles.footer}>
@@ -165,11 +239,16 @@ const onboardingSteps: OnboardingStep[] = [];
               }}>
                 <MaterialCommunityIcons name="message-arrow-left-outline" size={48} color="#48cee1" />
               </Pressable>
-
+              <Text style={styles.buttonText}>{spokenWordBoundaries?.word}</Text>
               <Pressable  onPress={() => {
-               endOnboarding;
+               playText();
               }}>
-                <FontAwesome5 name="play-circle" size={48} color="#48cee1" />
+                      {isPlaying ? (
+        <FontAwesome5 name="stop-circle" size={48} color="#48cee1" />
+      ) : (
+        <FontAwesome5 name="play-circle" size={48} color="#48cee1" />
+      )}
+
               </Pressable>
             </View>
           </View>
@@ -184,6 +263,7 @@ const onboardingSteps: OnboardingStep[] = [];
 const styles = StyleSheet.create({
   page: {
     // alignItems: 'center',
+    paddingTop: Constants.statusBarHeight + 30,
     justifyContent: 'center',
     flex: 1,
     backgroundColor: '#f3f2fa',
@@ -223,24 +303,29 @@ const styles = StyleSheet.create({
     paddingVertical: 10, // Add some padding on the top and bottom
   },
 
-  buttonsRow: {
-    flex: 1, // Take up the full width of its parent
+buttonsRow: {
     flexDirection: 'row', // Align children in a row
-    justifyContent: 'space-between', // Space out the children
+    justifyContent: 'space-between', // Space out the children evenly
+    alignItems: 'center', // Align items vertically in the center
+    flex: 1, // Take up the full flex container
   },
   button: {
     backgroundColor: '#302E38',
     borderRadius: 50,
     alignItems: 'center',
-    flex: 1,
+    justifyContent: 'center', // Center the icon inside the button
+    padding: 10,
+    // Limit the size of the button to not push other elements too far
+    flex: 1, // Allow it to grow
   },
   buttonText: {
-    color: '#FDFDFD',
+    color: 'orange',
     fontFamily: 'InterSemi',
-    fontSize: 16,
-
-    padding: 15,
+    fontSize: 20,
+    padding: 10,
     paddingHorizontal: 25,
+    flex: 2, // Allow the text to take more space and center properly
+    textAlign: 'center', // Ensure text is centered within its flex space
   },
   // steps
   stepIndicatorContainer: {
@@ -257,4 +342,9 @@ const styles = StyleSheet.create({
   scrollView: {
     backgroundColor: 'transparent',
   },
+  highlightedText: {
+    color: 'yellow',
+    fontSize: 16,
+    backgroundColor: 'black', // Optional, if you want to highlight with background color
+  }
 });
