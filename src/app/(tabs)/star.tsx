@@ -1,10 +1,11 @@
 import { StatusBar } from 'expo-status-bar';
 import React, {useMemo, useCallback, useRef, useState } from 'react';
 import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, ViewStyle, Button} from 'react-native';
-import FavsContextProvider from '@context/FavsContextProvider';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import BottomSheet, { BottomSheetView, BottomSheetModal, BottomSheetModalProvider, BottomSheetBackdrop } from "@gorhom/bottom-sheet";
 import DatePicker from 'react-native-date-picker';
+import FavsCard from '@/components/favsScreen/FavsCard';
+import FavsContextProvider from '@context/FavsContextProvider';
 
 export default function StarScreen() {
   /* ----------------------------------------- Bottom Sheet variables ----------------------------------------- */
@@ -40,6 +41,9 @@ export default function StarScreen() {
 
   const [date, setDate] = useState(new Date());
 
+  const { favs, deleteFav, addFav, numberOfFavs } = useFavs();
+
+
   /* -------------------------------------------------------------------------------------------------- */
 
   
@@ -64,6 +68,12 @@ export default function StarScreen() {
               <Ionicons name="options-outline" size={35} color="#48cee1"/>
             </Pressable>
             
+          </View>
+
+          {  /* ----------------------------------------- Favorites List ----------------------------------------- */ }
+
+          <View>
+
           </View>
 
           {  /* ----------------------------------------- Bottom Sheet ----------------------------------------- */}
@@ -127,15 +137,32 @@ export default function StarScreen() {
             <Text style={styles.bottomSheetText}>{'\n'}Date</Text>
             <DatePicker date={date} onDateChange={setDate} style={styles.datePicker} />
 
+            <Divider/>
+
             {  /* ----------------------------------------- Filter Buttons Section ----------------------------------------- */}
-            <Button title="Reset" color="red" />
-            <Button title="Apply" color="green" />
+            <View style={styles.buttonsForm}>
+              <Pressable style={[styles.buttonFormat, {backgroundColor: '#f55353'}]}>
+                <Text style={styles.buttonsText}>Reset</Text>
+              </Pressable>
+
+              <Pressable style={[styles.buttonFormat, {backgroundColor: '#72e88b'}]}>
+                <Text style={styles.buttonsText}>Apply</Text>
+              </Pressable>
+
+            </View>
 
           </BottomSheet>
+          {  /* ----------------------------------------- Bottom Sheet End ----------------------------------------- */ }
+
+          <FavsContextProvider>
+          </FavsContextProvider>
+
         </SafeAreaView>
       );
 
 }
+
+/* ----------------------------------------- Styles ----------------------------------------- */
 const styles = StyleSheet.create({
     container: {
       flex: 1,
@@ -173,6 +200,8 @@ const styles = StyleSheet.create({
         paddingRight: 10,
         paddingBottom: 10,
         paddingLeft: 10,
+
+        //Color
         color: '#424242',
     },
 
@@ -201,12 +230,6 @@ const styles = StyleSheet.create({
       paddingLeft: 10,
     },
 
-    // bottomSheetUpper: {
-    //   flexDirection: 'row',
-    //   alignItems: 'center',
-    //   justifyContent: 'center'
-    // }
-
     dividerStyle: {
       height: 1,
       width: '95%',
@@ -234,6 +257,29 @@ const styles = StyleSheet.create({
 
     datePicker: {
       alignSelf: 'center',
+    },
+
+    buttonsForm: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      justifyContent: 'space-between',
+      padding: 30
+    },
+
+    buttonFormat: {
+      borderWidth: 0.5,
+      borderColor:'#b0adac',
+      borderRadius: 30,
+    },
+
+    buttonsText: {
+      fontWeight: '700',
+      fontSize: 16,
+      padding: 15,
+      paddingLeft: 20,
+      paddingRight: 20,
+      color: '#fff'
+
     }
   
   });
