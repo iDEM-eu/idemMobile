@@ -26,6 +26,7 @@ type FavsContext = {
     addFav: () => undefined,
     numberOfFavs: 0,
   });
+  
   const FavsContextProvider = ({ children }: PropsWithChildren) => {
     const [isLoaded, setIsLoaded] = useState(false);
     const [favs, setFavs] = useState<Starred[]>([]);
