@@ -1,11 +1,17 @@
 import { StatusBar } from 'expo-status-bar';
 import React, {useMemo, useCallback, useRef, useState } from 'react';
-import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, ViewStyle, Button} from 'react-native';
+import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, ViewStyle, Button, FlatList, Image} from 'react-native';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import BottomSheet, { BottomSheetView, BottomSheetModal, BottomSheetModalProvider, BottomSheetBackdrop } from "@gorhom/bottom-sheet";
 import DatePicker from 'react-native-date-picker';
 import FavsCard from '@/components/favsScreen/FavsCard';
-import FavsContextProvider from '@context/FavsContextProvider';
+import a1Image from '@iconLang/a1.png';
+import a2Image from '@iconLang/a2.png'; 
+import b1Image from '@iconLang/b1.png';
+import ogImage from '@iconLang/origin.png';
+import icon from '@assets/favicon.png';
+import FavsContextProvider, { useFavs } from '@context/FavsContextProvider';
+
 
 export default function StarScreen() {
   /* ----------------------------------------- Bottom Sheet variables ----------------------------------------- */
@@ -41,7 +47,10 @@ export default function StarScreen() {
 
   const [date, setDate] = useState(new Date());
 
-  const { favs, deleteFav, addFav, numberOfFavs } = useFavs();
+  /* ----------------------------------------- Favourites Context Provider Variables ----------------------------------------- */
+
+  //Using the CRUD methods
+  const { favs, setFavs, deleteFav, addFav, numberOfFavs } = useFavs();
 
 
   /* -------------------------------------------------------------------------------------------------- */
@@ -70,10 +79,73 @@ export default function StarScreen() {
             
           </View>
 
-          {  /* ----------------------------------------- Favorites List ----------------------------------------- */ }
+          {  /* ----------------------------------------- Favourites List ----------------------------------------- */ }
 
           <View>
+            <FlatList
+              data={favs}
+              renderItem={({ item }) => (
+                /* ----------------------------------------- Favourites Card ----------------------------------------- */
+                <View style={styleFavs.favsCard}>
 
+                  {/* ----------------------------------------- Original Text ----------------------------------------- */}
+                  <View style={styleFavs.ogText}>
+                    <Image
+                      source={ogImage}
+                      style={{ width: 20, height: 20}}
+                    />
+                    <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>{item.originalText}</Text>
+                  </View>
+
+                  <Divider/>
+                  
+                  {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
+                  {/* {Object.values(item).filter(value => typeof value === 'string' && value !== '').length <= 1} */}
+                  {Object.entries(item).map(([key, value]) => {
+                        // **Check for multiple simplifications**
+                    const hasMultipleSimplifications = Object.entries(item).filter(
+                      ([key, value]) =>
+                        typeof value === 'string' && value !== '' && ['easyRead', 'easyLanguage', 'simpleLanguage'].includes(key)
+                    ).length > 1;
+
+                    if (typeof value === 'string' && value !== '' && ['easyRead', 'easyLanguage', 'simpleLanguage'].includes(key)) {
+                      //VARIABLES
+                      let iconImage; // Icon Image for the type of Simplification
+                      let textSimp; // Type of Simplification
+  
+                      // Depending on the state of the ATTRIBUTES, it will show an image or another
+                      if (key === 'easyRead') {
+                        iconImage = a1Image;
+                        textSimp = item.easyRead;
+                      }
+                      else if (key === 'easyLanguage') {
+                        iconImage = a2Image;
+                        textSimp = item.easyLanguage;
+                      }
+                      else if (key === 'simpleLanguage') {
+                        iconImage = b1Image;
+                        textSimp = item.simpleLanguage;
+                      }
+                      
+                      // It returns the IMAGE that is compatible with the simplified text
+                      return (
+                        <View style={styleFavs.ogText}>
+                          <Image
+                            source={iconImage}
+                            style={{ width: 25, height: 25}}
+                          />
+                          <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>{textSimp}</Text>
+                        </View>
+                      );
+                    }
+                    return null;
+                  })}
+
+                </View>
+              )}
+              keyExtractor={(item, index) => index.toString()} // Puedes usar un id único si lo tienes en tus datos
+              ListEmptyComponent={<Text>No favourites</Text>} // A display message if there isn't any favourites on the list
+            />
           </View>
 
           {  /* ----------------------------------------- Bottom Sheet ----------------------------------------- */}
@@ -154,9 +226,6 @@ export default function StarScreen() {
           </BottomSheet>
           {  /* ----------------------------------------- Bottom Sheet End ----------------------------------------- */ }
 
-          <FavsContextProvider>
-          </FavsContextProvider>
-
         </SafeAreaView>
       );
 
@@ -193,16 +262,16 @@ const styles = StyleSheet.create({
 
     input: {
       /* --------- Direction --------- */
-        flex: 1,
+      flex: 1,
 
-        //Padding
-        paddingTop: 10,
-        paddingRight: 10,
-        paddingBottom: 10,
-        paddingLeft: 10,
+      //Padding
+      paddingTop: 10,
+      paddingRight: 10,
+      paddingBottom: 10,
+      paddingLeft: 10,
 
-        //Color
-        color: '#424242',
+      //Color
+      color: '#424242',
     },
 
     bottomSheet: {
@@ -278,10 +347,35 @@ const styles = StyleSheet.create({
       padding: 15,
       paddingLeft: 20,
       paddingRight: 20,
-      color: '#fff'
+      color: '#fff',
 
     }
   
   });
 
   const Divider = () => <View style={styles.dividerStyle} />
+
+  const styleFavs = StyleSheet.create({
+    favsCard: {
+      flexDirection: 'column',
+      alignItems: 'center',
+      backgroundColor: '#fff',
+      borderWidth: 0.5,
+      borderColor: '#b0adac',
+      borderRadius: 20,
+      padding: 15,
+      margin: 10,
+    },
+
+    favsText: {
+      flexDirection: 'row',
+      textAlign: 'justify',
+      margin: 10,
+    },
+
+    ogText: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+
+  });

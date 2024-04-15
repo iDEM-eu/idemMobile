@@ -2,17 +2,18 @@ import { StatusBar } from 'expo-status-bar';
 import React, {useMemo, useCallback, useRef, useState } from 'react';
 import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, ViewStyle, Button} from 'react-native';
 import FavsContextProvider from '@context/FavsContextProvider';
+import Starred from '@customTypes/starred';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 
 
-const FavouritesCard = ({ favouritesCardText:any}) => {
+const FavsCard = ({ favsElement:Starred}) => {
     // Use the stateVariable in this component
   
     return (
         <View>
             <View>
                 <Ionicons name="ellipse-outline" size={45} color="#424242"/>
-                <Text>{favouritesCardText}</Text>
+                <Text>{favsElement.originalText}</Text>
 
             </View>
 
@@ -23,7 +24,7 @@ const FavouritesCard = ({ favouritesCardText:any}) => {
     );
   };
   
-  export default FavouritesCard;
+  export default FavsCard;
 
 const styles = StyleSheet.create({
     container: {
