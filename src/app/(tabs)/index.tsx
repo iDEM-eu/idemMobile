@@ -1,5 +1,6 @@
 import { Link, Stack, router } from 'expo-router';
 import React, { useContext, useEffect, useRef, useState } from 'react';
+
 import {
   Text, View, StyleSheet, SafeAreaView,
   Pressable, TouchableWithoutFeedback,
@@ -26,7 +27,7 @@ import { Audio } from "expo-av";
 import * as Speech from 'expo-speech';
 import Constants from "expo-constants";
 import { Animated, Dimensions } from 'react-native';
-
+import HighlightSpeech from '@/components/speech/HighlightSpeech';
 
 
 
@@ -41,7 +42,7 @@ Audio.setAudioModeAsync({
 export default function HomeScreen() {
 
   const screenWidth = Dimensions.get('window').width;
-  const { state, startRecognizing, stopRecognizing, cancelRecognizing, destroyRecognizer, resetState } =
+  const { voicestate, startRecognizing, stopRecognizing } =
     useVoiceRecognition();
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
@@ -75,22 +76,7 @@ export default function HomeScreen() {
 
   const [overlayVisible, setOverlayVisible] = useState(true);
   const inputRef = useRef<TextInput>(null);
-  const handleSubmit = async () => {
-    console.log('handleSubmit');
-    setStopping(false);
-    console.log('setStopping');
-    if (!state.results[0]) return;
-    console.log('handleSubmit   :-0 ');
-    setText(state.results[0]);
-    JSON.stringify(state);
-    try {
-      // Fetch the audio blob from the server
-      console.log(state.results[0]);
-    } catch (e) {
-      console.error("An error occurred:", e);
-    }
-  };
-
+  
   //Share button
   const onShare = async () => {
     try {
@@ -225,84 +211,52 @@ export default function HomeScreen() {
   })();
   
   },[]);*/
-  const handleSpeechDone = () => {
-    setIsPlaying(false);
-    console.log('Speech has finished');
+  const togglePlay = () => {
+    if ((isPlaying == false) && (hideControls == true)) {
+      Keyboard.dismiss();
+      setTimeout(() => {
+        setIsPlaying(!isPlaying);
+      }, 2000);
+    }
+    else {
+      setIsPlaying(!isPlaying);
+    }
   };
 
-  const handleSpeechError = (error: any) => {
-    console.error("Error during speech", error);
-    setIsPlaying(false); // Consider updating state on error as well
-  };
 
-  const playText = () => {
-    const speechOptions = {
-      onDone: handleSpeechDone,
-      onError: handleSpeechError,
-      language: 'en-US'
-    };
-    if (isPlaying === false) {
-      Speech.speak(state.results[0] ? state.results[0] : text ? text : 'Please, write or say something to play the message',
-        speechOptions,
-      );
-      setIsPlaying(true);
-    } else {
-      Speech.stop().then(() => {
-        // This function is called once Speech.stop() has completed
-        setIsPlaying(false);
-      }).catch(error => {
-        console.error("Error stopping speech", error);
-        // Handle any errors that occur during the stop process
-      });
-    }
-  }
-  const stopPlayText = () => {
-    console.log("stopPlayText");
-    if (isPlaying === true) {
-      Speech.stop().then(() => {
-        // This function is called once Speech.stop() has completed
-        setIsPlaying(false);
-      }).catch(error => {
-        console.error("Error stopping speech", error);
-        // Handle any errors that occur during the stop process
-      });
-    }
-  }
   const navigatetoFullScreen = () => {
-    stopPlayText();
-   /* pathname: "/pages/FullScreen",
-    params: {
-      originalText: mySimplify?.originalText,
-      easyRead: mySimplify?.easyRead,
-      easyLanguage: mySimplify?.easyLanguage,
-      simpleLanguage: mySimplify?.simpleLanguage
-    }*/
-    router.push({ pathname: "/pages/FullScreen", params: {  originalText: mySimplify?.originalText,
-      easyRead: mySimplify?.easyRead,
-      easyLanguage: mySimplify?.easyLanguage,
-      simpleLanguage: mySimplify?.simpleLanguage } });
+    setIsPlaying(false);
+    /* pathname: "/pages/FullScreen",
+     params: {
+       originalText: mySimplify?.originalText,
+       easyRead: mySimplify?.easyRead,
+       easyLanguage: mySimplify?.easyLanguage,
+       simpleLanguage: mySimplify?.simpleLanguage
+     }*/
+    router.push({
+      pathname: "/pages/FullScreen", params: {
+        originalText: mySimplify?.originalText,
+        easyRead: mySimplify?.easyRead,
+        easyLanguage: mySimplify?.easyLanguage,
+        simpleLanguage: mySimplify?.simpleLanguage
+      }
+    });
   }
-
+  // Effect to handle setting text when results change
   useEffect(() => {
+    console.log("state " + voicestate.isRecording);
 
-    // console.log(state.isRecording + ' ' + record);
+    if (voicestate.results.length > 0) {
+      console.log(text + " " + voicestate.results[0]);
+      if(text != voicestate.results[0])
+      setText(voicestate.results[0]); // Set the first result as the text
+    }else{
+      if (voicestate.partialResults.length > 0) {
+        setText(voicestate.partialResults[0]); // Set the first result as the text
 
-    setRecord(state.isRecording);
-
-    if (!state.partialResults[0]) return;
-    setText(state.partialResults[0]);
-    //console.log(state.isRecording);
-
-
-  }, [state]);
-  useEffect(() => {
-    // This code runs after `mySimplify` has been updated.
-    console.log("!!!!!!!!!!!!!  Use Effect !!!!!!!!!!!!!" + JSON.stringify(mySimplify));
-    // Here, you can place the code that should run after the state update.
-    // If you're navigating away or performing an action based on the new state,
-    // it should be done here.
-  }, [mySimplify,]); // The effect depends on `mySimplify`, so it runs when `mySimplify` changes.
-
+      }
+    }
+  }, [voicestate.results,voicestate.partialResults]); // Depend on results and setText function
 
   useEffect(() => {
     const keyboardShowSub = Keyboard.addListener('keyboardDidShow', (event) => {
@@ -391,21 +345,37 @@ export default function HomeScreen() {
                 console.log("PRESSED");
                 setTimeout(() => {
                   // setMaxHeightText(150);
-                  setTimeout(() => {
-                    requestAnimationFrame(() => {
-                      console.log("requestAnimationFrame");
-                      if (inputRef.current !== null) {
-                        inputRef.current.focus(); // Attempt to focus within the next frame
-                      }
-                    });
-                  }, 500);
+                  if (isPlaying == false) {
+                    setTimeout(() => {
+
+                      requestAnimationFrame(() => {
+                        console.log("requestAnimationFrame");
+                        if (inputRef.current !== null) {
+                          inputRef.current.focus(); // Attempt to focus within the next frame
+                        }
+                      });
+
+                    }, 500);
+                    setHideControls(true);
+                    setOverlayVisible(false);
+                  } else {
+                    console.log("AUDIO IS PLAYING  !!!!!");
+                  }
                 }, 100);
 
-                setHideControls(true);
-                setOverlayVisible(false);
+
               }}
               activeOpacity={1} // Make it visually "invisible" as an overlay
             >
+              <HighlightSpeech
+                text={text.length > 0 ? text : 'Type here'}
+                isPlaying={isPlaying}
+                onStart={() => setIsPlaying(true)}
+                onStop={() => setIsPlaying(false)}
+                textStyle={text.length > 0 ? styles.textInputOver : styles.textInputOverEmpty}
+                highlightStyle={{ backgroundColor: '#48cee1', fontFamily: 'InterSemi' }}
+                scroll={true}
+              />
 
               {translate && (
                 <>
@@ -413,8 +383,8 @@ export default function HomeScreen() {
 
                     <Pressable onPress={navigatetoFullScreen}>
 
-                        <Ionicons name="resize-outline" size={35} color="#48cee1" />
-                  
+                      <Ionicons name="resize-outline" size={35} color="#48cee1" />
+
                     </Pressable>
                     <Pressable onPress={saveToFavourites}>
                       <Ionicons name="star" size={35} color="#48cee1" />
@@ -422,7 +392,7 @@ export default function HomeScreen() {
                     <Pressable onPress={onShare}>
                       <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
                     </Pressable>
-                    <Pressable onPress={playText}>
+                    <Pressable onPress={togglePlay}>
                       {isPlaying ? (
                         <Ionicons name="stop-circle-outline" size={35} color="#48cee1" />
                       ) : (
@@ -446,11 +416,10 @@ export default function HomeScreen() {
                 <View style={styles.rightColumn}>
                   <Pressable
                     onPress={() => {
-                      stopPlayText();
+                      setIsPlaying(false);
                       setText('');
                       setTranslate(false);
                       setMySimplify(null);
-                      resetState();
                     }}
                   >
                     <Ionicons name="close-circle" size={35} color="#48cee1" />
@@ -460,14 +429,14 @@ export default function HomeScreen() {
 
             </TouchableOpacity>
           )}
+          
           <TextInput
             ref={inputRef}
             editable={true} //   editable
-            style={[styles.textInput, { zIndex: overlayVisible ? 0 : 1 }, ,
+            style={[styles.textInput, { zIndex: overlayVisible ? 0 : 1 },
             hideControls ? text.length != 0 ? { maxHeight: 360, paddingTop: 35, paddingBottom: 0, fontSize: 17, fontFamily: 'InterSemi' } : { fontSize: 15, fontFamily: 'InterSemi' } : { maxHeight: 360, paddingTop: 35, paddingBottom: 0, fontSize: 17, fontFamily: 'InterSemi' }
             ]}
             multiline={true}
-            placeholder="Type here..."
             value={text}
             onChangeText={setText}
             onBlur={() => {
@@ -498,8 +467,15 @@ export default function HomeScreen() {
                 <Pressable onPress={onShare}>
                   <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
                 </Pressable>
-                <Pressable onPress={playText}>
-                  <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
+                <Pressable onPress={togglePlay}>
+                  {isPlaying ? (
+                    <Ionicons name="stop-circle-outline" size={35} color="#48cee1" />
+                  ) : (
+                    <Ionicons name="play-circle-outline" size={35} color="#48cee1" />
+                  )}
+
+
+
                 </Pressable>
               </View>
               <View
@@ -520,7 +496,7 @@ export default function HomeScreen() {
                   setText('');
                   setTranslate(false);
                   setMySimplify(null);
-                  resetState();
+                  //  cancelRecognizing();
                 }}
               >
                 <Ionicons name="close-circle" size={35} color="#48cee1" />
@@ -604,26 +580,16 @@ export default function HomeScreen() {
             <Pressable
               style={styles.toolbar}
               onPress={() => {
-
-
-                if (record) {
-                  console.log('BUTTON PRESS CANCEL ');
-                  setStopping(true);
+                if (voicestate.isRecording) {
                   stopRecognizing();
-                  handleSubmit();
-                  setRecord(false);
                 } else {
-                  hideKeyBoard();
-                  setRecord(true);
-                  console.log('BUTTON PRESS START ! ');
-                  setText('');
+                  setText(''); // Clear the text before starting new recognition
                   startRecognizing();
                 }
               }}
             >
-
               <Ionicons
-                name={record ? "stop-circle-outline" : "mic-circle-outline"}
+                name={voicestate.isRecording ? "stop-circle-outline" : "mic-circle-outline"}
                 size={90}
                 color="#48cee1"
               />
@@ -769,17 +735,25 @@ const styles = StyleSheet.create({
     color: "grey"
 
   },
-  textInputOver: {
-    flex: 1,
+  textInputOverEmpty: {
     paddingLeft: 10,
-    fontSize: 15,
+    fontSize: 20,
     fontFamily: 'InterSemi',
-    minHeight: 100, // Starting height of the TextInput
-    maxHeight: 360,
-    paddingTop: 50,
-    paddingBottom: 30,
+    paddingTop: 10,
+    paddingBottom: 0,
     borderRadius: 10,
-    backgroundColor: "red",
+    backgroundColor: "white",
+    color: "grey"
+
+  },
+  textInputOver: {
+    paddingLeft: 10,
+    fontSize: 17,
+    fontFamily: 'InterSemi',
+    paddingTop: 35,
+    paddingBottom: 20,
+    borderRadius: 10,
+    backgroundColor: "white",
     color: "grey"
 
   },
@@ -872,5 +846,15 @@ const styles = StyleSheet.create({
   inputWrapper: {
     backgroundColor: "red",
     flex: 1
-  }
+  },
+  instructions: {
+    fontSize: 18,
+    marginBottom: 20,
+  },
+  button: {
+    backgroundColor: '#48cee1',
+    padding: 10,
+    borderRadius: 5,
+  },
+ 
 });
