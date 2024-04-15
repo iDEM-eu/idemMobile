@@ -1,9 +1,10 @@
 import { Link, Stack, router, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import React, { useEffect,useState } from 'react';
-import { Text, View, StyleSheet, SafeAreaView, Pressable, ScrollView } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Text, View, StyleSheet, SafeAreaView, Pressable, ScrollView, TextStyle } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
-import * as Speech from 'expo-speech';
+import { LinearGradient } from 'expo-linear-gradient';
+import HighlightSpeech from '@/components/speech/HighlightSpeech';
 import {
   GestureDetector,
   Gesture,
@@ -21,33 +22,8 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-/*
-const onboardingSteps = [
-  {
-    icon: 'snowflake',
-    title: 'Welcome #DEVember',
-    description: 'Daily React Native tutorials during December',
-  },
-  {
-    icon: 'people-arrows',
-    title: 'Learn and grow together',
-    description: 'Learn by building 24 projects with React Native and Expo',
-  },
-  {
-    icon: 'book-reader',
-    title: 'Education for Children',
-    description:
-      'Contribute to the fundraiser "Education for Children" to help Save the Children in their effort of providing education to every child',
-  },
-  {
-    icon: 'book-reader',
-    title: 'Education for Children',
-    description:
-      'Contribute to the fundraiser "Education for Children" to help Save the Children in their effort of providing education to every child',
-  }
-];
-*/
-interface OnboardingStep {
+
+interface OnPageStep {
   title: string;
   description: string;
 }
@@ -55,38 +31,32 @@ export default function FullScreen() {
   const navigation = useNavigation();
   const router = useRouter();
   const item = useLocalSearchParams();
-// Declare an empty array of OnboardingStep objects
-const onboardingSteps: OnboardingStep[] = []; 
-// Define a type for the boundaries
-type WordBoundaries = {
-  start: number;
-  end: number;
-  word:string;
-} | null;
+  // Declare an empty array of OnpagingStep objects
+  const onpageSteps: OnPageStep[] = [];
 
-  const {originalText,easyRead,easyLanguage,simpleLanguage} = item;
-  const [spokenWordBoundaries, setSpokenWordBoundaries] = useState<WordBoundaries>(null);
-
-  if (typeof item.originalText === 'string' && item.originalText?.length > 0) {
+  
+  const { originalText, easyRead, easyLanguage, simpleLanguage } = item;
+  
+    if (typeof item.originalText === 'string' && item.originalText?.length > 0) {
     // Your logic here
-   // console.log("original " + item.originalText );
-    onboardingSteps.push({
+    // console.log("original " + item.originalText );
+    onpageSteps.push({
       title: 'Original Text',
       description: item.originalText,
     });
   }
   if (typeof item.easyRead === 'string' && item.easyRead?.length > 0) {
     // Your logic here
-   // console.log("easyRead " + item.easyRead );
-    onboardingSteps.push({
+    // console.log("easyRead " + item.easyRead );
+    onpageSteps.push({
       title: 'Easy Read',
       description: item.easyRead,
     });
   }
   if (typeof item.easyLanguage === 'string' && item.easyLanguage?.length > 0) {
     // Your logic here
-   // console.log("easyLanguage " +item.easyLanguage );
-    onboardingSteps.push({
+    // console.log("easyLanguage " +item.easyLanguage );
+    onpageSteps.push({
       title: 'Easy Language',
       description: item.easyLanguage,
     });
@@ -94,18 +64,24 @@ type WordBoundaries = {
   if (typeof item.simpleLanguage === 'string' && item.simpleLanguage?.length > 0) {
     // Your logic here
     //console.log("simpleLanguage " +item.simpleLanguage );
-    onboardingSteps.push({
+    onpageSteps.push({
       title: 'Simple Language',
       description: item.simpleLanguage,
     });
   }
-  const [isPlaying,setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [screenIndex, setScreenIndex] = useState(0);
-  const data = onboardingSteps[screenIndex];
+  const data = onpageSteps[screenIndex];
+
+  const togglePlay = () => {
+    setIsPlaying(!isPlaying);
+  };
+
   const onContinue = () => {
-    const isLastScreen = screenIndex === onboardingSteps.length - 1;
+    const isLastScreen = screenIndex === onpageSteps.length - 1;
+    setIsPlaying(false);
     if (isLastScreen) {
-      endOnboarding();
+      endOnpaging();
     } else {
       setScreenIndex(screenIndex + 1);
     }
@@ -114,15 +90,15 @@ type WordBoundaries = {
   const onBack = () => {
     const isFirstScreen = screenIndex === 0;
     if (isFirstScreen) {
-      endOnboarding();
+      endOnpaging();
     } else {
       setScreenIndex(screenIndex - 1);
     }
   };
 
-  const endOnboarding = () => {
+  const endOnpaging = () => {
     setScreenIndex(0);
-    stopPlayText();
+    setIsPlaying(false);
     router.back();
   };
 
@@ -130,66 +106,7 @@ type WordBoundaries = {
     Gesture.Fling().direction(Directions.LEFT).onEnd(onContinue),
     Gesture.Fling().direction(Directions.RIGHT).onEnd(onBack)
   );
-  const handleSpeechDone = () => {
-    setIsPlaying(false);
-    console.log('Speech has finished');
-  };
-  
-  const handleSpeechError = (error: any) => {
-    console.error("Error during speech", error);
-    setIsPlaying(false); // Consider updating state on error as well
-  }; 
-  
-  const onBoundary = (boundaries: any) => {
-    const {charIndex, charLength} = boundaries;
-    const word = data.description.substring(charIndex, charIndex+charLength)
-    console.log(boundaries, word)
-    setSpokenWordBoundaries({
-      start: charIndex,
-      end: charLength,
-      word
-    });
-  }; 
-  const playText = () => {
-    const speechOptions = {
-      onDone: handleSpeechDone,
-      onError: handleSpeechError,
-      onBoundary:onBoundary,
-      language: 'en-US' 
-    };
- 
-    if(isPlaying === false){
-      Speech.speak(data.description.length > 0 ? data.description : 'Please, write or say something to play the message',
-      speechOptions,
-      
-    );
-    setIsPlaying(true);
-    }else{
-      Speech.stop().then(() => {
-        // This function is called once Speech.stop() has completed
-        setIsPlaying(false);
-      }).catch(error => {
-        console.error("Error stopping speech", error);
-        // Handle any errors that occur during the stop process
-      });
-    }
 
-  }
-  const stopPlayText = () => {
-    if(isPlaying === true){
-    Speech.stop().then(() => {
-      // This function is called once Speech.stop() has completed
-      setIsPlaying(false);
-    }).catch(error => {
-      console.error("Error stopping speech", error);
-      // Handle any errors that occur during the stop process
-    });
-  }
-  }
-  // Conditionally render text parts
-  const before = spokenWordBoundaries ? data.description.substring(0, spokenWordBoundaries.start) :  data.description;
-  const during = spokenWordBoundaries ?  data.description.substring(spokenWordBoundaries.start, spokenWordBoundaries.end) : '';
-  const after = spokenWordBoundaries ?  data.description.substring(spokenWordBoundaries.end) : '';
 
   return (
     <SafeAreaView style={styles.page}>
@@ -197,7 +114,7 @@ type WordBoundaries = {
       <StatusBar style="dark" />
 
       <View style={styles.stepIndicatorContainer}>
-        {onboardingSteps.map((step, index) => (
+        {onpageSteps.map((step, index) => (
           <View
             key={index}
             style={[
@@ -209,49 +126,48 @@ type WordBoundaries = {
       </View>
 
       <GestureDetector gesture={swipes}>
-        
+
         <View style={styles.pageContent} key={screenIndex}>
-          
-        <Animated.Text
-              entering={SlideInRight.delay(50)}
-              exiting={SlideOutLeft}
-              style={styles.title}
-            >
-              {data.title}
-            </Animated.Text>
 
-          <ScrollView style={styles.scrollView}>
+          <Animated.Text
+            entering={SlideInRight.delay(50)}
+            exiting={SlideOutLeft}
+            style={styles.title}
+          >
+            {data.title}
+          </Animated.Text>
+          <ScrollView style={styles.scrollView} contentContainerStyle={{ flexGrow: 1 }}>
 
-            <Animated.Text
-              entering={SlideInRight.delay(50)}
-              exiting={SlideOutLeft}
-              style={styles.description}
-            > 
-            
-             { data.description }
-        
-            </Animated.Text>
-            </ScrollView>
-            <View style={styles.footer}>
+          <HighlightSpeech
+        text={data.description}
+        isPlaying={isPlaying}
+        onStart={() => setIsPlaying(true)}
+        onStop={() => setIsPlaying(false)}
+        textStyle={styles.description}
+        highlightStyle={{ backgroundColor: '#48cee1', fontFamily: 'InterSemi' }}
+        scroll={false}
+      />
+      </ScrollView>
+          <LinearGradient
+        colors={['rgba(255, 255, 255, 0.7)', 'rgba(72, 206, 225, 0.4)']}  // Gradient colors with opacity
+        start={{ x: 0, y: 0 }}  // Gradient starts at the top
+        end={{ x: 0, y: 1 }}    // Gradient ends at the bottom
+        style={styles.footer}>
             <View style={styles.buttonsRow}>
-            <Pressable  onPress={() => {
-               endOnboarding();
+              <Pressable onPress={() => {
+                endOnpaging();
               }}>
                 <MaterialCommunityIcons name="message-arrow-left-outline" size={48} color="#48cee1" />
               </Pressable>
-              <Text style={styles.buttonText}>{spokenWordBoundaries?.word}</Text>
-              <Pressable  onPress={() => {
-               playText();
-              }}>
-                      {isPlaying ? (
-        <FontAwesome5 name="stop-circle" size={48} color="#48cee1" />
-      ) : (
-        <FontAwesome5 name="play-circle" size={48} color="#48cee1" />
-      )}
-
-              </Pressable>
+              <Pressable onPress={togglePlay}>
+        {isPlaying ? (
+          <FontAwesome5 name="stop-circle" size={48} color="#48cee1" />
+        ) : (
+          <FontAwesome5 name="play-circle" size={48} color="#48cee1" />
+        )}
+      </Pressable>
             </View>
-          </View>
+            </LinearGradient>
         </View>
       </GestureDetector>
     </SafeAreaView>
@@ -283,27 +199,29 @@ const styles = StyleSheet.create({
     fontFamily: 'InterBlack',
     letterSpacing: 1.1,
     marginVertical: 10,
-    textAlign: 'center', // This centers the text inside the Text component
+    paddingBottom:10,
+    textAlign: 'center', 
+    textDecorationLine: 'underline'  // Adds an underline to the text
   },
   description: {
     color: 'black',
-    fontSize: 25,
+    letterSpacing: 1.1,
+    fontSize: 20,
     fontFamily: 'Inter',
     lineHeight: 28,
   },
   footer: {
-    position: 'absolute', // Position the footer absolutely to make it float
-    bottom: 0, // Align it to the bottom of its parent
+    position: 'absolute',
+    bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(72,206,225, 0.3)', // Adjust opacity with rgba
-    flexDirection: 'row', // Align children in a row
-    justifyContent: 'space-between', // Space out the children
-    paddingHorizontal: 20, // Add some padding on the sides
-    paddingVertical: 10, // Add some padding on the top and bottom
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
   },
 
-buttonsRow: {
+  buttonsRow: {
     flexDirection: 'row', // Align children in a row
     justifyContent: 'space-between', // Space out the children evenly
     alignItems: 'center', // Align items vertically in the center
@@ -342,9 +260,8 @@ buttonsRow: {
   scrollView: {
     backgroundColor: 'transparent',
   },
-  highlightedText: {
-    color: 'yellow',
-    fontSize: 16,
-    backgroundColor: 'black', // Optional, if you want to highlight with background color
+  baseText: {
+    fontSize: 16, // Example base font size
+    color: 'black', // Default text color
   }
 });
