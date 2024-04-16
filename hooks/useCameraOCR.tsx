@@ -6,7 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 
 // React
-import React, { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 // React Native 
 import { StatusBar, View, StyleSheet, Pressable, Text, Image, ActivityIndicator } from 'react-native';
@@ -21,7 +21,7 @@ import { Camera, TakePhotoOptions, useCameraDevice, useCameraPermission } from '
 import { Ionicons } from '@expo/vector-icons';
 
 // ------------------------------------------------------------------------------------------------------------- //
-const CameraScreen = () => 
+export const useCameraOCR = () => 
 {
   const camera = useRef<Camera | null>(null); 
   const backCamera = useCameraDevice('back');
@@ -66,22 +66,6 @@ const CameraScreen = () =>
         else {console.error('There was an error taking the picture:', error);}
       }
   };
-
-  // const frameProcessor = useFrameProcessor(async (frame) => {
-  //   'worklet';
-  
-  //   // Coordenadas en porcentaje para la región de recorte
-  //   const cropRegion = {
-  //     left: 10,
-  //     top: 10,
-  //     width: 80,
-  //     height: 30
-  //   }
-  
-  //   // Utiliza la función crop para recortar la región de interés del fotograma
-  //   const result = crop(frame, { cropRegion: cropRegion, includeImageBase64: true, saveAsFile: false });
-  //   console.log(result.base64);
-  // }, []);  
 
   // Open the gallery of the device (ONLY PHOTOS)
   const openGallery = async () => 
@@ -342,4 +326,4 @@ const photoOptionStyles = StyleSheet.create({
   },
 });
 
-export default CameraScreen;
+export default useCameraOCR;

@@ -20,6 +20,7 @@ import { I18nContext } from '@app/_layout';
 import { useRouter } from 'expo-router';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
+import { useCameraOCR } from "@hooks/useCameraOCR";
 import { useFavs } from '@context/FavsContextProvider';
 import { Starred } from '@customTypes/index';
 import uuid from 'react-native-uuid';
@@ -28,6 +29,7 @@ import * as Speech from 'expo-speech';
 import Constants from "expo-constants";
 import { Animated, Dimensions } from 'react-native';
 import HighlightSpeech from '@/components/speech/HighlightSpeech';
+
 
 
 
@@ -88,6 +90,10 @@ export default function HomeScreen() {
       console.error(error.message);
     }
   }
+
+  const useCamera = () => {
+    useCameraOCR();
+  };
 
 
   const simplifyText = async (proficiency: string) => {
@@ -453,8 +459,10 @@ export default function HomeScreen() {
                     pathname: "/pages/FullScreen",
                     // /* 1. Navigate to the details route with query params */
                     params: {
-                      originalText: mySimplify?.originalText, easyRead: mySimplify?.easyRead,
-                      easyLanguage: mySimplify?.easyLanguage, simpleLanguage: mySimplify?.simpleLanguage
+                      originalText: mySimplify?.originalText, 
+                      easyRead: mySimplify?.easyRead,
+                      easyLanguage: mySimplify?.easyLanguage, 
+                      simpleLanguage: mySimplify?.simpleLanguage
                     },
                   }}
                 >
@@ -526,8 +534,6 @@ export default function HomeScreen() {
 
 
                 {/* Icon and Text Container 2 */}
-
-
                 <Pressable style={styles.toolbarai} onPress={() => {
                   simplifyText('a2');
                 }}>
@@ -541,7 +547,6 @@ export default function HomeScreen() {
 
 
                 {/* Icon and Text Container 3 */}
-
                 <Pressable style={styles.toolbarai} onPress={() => {
                   simplifyText('b1');
                 }}>
@@ -570,9 +575,9 @@ export default function HomeScreen() {
         >
           {/* Icon and Text Container 1 */}
           <View style={styles.buttonContainer}>
-            <Pressable style={styles.iconAlignCenter}>
-              <Ionicons name="folder-open-outline" size={48} color="#48cee1" />
-            </Pressable>
+              <Pressable style={styles.iconAlignCenter} onPress={useCamera}>
+                <Ionicons name="folder-open" size={48} color="#48cee1" />
+              </Pressable>
           </View>
 
           {/* Icon and Text Container 2 (Middle and Larger) */}
@@ -595,16 +600,15 @@ export default function HomeScreen() {
               />
             </Pressable>
           </View>
-
+          
           {/* Icon and Text Container 3 */}
           <View style={styles.buttonContainer}>
-            <Pressable style={styles.iconAlignCenter}  >
-              <Ionicons name="camera-outline" size={48} color="#48cee1" />
-            </Pressable>
+              <Pressable style={styles.iconAlignCenter} onPress={useCamera}>
+                <Ionicons name="camera" size={48} color="#48cee1" />
+              </Pressable>
           </View>
+        
         </Animated.View>
-
-
 
         {isSimplify && (
           <View style={styles.activityIndicatorStyle}>
