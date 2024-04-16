@@ -51,7 +51,22 @@ export default function StarScreen() {
 
   //Using the CRUD methods
   const { favs, setFavs, deleteFav, addFav, numberOfFavs } = useFavs();
+  const [userInput, setUserInput] = useState("");
+  const [favsList, setFavsList] = useState(favs);
 
+  const handlerFilter = (text:any) => {
+    if(text){
+      let filteredList = favs.filter((fav) => 
+        fav.originalText.toLowerCase().includes(text.toLowerCase())
+      );
+
+
+      setFavsList(filteredList);
+    }
+    else{
+      setFavsList(favs);
+    }
+  }
 
   /* -------------------------------------------------------------------------------------------------- */
 
@@ -68,7 +83,15 @@ export default function StarScreen() {
             </Pressable>
 
             {/* Text Input */}
-            <TextInput placeholder='Search...' style={styles.input}/>
+            <TextInput 
+              placeholder='Search'
+              value={userInput}
+              onChangeText={ (text) => {
+                    setUserInput(text);
+                    handlerFilter(text);
+                  }
+              }
+              style={styles.input} />
             
             {/* Filters */}
             <Pressable
@@ -81,9 +104,9 @@ export default function StarScreen() {
 
           {  /* ----------------------------------------- Favourites List ----------------------------------------- */ }
 
-          <View>
+          <View style={{ height: 620 }}>
             <FlatList
-              data={favs}
+              data={favsList}
               renderItem={({ item }) => (
                 /* ----------------------------------------- Favourites Card ----------------------------------------- */
                 <View style={styleFavs.favsCard}>
@@ -94,52 +117,26 @@ export default function StarScreen() {
                       source={ogImage}
                       style={{ width: 20, height: 20}}
                     />
-                    <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>{item.originalText}</Text>
+                    <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>
+                      {item.originalText}
+                    </Text>
                   </View>
 
                   <Divider/>
                   
                   {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
-                  {/* {Object.values(item).filter(value => typeof value === 'string' && value !== '').length <= 1} */}
-                  {Object.entries(item).map(([key, value]) => {
-                        // **Check for multiple simplifications**
-                    const hasMultipleSimplifications = Object.entries(item).filter(
-                      ([key, value]) =>
-                        typeof value === 'string' && value !== '' && ['easyRead', 'easyLanguage', 'simpleLanguage'].includes(key)
-                    ).length > 1;
 
-                    if (typeof value === 'string' && value !== '' && ['easyRead', 'easyLanguage', 'simpleLanguage'].includes(key)) {
-                      //VARIABLES
-                      let iconImage; // Icon Image for the type of Simplification
-                      let textSimp; // Type of Simplification
-  
-                      // Depending on the state of the ATTRIBUTES, it will show an image or another
-                      if (key === 'easyRead') {
-                        iconImage = a1Image;
-                        textSimp = item.easyRead;
-                      }
-                      else if (key === 'easyLanguage') {
-                        iconImage = a2Image;
-                        textSimp = item.easyLanguage;
-                      }
-                      else if (key === 'simpleLanguage') {
-                        iconImage = b1Image;
-                        textSimp = item.simpleLanguage;
-                      }
-                      
-                      // It returns the IMAGE that is compatible with the simplified text
-                      return (
-                        <View style={styleFavs.ogText}>
-                          <Image
-                            source={iconImage}
-                            style={{ width: 25, height: 25}}
-                          />
-                          <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>{textSimp}</Text>
-                        </View>
-                      );
-                    }
-                    return null;
-                  })}
+                  {['easyRead', 'easyLanguage', 'simpleLanguage'].filter(key => item[key]).map(key => (
+                    <View style={styleFavs.ogText} key={key}>
+                      <Image
+                        source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
+                        style={{ width: 25, height: 25 }}
+                      />
+                      <Text numberOfLines={1} ellipsizeMode="tail" style={[styleFavs.favsText]}>
+                        {item[key]}
+                      </Text>
+                    </View>
+                  ))}
 
                 </View>
               )}
@@ -365,6 +362,7 @@ const styles = StyleSheet.create({
       borderRadius: 20,
       padding: 15,
       margin: 10,
+      justifyContent: 'flex-start',
     },
 
     favsText: {
@@ -376,6 +374,8 @@ const styles = StyleSheet.create({
     ogText: {
       flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'flex-start',
+      width: '100%',
     },
 
   });
