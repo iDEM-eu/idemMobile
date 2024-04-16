@@ -39,7 +39,7 @@ export default function FullScreen() {
   
     if (typeof item.originalText === 'string' && item.originalText?.length > 0) {
     // Your logic here
-    // console.log("original " + item.originalText );
+     console.log("original " + item.originalText );
     onpageSteps.push({
       title: 'Original Text',
       description: item.originalText,
@@ -47,7 +47,7 @@ export default function FullScreen() {
   }
   if (typeof item.easyRead === 'string' && item.easyRead?.length > 0) {
     // Your logic here
-    // console.log("easyRead " + item.easyRead );
+     console.log("easyRead " + item.easyRead );
     onpageSteps.push({
       title: 'Easy Read',
       description: item.easyRead,
@@ -55,7 +55,7 @@ export default function FullScreen() {
   }
   if (typeof item.easyLanguage === 'string' && item.easyLanguage?.length > 0) {
     // Your logic here
-    // console.log("easyLanguage " +item.easyLanguage );
+     console.log("easyLanguage " +item.easyLanguage );
     onpageSteps.push({
       title: 'Easy Language',
       description: item.easyLanguage,
@@ -63,12 +63,14 @@ export default function FullScreen() {
   }
   if (typeof item.simpleLanguage === 'string' && item.simpleLanguage?.length > 0) {
     // Your logic here
-    //console.log("simpleLanguage " +item.simpleLanguage );
+    console.log("<<<simpleLanguage>>> " +item.simpleLanguage );
     onpageSteps.push({
       title: 'Simple Language',
       description: item.simpleLanguage,
     });
   }
+
+  console.log(JSON.stringify(onpageSteps));
   const [isPlaying, setIsPlaying] = useState(false);
   const [screenIndex, setScreenIndex] = useState(0);
   const data = onpageSteps[screenIndex];
@@ -149,7 +151,7 @@ export default function FullScreen() {
       />
       </ScrollView>
           <LinearGradient
-        colors={['rgba(255, 255, 255, 0.7)', 'rgba(72, 206, 225, 0.4)']}  // Gradient colors with opacity
+        colors={['rgba(216,224,229, 0.7)', 'rgba(72, 206, 225, 0.4)']}  // Gradient colors with opacity
         start={{ x: 0, y: 0 }}  // Gradient starts at the top
         end={{ x: 0, y: 1 }}    // Gradient ends at the bottom
         style={styles.footer}>
@@ -182,7 +184,7 @@ const styles = StyleSheet.create({
     paddingTop: Constants.statusBarHeight + 30,
     justifyContent: 'center',
     flex: 1,
-    backgroundColor: '#f3f2fa',
+    backgroundColor: '#d8e0e5',
   },
   pageContent: {
     padding: 20,
@@ -253,7 +255,7 @@ const styles = StyleSheet.create({
   },
   stepIndicator: {
     flex: 1,
-    height: 3,
+    height: 5,
     backgroundColor: 'gray',
     borderRadius: 10,
   },

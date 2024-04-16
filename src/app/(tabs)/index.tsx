@@ -623,7 +623,7 @@ const styles = StyleSheet.create({
     // justifyContent: 'center',
     paddingTop: Constants.statusBarHeight,
     flex: 1,
-    backgroundColor: '#f3f2fa',
+    backgroundColor: '#d8e0e5',
   },
   buttonToolbar: {
     // alignItems: 'center',
@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
     paddingTop: 0,
     minHeight: 1000,
     flex: 1,
-    backgroundColor: '#f3f2fa',
+    backgroundColor: '#d8e0e5',
 
   },
   pageContent: {
@@ -662,7 +662,7 @@ const styles = StyleSheet.create({
   buttonsRow: {
     marginTop: 'auto',
     flexDirection: 'row',
-    backgroundColor: '#f3f2fa',
+    backgroundColor: '#d8e0e5',
     alignItems: 'center', // Ensure the items are vertically centered
     justifyContent: 'space-between',
     paddingHorizontal: 10, // Adjust as necessary for spacing from screen edges
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
     flex: 1, // Flex applied to ensure equal spacing
     alignItems: 'center', // Center horizontally in container
     justifyContent: 'center', // Center vertically in container
-    backgroundColor: '#f3f2fa'
+    backgroundColor: '#d8e0e5'
   },
   middleButtonContainer: {
     // Adjust this if you want to explicitly set the height similar to the middle icon
@@ -791,7 +791,7 @@ const styles = StyleSheet.create({
     bottom: 0, // Positioned at the bottom of the container
     left: 0,
     right: 0,
-    backgroundColor: '#f3f2fa', // Optional: Semi-transparent background for the button row
+    backgroundColor: '#d8e0e5', // Optional: Semi-transparent background for the button row
     paddingTop: 10, // Padding around buttons for aesthetics
     borderRadius: 20,
   },
