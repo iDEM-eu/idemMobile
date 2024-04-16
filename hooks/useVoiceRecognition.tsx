@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import Voice, { SpeechErrorEvent, SpeechResultsEvent } from "@react-native-voice/voice";
+import { Platform } from "react-native";
 
 interface IState {
   results: string[];
@@ -28,12 +29,30 @@ export const useVoiceRecognition = () => {
 
   
   const onSpeechResults = useCallback((e: SpeechResultsEvent) => {
+
     console.log("Final results: ", e.value);
-    setVoiceState(prevState => ({
-      ...prevState,
-      results: e.value ?? [],
-      // Remove setting `isRecording` to false here
-    }));
+    if(Platform.OS === "ios"){
+
+      setVoiceState(prevState => ({
+        ...prevState,
+        results: e.value ?? [],
+        // Remove setting `isRecording` to false here
+      }));
+    }
+    else if(Platform.OS === "android"){
+      setVoiceState(prevState => ({
+        ...prevState,
+        results: e.value ?? [], isRecording: false
+        // Remove setting `isRecording` to false here
+      }));
+    }else{
+      setVoiceState(prevState => ({
+        ...prevState,
+        results: e.value ?? [] ,isRecording: false
+        // Remove setting `isRecording` to false here
+      }));
+    }
+
   }, []);
   
   const onSpeechEnd = useCallback(() => {
