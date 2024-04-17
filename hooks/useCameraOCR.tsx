@@ -39,6 +39,7 @@ export const useCameraOCR = () => {
           }
         }
       };
+      
     const openGallery = async () => {
         const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (permissionResult.granted) {
