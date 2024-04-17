@@ -20,7 +20,7 @@ import { I18nContext } from '@app/_layout';
 import { useRouter } from 'expo-router';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
-import { useCameraOCR } from "@hooks/useCameraOCR";
+
 import { useFavs } from '@context/FavsContextProvider';
 import { Starred } from '@customTypes/index';
 import uuid from 'react-native-uuid';
@@ -29,7 +29,7 @@ import * as Speech from 'expo-speech';
 import Constants from "expo-constants";
 import { Animated, Dimensions } from 'react-native';
 import HighlightSpeech from '@/components/speech/HighlightSpeech';
-
+import CameraComponent from '@/components/camera/CameraComponent';  // Adjust the import path accordingly
 
 
 
@@ -46,9 +46,19 @@ export default function HomeScreen() {
   const screenWidth = Dimensions.get('window').width;
   const { voicestate, startRecognizing, stopRecognizing } =
     useVoiceRecognition();
+
+  
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
+
+  const [showCamera, setShowCamera] = useState(false);
+
+  const toggleCamera = () => {
+    console.log('Toggle Camera ' + showCamera);
+      setShowCamera(!showCamera);
+  };
+
 
   const [showSize, SetSize] = useState(false);
   const [isSimplify, setIsSimplify] = useState(false);
@@ -91,8 +101,9 @@ export default function HomeScreen() {
     }
   }
 
-  const useCamera = () => {
-    useCameraOCR();
+  const  useCamera = () => {
+    //useCameraOCR();
+    takePicture();
   };
 
 
@@ -318,8 +329,14 @@ export default function HomeScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
     >
+      
       <SafeAreaView style={styles.page}>
-
+      {showCamera ? (
+          <CameraComponent   onFinished={() => setShowCamera(false)} 
+          callbackCamera={setShowCamera}
+      />
+        ) : (
+          <>
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar style="dark" />
         <DismissKeyboard>
@@ -575,7 +592,7 @@ export default function HomeScreen() {
         >
           {/* Icon and Text Container 1 */}
           <View style={styles.buttonContainer}>
-              <Pressable style={styles.iconAlignCenter} onPress={useCamera}>
+              <Pressable style={styles.iconAlignCenter}>
                 <Ionicons name="folder-open" size={48} color="#48cee1" />
               </Pressable>
           </View>
@@ -602,11 +619,17 @@ export default function HomeScreen() {
           </View>
           
           {/* Icon and Text Container 3 */}
-          <View style={styles.buttonContainer}>
-              <Pressable style={styles.iconAlignCenter} onPress={useCamera}>
-                <Ionicons name="camera" size={48} color="#48cee1" />
-              </Pressable>
-          </View>
+    
+
+                <View style={styles.buttonContainer}>
+                     <Pressable              onPress={() => {
+                      toggleCamera();
+              }}style={styles.iconAlignCenter}>
+                        <Ionicons name="camera" size={48} color="#48cee1" />
+                    </Pressable>
+                </View>
+          
+    
         
         </Animated.View>
 
@@ -615,8 +638,10 @@ export default function HomeScreen() {
             <ActivityIndicator size="large" color="#48cee1" />
           </View>
         )}
-
+    </>
+        )}
       </SafeAreaView>
+
     </KeyboardAvoidingView>
   );
 
