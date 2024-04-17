@@ -12,6 +12,8 @@
     "@expo-google-fonts/amatic-sc": "^0.2.3",
     "@expo-google-fonts/inter": "^0.2.3",
     "@react-native-async-storage/async-storage": "1.21.0",
+    "@react-native-firebase/app": "^19.2.2",
+    "@react-native-firebase/ml": "^19.2.2",
     "@react-native-voice/voice": "^3.2.4",
     "@types/react": "~18.2.45",
     "axios": "^1.6.8",
