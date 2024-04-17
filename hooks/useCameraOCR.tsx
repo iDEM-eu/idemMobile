@@ -64,7 +64,7 @@ export const useCameraOCR = () => {
 
     const openFileManager = async () => {
         const result = await DocumentPicker.getDocumentAsync({
-            type: ["image/*","application/*"], // application/pdf for only PDF, asterisk for PDF, DOC and DOCX
+            type: "application/*", // application/pdf for only PDF, asterisk for PDF, DOC and DOCX, "image/*" for images too
             multiple: false,
         });        
         if (!result.canceled && result.assets && result.assets.length > 0) {
