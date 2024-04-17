@@ -2,7 +2,6 @@
 import { useRef, useState, useEffect } from 'react';
 import * as MediaLibrary from 'expo-media-library';
 import * as ImagePicker from 'expo-image-picker';
-import * as DocumentPicker from 'expo-document-picker';
 import { Camera, useCameraDevices, useCameraPermission } from 'react-native-vision-camera';
 
 export const useCameraOCR = () => {
@@ -13,7 +12,6 @@ export const useCameraOCR = () => {
     const [imageSource, setImageSource] = useState('');
     const [showCamera, setShowCamera] = useState(true);
     const [flashMode, setFlashMode] = useState<FlashMode>('off');
-
 
     // Assuming devices is an array and we're finding the back camera:
     const backCamera = devices.find(device => device.position === 'back');  // Adjust based on how devices structure position information
@@ -39,7 +37,7 @@ export const useCameraOCR = () => {
           }
         }
       };
-      
+
     const openGallery = async () => {
         const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (permissionResult.granted) {
@@ -63,23 +61,12 @@ export const useCameraOCR = () => {
         }
     };
 
-    const openFileManager = async () => {
-        const result = await DocumentPicker.getDocumentAsync({
-            type: "application/*", // application/pdf for only PDF, asterisk for PDF, DOC and DOCX, "image/*" for images too
-            multiple: false,
-        });        
-        if (!result.canceled && result.assets && result.assets.length > 0) {
-            // handle document
-        }
-    };
-
     return {
         cameraRef,
         backCamera,
         takePicture,
         openGallery,
         savePictureToGallery,
-        openFileManager,
         imageSource,
         resetImage,
         showCamera,
