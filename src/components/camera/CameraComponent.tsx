@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react';
 import { View, Pressable, Text, Image, ActivityIndicator, StyleSheet, StatusBar } from 'react-native';
 
+// Camera Hook
 import { useCameraOCR } from '@hooks/useCameraOCR';
 
 // React Native Vision Camera
@@ -24,7 +25,6 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
         takePicture,
         openGallery,
         savePictureToGallery,
-        openFileManager,
         imageSource,
         resetImage,
         showCamera,
@@ -85,22 +85,12 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
               />
           </View>
 
-          {/* File Manager button */}
-          {/* <View style = {cameraStyles.fileManager}>
-              <Ionicons 
-                  name = {"folder-open-outline"}
-                  onPress = {openFileManager}
-                  size = {38} 
-                  color = {"white"}
-              />
-          </View> */}
-
           {/* Back to main menu button */}
           <View style = {cameraStyles.backToMainMenu}>
               <Ionicons 
-                  name = {"folder-open-outline"}
-                  onPress = {openFileManager}
-                  size = {38} 
+                  name = {"arrow-back-circle-outline"}
+                  onPress = {() => {setShowCamera(false);}}
+                  size = {40} 
                   color = {"white"}
               />
           </View>
@@ -185,8 +175,8 @@ const cameraStyles = StyleSheet.create({
     backToMainMenu:
     {
       position: 'absolute',
-      bottom: 130,
-      left: 150,
+      top: 10,
+      left: 10,
       padding: 10, 
       borderRadius: 50, 
       zIndex: 1
@@ -228,9 +218,9 @@ const cameraStyles = StyleSheet.create({
       backgroundColor: 'rgba(0, 0, 0, 1)',
       position: 'absolute',
       width: '100%',
-      height: '15%',
+      height: '17%',
       bottom: 0,
-      paddingBottom: 5,
+      paddingBottom: 10,
       paddingTop: 2,
       flexDirection: 'column',
       justifyContent: 'space-between',

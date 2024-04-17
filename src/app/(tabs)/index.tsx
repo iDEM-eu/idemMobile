@@ -53,10 +53,16 @@ export default function HomeScreen() {
   const [textInputKey, setTextInputKey] = useState(0);
 
   const [showCamera, setShowCamera] = useState(false);
+  const [openFileManager, setOpenFileManager] = useState(false);
 
   const toggleCamera = () => {
     console.log('Toggle Camera ' + showCamera);
       setShowCamera(!showCamera);
+  };
+
+  const toggleFileManager = () => {
+    console.log('Toggle File Manager' + openFileManager);
+      setOpenFileManager(!openFileManager);
   };
 
 
@@ -332,7 +338,7 @@ export default function HomeScreen() {
       
       <SafeAreaView style={styles.page}>
       {showCamera ? (
-          <CameraComponent   onFinished={() => setShowCamera(false)} 
+          <CameraComponent onFinished={() => setShowCamera(false)} 
           callbackCamera={setShowCamera}
       />
         ) : (
@@ -654,6 +660,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#d8e0e5',
   },
+  
   buttonToolbar: {
     // alignItems: 'center',
     // justifyContent: 'center',
