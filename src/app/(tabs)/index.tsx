@@ -26,6 +26,7 @@ import { Starred } from '@customTypes/index';
 import uuid from 'react-native-uuid';
 import { Audio } from "expo-av";
 import * as Speech from 'expo-speech';
+import * as DocumentPicker from 'expo-document-picker';
 import Constants from "expo-constants";
 import { Animated, Dimensions } from 'react-native';
 import HighlightSpeech from '@/components/speech/HighlightSpeech';
@@ -53,18 +54,11 @@ export default function HomeScreen() {
   const [textInputKey, setTextInputKey] = useState(0);
 
   const [showCamera, setShowCamera] = useState(false);
-  const [openFileManager, setOpenFileManager] = useState(false);
 
   const toggleCamera = () => {
     console.log('Toggle Camera ' + showCamera);
       setShowCamera(!showCamera);
   };
-
-  const toggleFileManager = () => {
-    console.log('Toggle File Manager' + openFileManager);
-      setOpenFileManager(!openFileManager);
-  };
-
 
   const [showSize, SetSize] = useState(false);
   const [isSimplify, setIsSimplify] = useState(false);
@@ -106,6 +100,16 @@ export default function HomeScreen() {
       console.error(error.message);
     }
   }
+
+  const openFileManager = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+        type: "application/*", // application/pdf for only PDF, asterisk for PDF, DOC and DOCX, "image/*" for images too
+        multiple: false,
+    });        
+    if (!result.canceled && result.assets && result.assets.length > 0) {
+        // handle document
+    }
+};
 
   const  useCamera = () => {
     //useCameraOCR();
@@ -338,32 +342,21 @@ export default function HomeScreen() {
       
       <SafeAreaView style={styles.page}>
       {showCamera ? (
-          <CameraComponent onFinished={() => setShowCamera(false)} 
-          callbackCamera={setShowCamera}
-      />
+          <CameraComponent onFinished={() => setShowCamera(false)} callbackCamera={setShowCamera} />
         ) : (
           <>
-        <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar style="dark" />
-        <DismissKeyboard>
-          <View style={styles.banner}>
-
-            <Image
-              style={{ width: 140, height: 45 }}
-              source={{ uri: bannerImageUri }}
-            />
-          </View>
-        </DismissKeyboard>
-        <DismissKeyboard>
-          <View style={styles.header}>
-            <Text
-              style={styles.title}
-            > {i18n?.translate('aitextsimplify')}
-            </Text>
-          </View>
-
-        </DismissKeyboard>
-
+            <Stack.Screen options={{ headerShown: false }} />
+            <StatusBar style="dark" />
+            <DismissKeyboard>
+              <View style={styles.banner}>
+                <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
+              </View>
+            </DismissKeyboard>
+            <DismissKeyboard>
+              <View style={styles.header}>
+                <Text style={styles.title}>{i18n?.translate('aitextsimplify')}</Text>
+              </View>
+            </DismissKeyboard>
 
         {/* No need for an extra wrapping <View> here since DismissKeyboard should already return a single child */}
         <View style={styles.containerInput}>
@@ -598,7 +591,7 @@ export default function HomeScreen() {
         >
           {/* Icon and Text Container 1 */}
           <View style={styles.buttonContainer}>
-              <Pressable style={styles.iconAlignCenter}>
+              <Pressable onPress={() => {openFileManager();}} style={styles.iconAlignCenter}>
                 <Ionicons name="folder-open" size={48} color="#48cee1" />
               </Pressable>
           </View>
@@ -625,18 +618,11 @@ export default function HomeScreen() {
           </View>
           
           {/* Icon and Text Container 3 */}
-    
-
-                <View style={styles.buttonContainer}>
-                     <Pressable              onPress={() => {
-                      toggleCamera();
-              }}style={styles.iconAlignCenter}>
-                        <Ionicons name="camera" size={48} color="#48cee1" />
-                    </Pressable>
-                </View>
-          
-    
-        
+          <View style={styles.buttonContainer}>
+            <Pressable onPress={() => {toggleCamera();}} style={styles.iconAlignCenter}>
+                <Ionicons name="camera" size={48} color="#48cee1" />
+            </Pressable>
+          </View>
         </Animated.View>
 
         {isSimplify && (
