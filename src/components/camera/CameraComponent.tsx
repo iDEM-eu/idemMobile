@@ -5,10 +5,7 @@ import { View, Pressable, Text, Image, ActivityIndicator, StyleSheet, StatusBar 
 import { useCameraOCR } from '@hooks/useCameraOCR';
 
 // React Native Vision Camera
-import { Camera, TakePhotoOptions, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
-
-// React Native Vision Camera - Cropper
-// import { crop } from 'vision-camera-cropper';
+import { Camera } from 'react-native-vision-camera';
 
 // Icons
 import { Ionicons } from '@expo/vector-icons';
@@ -18,10 +15,8 @@ interface CameraComponentProps {
     callbackCamera: (show: boolean) => void;  // Function to set the visibility of the camera
 }
 
-
-const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished,callbackCamera }) => {
+const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackCamera }) => {
     console.log("CameraComponent rendering"); // Debugging: Check if this component is rendered
-
 
     const {
         cameraRef,
@@ -91,7 +86,17 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished,callbackCa
           </View>
 
           {/* File Manager button */}
-          <View style = {cameraStyles.fileManager}>
+          {/* <View style = {cameraStyles.fileManager}>
+              <Ionicons 
+                  name = {"folder-open-outline"}
+                  onPress = {openFileManager}
+                  size = {38} 
+                  color = {"white"}
+              />
+          </View> */}
+
+          {/* Back to main menu button */}
+          <View style = {cameraStyles.backToMainMenu}>
               <Ionicons 
                   name = {"folder-open-outline"}
                   onPress = {openFileManager}
@@ -122,24 +127,21 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished,callbackCa
 
           <View style={photoOptionStyles.buttonOptionsContainer}>
             {/* Retake a photo */}
-
-            <Pressable onPress={() => {resetImage();  // Set imageSource to an empty string or null
-        setShowCamera(true);}} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+            <Pressable onPress={() => {resetImage(), setShowCamera(true);}} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
               <Ionicons name="reload" size={20} color="white" />
               <Text style={photoOptionStyles.iconText}>Re-take</Text>
             </Pressable>
 
             {/* Use the taken photo */}
-            <Pressable onPress={() => { // Set imageSource to an empty string or null
-        setShowCamera(false);}}style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+            <Pressable onPress = {() => {setShowCamera(false);}} style = {({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
               <Ionicons name="bookmark" size={20} color="white" />
-              <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
+              <Text style = {photoOptionStyles.iconText}>Use this Picture</Text>
             </Pressable>
 
             {/* Save the taken photo to the gallery */}
-            <Pressable onPress={() => {savePictureToGallery(); setShowCamera(true);}} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+            <Pressable onPress = {() => {savePictureToGallery(), resetImage(), setShowCamera(true);}} style = {({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
               <Ionicons name="images" size={20} color="white" />
-              <Text style={photoOptionStyles.iconText}>Save to Gallery</Text>
+              <Text style = {photoOptionStyles.iconText}>Save to Gallery</Text>
             </Pressable>
           </View>
         </>
@@ -180,7 +182,7 @@ const cameraStyles = StyleSheet.create({
       zIndex: 1
     },
   
-    fileManager:
+    backToMainMenu:
     {
       position: 'absolute',
       bottom: 130,

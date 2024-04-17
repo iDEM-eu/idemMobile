@@ -48,8 +48,8 @@ export const useCameraOCR = () => {
                 aspect: [1, 1],
                 quality: 1,
             });
-            if (!pickerResult.cancelled) {
-                setImageSource(pickerResult.uri);
+            if (!pickerResult.canceled) {
+                setImageSource(pickerResult.assets[0].uri);
                 setShowCamera(false);
             }
         }
@@ -58,14 +58,15 @@ export const useCameraOCR = () => {
     const savePictureToGallery = async () => {
         if (imageSource) {
             await MediaLibrary.createAssetAsync(imageSource);
+            alert("Picture saved successfully");
         }
     };
 
     const openFileManager = async () => {
         const result = await DocumentPicker.getDocumentAsync({
-            type: "application/pdf",
+            type: ["image/*","application/*"], // application/pdf for only PDF, asterisk for PDF, DOC and DOCX
             multiple: false,
-        });
+        });        
         if (!result.canceled && result.assets && result.assets.length > 0) {
             // handle document
         }
