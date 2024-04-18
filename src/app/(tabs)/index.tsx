@@ -129,6 +129,7 @@ export default function HomeScreen() {
         easyRead: '', // Placeholder, to be updated with real data
         easyLanguage: '',
         simpleLanguage: '',
+        date:new Date(),
       };
       console.log(JSON.stringify(newData));
       setMySimplify(newData); // Schedule state update
@@ -175,7 +176,6 @@ export default function HomeScreen() {
       duration: Toast.durations.LONG,
     });
   };
-
 
   const hideKeyBoard = async () => {
     Keyboard.dismiss()

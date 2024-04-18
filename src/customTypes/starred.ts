@@ -7,4 +7,5 @@ export interface Starred {
     easyRead: string; // Simplified text for basic reading proficiency.
     easyLanguage: string; // A slightly more complex simplification.
     simpleLanguage: string; // Simplified text, but more advanced than easyRead.
+    date:string;
   }

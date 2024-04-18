@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import React, {useMemo, useCallback, useRef, useState } from 'react';
+import React, {useMemo, useCallback, useRef, useState, useEffect } from 'react';
 import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, ViewStyle, Button, FlatList, Image} from 'react-native';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import BottomSheet, { BottomSheetView, BottomSheetModal, BottomSheetModalProvider, BottomSheetBackdrop } from "@gorhom/bottom-sheet";
@@ -9,8 +9,10 @@ import a1Image from '@iconLang/a1.png';
 import a2Image from '@iconLang/a2.png'; 
 import b1Image from '@iconLang/b1.png';
 import ogImage from '@iconLang/origin.png';
+import arrowImage from '@assets/arrow.png';
 import icon from '@assets/favicon.png';
 import FavsContextProvider, { useFavs } from '@context/FavsContextProvider';
+import { Starred } from '@/customTypes/starred';
 
 
 export default function StarScreen() {
@@ -18,7 +20,7 @@ export default function StarScreen() {
   const sheetRef = useRef<BottomSheet>(null);
   const [isOpen, setIsOpen] = useState(false);
 
-	const snapPoints = useMemo(() => ['80%'], []); //enable pan down to close
+	const snapPoints = useMemo(() => ['80%', '70%'], []); //enable pan down to close
 
   // Handle the state of the Bottom Sheet
   const handleOpenPress = () => sheetRef.current?.expand();
@@ -43,9 +45,71 @@ export default function StarScreen() {
     }
   };
 
+  //////
+  
+
   /* ----------------------------------------- Date variables ----------------------------------------- */
 
+  // Variables to handle the date
   const [date, setDate] = useState(new Date());
+
+  const handleDateChange = (newDate:Date) => {
+    setDate(newDate);
+    console.log('Selected date:', formattedDate(newDate)); // Do something with the selected date
+  };
+
+  //Format to display the date
+  const formattedDate = (date:Date) => {
+    return(
+        date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    );
+  };
+
+  // Variables to determine the date range
+  const [minDate, setMinDate] = useState(new Date()); // Default DATE
+
+  useEffect(() => {
+    // Filter favs with a date before the current date
+    const filteredFavs = favs.filter(fav => new Date(fav.date) < new Date());
+
+    // If there are favs with a date before the current date, find the oldest date
+    if (filteredFavs.length > 0) {
+      const oldestDate = filteredFavs.reduce((prev, curr) => {
+        return new Date(prev.date) < new Date(curr.date) ? prev : curr;
+      });
+
+      // Establish the oldest DATE
+      setMinDate(new Date(oldestDate.date)); 
+    }
+  }, [favs]);
+
+  // Handle displayed Dates
+  // Create a mutable reference to an array of displayed dates
+  // const displayedDatesRef = useRef(new Set<string>());
+
+  // // Handle displayed Dates
+  // const handleDateArray = (date: string) => {
+  //   if (!displayedDatesRef.current.has(date)) {
+  //     // Add the new date to the Set
+  //     displayedDatesRef.current.add(date);
+  //     console.log(displayedDatesRef.current);
+  //     return true; // Date not showed before
+  //   }
+  //   return false; // Date showed before
+  // };
+
+  // const handleDisplayedDates = (date: string) => {
+  //   if (!displayedDates.includes(date)) {
+  //     setDisplayedDates([...displayedDates, date]);
+  //     return true; // Date not showed before
+  //   }
+  //   return false; // Date showed before
+  // };
+
 
   /* ----------------------------------------- Favourites Context Provider Variables ----------------------------------------- */
 
@@ -53,13 +117,17 @@ export default function StarScreen() {
   const { favs, setFavs, deleteFav, addFav, numberOfFavs } = useFavs();
   const [userInput, setUserInput] = useState("");
   const [favsList, setFavsList] = useState(favs);
+  // const [languageLevel, setLanguageLevel] = useState('');
+  // const [selectedDate, setSelectedDate] = useState(null);
+  // const [filteredData, setFilteredData] = useState([]);
 
-  const handlerFilter = (text:any) => {
+
+  /* ----------------------------------------- Favourites Handler Filters ----------------------------------------- */
+  const handlerFilterText = (text:string) => {
     if(text){
       let filteredList = favs.filter((fav) => 
         fav.originalText.toLowerCase().includes(text.toLowerCase())
       );
-
 
       setFavsList(filteredList);
     }
@@ -67,6 +135,32 @@ export default function StarScreen() {
       setFavsList(favs);
     }
   }
+
+  // const filterData = () => {
+  //   let filteredList = favs;
+
+  //   if (userInput) {
+  //     filteredList = filteredList.filter(item => item.originalText.toLowerCase().includes(userInput.toLowerCase()));
+  //   }
+
+  //   // if (languageLevel) {
+  //   //   filteredList = filteredList.filter(item => item.languageLevel === languageLevel);
+  //   // }
+
+  //   const selectedDate = date.toDateString();
+  //   filteredList = filteredList.filter(item => {
+  //     const itemDate = new Date(item.date).toDateString();
+  //     return itemDate === selectedDate;
+  //   });
+
+  //   setFilteredData(filteredList);
+  // };
+
+  // useEffect(() => {
+  //   filterData();
+  // }, [userInput/*, languageLevel*/, date]);
+
+
 
   /* -------------------------------------------------------------------------------------------------- */
 
@@ -88,7 +182,7 @@ export default function StarScreen() {
               value={userInput}
               onChangeText={ (text) => {
                     setUserInput(text);
-                    handlerFilter(text);
+                    handlerFilterText(text);
                   }
               }
               style={styles.input} />
@@ -108,42 +202,56 @@ export default function StarScreen() {
             <FlatList
               data={favsList}
               renderItem={({ item }) => (
-                /* ----------------------------------------- Favourites Card ----------------------------------------- */
-                <View style={styleFavs.favsCard}>
+                <View style={styleFavs.favsContainer}>
 
-                  {/* ----------------------------------------- Original Text ----------------------------------------- */}
-                  <View style={styleFavs.ogText}>
-                    <Image
-                      source={ogImage}
-                      style={{ width: 20, height: 20}}
-                    />
-                    <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>
-                      {item.originalText}
-                    </Text>
-                  </View>
+                  <Text style={styleFavs.dateStyle}>{formattedDate(new Date(item.date))}</Text>
 
-                  <Divider/>
-                  
-                  {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
-
-                  {['easyRead', 'easyLanguage', 'simpleLanguage'].filter(key => item[key]).map(key => (
-                    <View style={styleFavs.ogText} key={key}>
+                  {/* ----------------------------------------- Favourites Card ----------------------------------------- */}
+                  <View style={styleFavs.favsCard}>
+                    
+                    {/* ----------------------------------------- Original Text ----------------------------------------- */}
+                    <View style={styleFavs.ogText}>
                       <Image
-                        source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
-                        style={{ width: 25, height: 25 }}
+                        source={ogImage}
+                        style={{ width: 20, height: 20}}
                       />
-                      <Text numberOfLines={1} ellipsizeMode="tail" style={[styleFavs.favsText]}>
-                        {item[key]}
+                      <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>
+                        {item.originalText}
                       </Text>
                     </View>
-                  ))}
 
+                    <Divider/>
+                    
+                    {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
+
+                    {['easyRead', 'easyLanguage', 'simpleLanguage'].filter(key => item[key as keyof Starred]).map(key => (
+                      <View style={styleFavs.ogText} key={key}>
+                        <Image
+                          source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
+                          style={{ width: 25, height: 25 }}
+                        />
+                        <Text numberOfLines={1} ellipsizeMode="tail" style={[styleFavs.favsText]}>
+                          {item[key as keyof Starred]}
+                        </Text>
+                      </View>
+                    ))}
+
+                    {/* ----------------------------------------- Arrow Icon ----------------------------------------- */}
+                    <Image
+                      source={arrowImage}
+                      style={ styleFavs.arrow }
+                    />
+
+                  {/* End of Favs Card */}
+                  </View>
                 </View>
               )}
+              // inverted={true}
               keyExtractor={(item, index) => index.toString()} // Puedes usar un id único si lo tienes en tus datos
               ListEmptyComponent={<Text>No favourites</Text>} // A display message if there isn't any favourites on the list
             />
           </View>
+          
 
           {  /* ----------------------------------------- Bottom Sheet ----------------------------------------- */}
 
@@ -180,7 +288,10 @@ export default function StarScreen() {
                 onPress={() => handleButtonPress('A1')}
                 style={({ pressed }) => [styles.languageButtons, pressedButtons.includes('A1') && styles.languageButtonsPressed]}
               >
-                <Ionicons name="close-circle-outline" size={45} color="#424242"/>
+                <Image
+                  source={a1Image}
+                  style={{ width: 45, height: 45 }}
+                />
               </Pressable>
 
               {/* Button A2 */}
@@ -188,7 +299,10 @@ export default function StarScreen() {
                 onPress={() => handleButtonPress('A2')}
                 style={({ pressed }) => [styles.languageButtons, pressedButtons.includes('A2') && styles.languageButtonsPressed]}
               >
-                <Ionicons name="close-circle-outline" size={45} color="#424242"/>
+                <Image
+                  source={a2Image}
+                  style={{ width: 45, height: 45 }}
+                />
               </Pressable>
 
               {/* Button B1 */}
@@ -196,7 +310,10 @@ export default function StarScreen() {
                 onPress={() => handleButtonPress('B1')}
                 style={({ pressed }) => [styles.languageButtons, pressedButtons.includes('B1') && styles.languageButtonsPressed]}
               >
-                <Ionicons name="close-circle-outline" size={45} color="#424242"/>
+                <Image
+                  source={b1Image}
+                  style={{ width: 45, height: 45 }}
+                />
               </Pressable>
 
             </View>
@@ -204,7 +321,14 @@ export default function StarScreen() {
             {  /* ----------------------------------------- Date Section ----------------------------------------- */}
 
             <Text style={styles.bottomSheetText}>{'\n'}Date</Text>
-            <DatePicker date={date} onDateChange={setDate} style={styles.datePicker} />
+            <DatePicker 
+              date={date}
+              mode="date"
+              onDateChange={handleDateChange} 
+              minimumDate={minDate}
+              maximumDate={new Date()}
+              style={styles.datePicker} 
+            />
 
             <Divider/>
 
@@ -315,6 +439,7 @@ const styles = StyleSheet.create({
       borderWidth: 0.5,
       borderColor: '#b0adac',
       borderRadius: 10,
+      padding: 5,
     },
 
     languageButtonsPressed: {
@@ -323,6 +448,7 @@ const styles = StyleSheet.create({
 
     datePicker: {
       alignSelf: 'center',
+      //backgroundColor: 'purple'
     },
 
     buttonsForm: {
@@ -345,7 +471,6 @@ const styles = StyleSheet.create({
       paddingLeft: 20,
       paddingRight: 20,
       color: '#fff',
-
     }
   
   });
@@ -353,6 +478,10 @@ const styles = StyleSheet.create({
   const Divider = () => <View style={styles.dividerStyle} />
 
   const styleFavs = StyleSheet.create({
+    favsContainer: {
+      padding:10,
+    },
+
     favsCard: {
       flexDirection: 'column',
       alignItems: 'center',
@@ -361,7 +490,6 @@ const styles = StyleSheet.create({
       borderColor: '#b0adac',
       borderRadius: 20,
       padding: 15,
-      margin: 10,
       justifyContent: 'flex-start',
     },
 
@@ -378,4 +506,15 @@ const styles = StyleSheet.create({
       width: '100%',
     },
 
+    arrow: {
+      width: 25, 
+      height: 25, 
+      alignSelf: 'flex-end'
+    },
+
+    dateStyle: {
+      margin: 10,
+      fontSize: 18,
+      fontWeight: '700',
+    }
   });
