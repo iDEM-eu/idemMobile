@@ -30,6 +30,7 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
         showCamera,
         setShowCamera,
         hasPermission,
+        hasMediaLibraryPermission,
         isCameraAvailable,
         flashMode,
         setFlashMode,

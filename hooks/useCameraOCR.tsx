@@ -9,6 +9,7 @@ export const useCameraOCR = () => {
     const cameraRef = useRef<Camera | null>(null); 
     const devices = useCameraDevices();
     const { hasPermission, requestPermission } = useCameraPermission();
+    const [hasMediaLibraryPermission, setHasMediaLibraryPermission] = useState(false);
     const [imageSource, setImageSource] = useState('');
     const [showCamera, setShowCamera] = useState(true);
     const [flashMode, setFlashMode] = useState<FlashMode>('off');
@@ -17,10 +18,23 @@ export const useCameraOCR = () => {
     const backCamera = devices.find(device => device.position === 'back');  // Adjust based on how devices structure position information
 
     useEffect(() => {
-        if (!hasPermission) {
-            requestPermission();
-        }
+        const requestPermissions = async () => {
+            // Request camera permission
+            if (!hasPermission) {
+                await requestPermission();
+            }
+            // Request media library permission
+            const mediaLibraryStatus = await MediaLibrary.requestPermissionsAsync();
+            if (mediaLibraryStatus.status === 'granted') {
+                setHasMediaLibraryPermission(true);
+            } else {
+                setHasMediaLibraryPermission(false);
+            }
+        };
+        
+        requestPermissions();
     }, [hasPermission]);
+
 
 
     const resetImage =  async () => {
@@ -74,6 +88,7 @@ export const useCameraOCR = () => {
         flashMode,
         setFlashMode,
         hasPermission,
+        hasMediaLibraryPermission,
         isCameraAvailable: !!backCamera,
     };
 };
