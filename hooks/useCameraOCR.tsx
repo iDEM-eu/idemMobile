@@ -11,6 +11,7 @@ export const useCameraOCR = () => {
     const { hasPermission, requestPermission } = useCameraPermission();
     const [hasMediaLibraryPermission, setHasMediaLibraryPermission] = useState(false);
     const [imageSource, setImageSource] = useState('');
+    const [recognisedText, setRecognisedText] = useState('');
     const [showCamera, setShowCamera] = useState(true);
     const [flashMode, setFlashMode] = useState<FlashMode>('off');
 
@@ -35,7 +36,10 @@ export const useCameraOCR = () => {
         requestPermissions();
     }, [hasPermission]);
 
-
+    useEffect(() => {
+        console.log("OCR Recognized Text: ", recognisedText); // Check what this logs
+ 
+    }, [recognisedText]); // Dependency on recognizedText is correct
 
     const resetImage =  async () => {
         setImageSource('');
@@ -85,6 +89,8 @@ export const useCameraOCR = () => {
         resetImage,
         showCamera,
         setShowCamera,
+        recognisedText,
+        setRecognisedText,
         flashMode,
         setFlashMode,
         hasPermission,
