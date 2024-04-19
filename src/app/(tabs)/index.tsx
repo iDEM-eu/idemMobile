@@ -48,7 +48,7 @@ export default function HomeScreen() {
   const { voicestate, startRecognizing, stopRecognizing } =
     useVoiceRecognition();
 
-  
+
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
@@ -111,10 +111,6 @@ export default function HomeScreen() {
     }
 };
 
-  const  useCamera = () => {
-    //useCameraOCR();
-    takePicture();
-  };
 
 
   const simplifyText = async (proficiency: string) => {
@@ -342,8 +338,11 @@ export default function HomeScreen() {
       
       <SafeAreaView style={styles.page}>
       {showCamera ? (
-          <CameraComponent onFinished={() => setShowCamera(false)} callbackCamera={setShowCamera} />
-        ) : (
+         <CameraComponent 
+         onFinished={() => setShowCamera(false)} 
+         callbackCamera={setShowCamera} 
+         setText={setText}  // Passing setText as a prop
+       />        ) : (
           <>
             <Stack.Screen options={{ headerShown: false }} />
             <StatusBar style="dark" />
