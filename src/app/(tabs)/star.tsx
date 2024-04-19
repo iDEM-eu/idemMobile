@@ -20,7 +20,7 @@ export default function StarScreen() {
   const sheetRef = useRef<BottomSheet>(null);
   const [isOpen, setIsOpen] = useState(false);
 
-	const snapPoints = useMemo(() => ['80%', '70%'], []); //enable pan down to close
+	const snapPoints = useMemo(() => ['85%'], []); //enable pan down to close
 
   // Handle the state of the Bottom Sheet
   const handleOpenPress = () => sheetRef.current?.expand();
@@ -45,18 +45,18 @@ export default function StarScreen() {
     }
   };
 
-  //////
-  
-
   /* ----------------------------------------- Date variables ----------------------------------------- */
 
   // Variables to handle the date
   const [date, setDate] = useState(new Date());
+  // A flag to track if the user has interacted with the DatePicker
+  const [hasSelectedDate, setHasSelectedDate] = useState(false);
 
-  const handleDateChange = (newDate:Date) => {
+  const handleDateChange = (newDate: Date) => {
     setDate(newDate);
-    console.log('Selected date:', formattedDate(newDate)); // Do something with the selected date
+    setHasSelectedDate(true); // Set the flag when the user interacts with the DatePicker
   };
+
 
   //Format to display the date
   const formattedDate = (date:Date) => {
@@ -72,95 +72,75 @@ export default function StarScreen() {
   // Variables to determine the date range
   const [minDate, setMinDate] = useState(new Date()); // Default DATE
 
-  useEffect(() => {
-    // Filter favs with a date before the current date
-    const filteredFavs = favs.filter(fav => new Date(fav.date) < new Date());
-
-    // If there are favs with a date before the current date, find the oldest date
-    if (filteredFavs.length > 0) {
-      const oldestDate = filteredFavs.reduce((prev, curr) => {
-        return new Date(prev.date) < new Date(curr.date) ? prev : curr;
-      });
-
-      // Establish the oldest DATE
-      setMinDate(new Date(oldestDate.date)); 
-    }
-  }, [favs]);
-
-  // Handle displayed Dates
-  // Create a mutable reference to an array of displayed dates
-  // const displayedDatesRef = useRef(new Set<string>());
-
-  // // Handle displayed Dates
-  // const handleDateArray = (date: string) => {
-  //   if (!displayedDatesRef.current.has(date)) {
-  //     // Add the new date to the Set
-  //     displayedDatesRef.current.add(date);
-  //     console.log(displayedDatesRef.current);
-  //     return true; // Date not showed before
-  //   }
-  //   return false; // Date showed before
-  // };
-
-  // const handleDisplayedDates = (date: string) => {
-  //   if (!displayedDates.includes(date)) {
-  //     setDisplayedDates([...displayedDates, date]);
-  //     return true; // Date not showed before
-  //   }
-  //   return false; // Date showed before
-  // };
-
 
   /* ----------------------------------------- Favourites Context Provider Variables ----------------------------------------- */
 
   //Using the CRUD methods
   const { favs, setFavs, deleteFav, addFav, numberOfFavs } = useFavs();
   const [userInput, setUserInput] = useState("");
-  const [favsList, setFavsList] = useState(favs);
-  // const [languageLevel, setLanguageLevel] = useState('');
-  // const [selectedDate, setSelectedDate] = useState(null);
-  // const [filteredData, setFilteredData] = useState([]);
+  const [filteredData, setFilteredData] = useState([]);
 
 
   /* ----------------------------------------- Favourites Handler Filters ----------------------------------------- */
-  const handlerFilterText = (text:string) => {
-    if(text){
-      let filteredList = favs.filter((fav) => 
-        fav.originalText.toLowerCase().includes(text.toLowerCase())
-      );
+  const filterData = () => {
+    let filteredList = favs;
 
-      setFavsList(filteredList);
+    // a) Filter by the user input at the search bar
+    if (userInput) {
+      filteredList = filteredList.filter(item => item.originalText.toLowerCase().includes(userInput.toLowerCase()));
     }
-    else{
-      setFavsList(favs);
+
+    // b) Filter by the language level
+    if (pressedButtons.length > 0) {
+      filteredList = filteredList.filter(item => {
+        // Here we obtain the values of the selected attributes (by level -> A1, A2, B1)
+        const selectedValues = pressedButtons.map(button => item[button as keyof Starred]);
+
+        // Verify if all the selected values are filled with content
+        return selectedValues.every(value => !!value);
+      });
     }
+
+
+    // c) Filter by Date
+    if (hasSelectedDate) {
+      filteredList = filteredList.filter(item => {
+        const itemDate = formattedDate(new Date(item.date));
+        return itemDate === formattedDate(date);
+      });
+    }
+
+    // d) If there is no user input, no language level selected and no date selected, then we show all the data
+    if (!userInput && pressedButtons.length === 0 && !hasSelectedDate) {
+      filteredList = favs;
+    }
+
+    // e) Now we set the filtered data to be used in the FlatList
+    setFilteredData(filteredList);
+  };
+
+  // As we want to filter the data when the user types something in the search bar, we use the useEffect hook to have it instantly
+  useEffect(() => {
+    filterData();
+  }, [userInput]);
+
+  // Reset all the filters
+  const resetData = () => {
+    // Reset pressed buttons
+    setPressedButtons([]);
+
+    // Reset the user input at the search bar
+    setUserInput('');
+
+    // Reset Date to the minimum
+    setDate(minDate);
+
+    // Reset the reactive variable of the date
+    setHasSelectedDate(false);
+
+    // Reset back to the original data
+    setFilteredData(favs);
   }
-
-  // const filterData = () => {
-  //   let filteredList = favs;
-
-  //   if (userInput) {
-  //     filteredList = filteredList.filter(item => item.originalText.toLowerCase().includes(userInput.toLowerCase()));
-  //   }
-
-  //   // if (languageLevel) {
-  //   //   filteredList = filteredList.filter(item => item.languageLevel === languageLevel);
-  //   // }
-
-  //   const selectedDate = date.toDateString();
-  //   filteredList = filteredList.filter(item => {
-  //     const itemDate = new Date(item.date).toDateString();
-  //     return itemDate === selectedDate;
-  //   });
-
-  //   setFilteredData(filteredList);
-  // };
-
-  // useEffect(() => {
-  //   filterData();
-  // }, [userInput/*, languageLevel*/, date]);
-
-
 
   /* -------------------------------------------------------------------------------------------------- */
 
@@ -182,7 +162,6 @@ export default function StarScreen() {
               value={userInput}
               onChangeText={ (text) => {
                     setUserInput(text);
-                    handlerFilterText(text);
                   }
               }
               style={styles.input} />
@@ -200,7 +179,7 @@ export default function StarScreen() {
 
           <View style={{ height: 620 }}>
             <FlatList
-              data={favsList}
+              data={filteredData}
               renderItem={({ item }) => (
                 <View style={styleFavs.favsContainer}>
 
@@ -247,8 +226,8 @@ export default function StarScreen() {
                 </View>
               )}
               // inverted={true}
-              keyExtractor={(item, index) => index.toString()} // Puedes usar un id único si lo tienes en tus datos
-              ListEmptyComponent={<Text>No favourites</Text>} // A display message if there isn't any favourites on the list
+              keyExtractor={(item, index) => index.toString()}
+              ListEmptyComponent={<Text style={styleFavs.emptyListText}>No favourites</Text>} // A display message if there isn't any favourites on the list
             />
           </View>
           
@@ -285,8 +264,8 @@ export default function StarScreen() {
 
               {/* Button A1 */}
               <Pressable
-                onPress={() => handleButtonPress('A1')}
-                style={({ pressed }) => [styles.languageButtons, pressedButtons.includes('A1') && styles.languageButtonsPressed]}
+                onPress={() => handleButtonPress('easyRead')}
+                style={({ pressed }) => [styles.languageButtons, pressedButtons.includes('easyRead') && styles.languageButtonsPressed]}
               >
                 <Image
                   source={a1Image}
@@ -296,8 +275,8 @@ export default function StarScreen() {
 
               {/* Button A2 */}
               <Pressable
-                onPress={() => handleButtonPress('A2')}
-                style={({ pressed }) => [styles.languageButtons, pressedButtons.includes('A2') && styles.languageButtonsPressed]}
+                onPress={() => handleButtonPress('easyLanguage')}
+                style={({ pressed }) => [styles.languageButtons, pressedButtons.includes('easyLanguage') && styles.languageButtonsPressed]}
               >
                 <Image
                   source={a2Image}
@@ -307,8 +286,8 @@ export default function StarScreen() {
 
               {/* Button B1 */}
               <Pressable
-                onPress={() => handleButtonPress('B1')}
-                style={({ pressed }) => [styles.languageButtons, pressedButtons.includes('B1') && styles.languageButtonsPressed]}
+                onPress={() => handleButtonPress('simpleLanguage')}
+                style={({ pressed }) => [styles.languageButtons, pressedButtons.includes('simpleLanguage') && styles.languageButtonsPressed]}
               >
                 <Image
                   source={b1Image}
@@ -325,8 +304,8 @@ export default function StarScreen() {
               date={date}
               mode="date"
               onDateChange={handleDateChange} 
-              minimumDate={minDate}
-              maximumDate={new Date()}
+              // minimumDate={minDate}
+              // maximumDate={new Date()}
               style={styles.datePicker} 
             />
 
@@ -334,11 +313,11 @@ export default function StarScreen() {
 
             {  /* ----------------------------------------- Filter Buttons Section ----------------------------------------- */}
             <View style={styles.buttonsForm}>
-              <Pressable style={[styles.buttonFormat, {backgroundColor: '#f55353'}]}>
+              <Pressable onPress={resetData} style={[styles.buttonFormat, {backgroundColor: '#f55353'}]}>
                 <Text style={styles.buttonsText}>Reset</Text>
               </Pressable>
 
-              <Pressable style={[styles.buttonFormat, {backgroundColor: '#72e88b'}]}>
+              <Pressable onPress={() => {filterData(), handleClosePress()}} style={[styles.buttonFormat, {backgroundColor: '#72e88b'}]}>
                 <Text style={styles.buttonsText}>Apply</Text>
               </Pressable>
 
@@ -448,7 +427,7 @@ const styles = StyleSheet.create({
 
     datePicker: {
       alignSelf: 'center',
-      //backgroundColor: 'purple'
+      backgroundColor: 'purple'
     },
 
     buttonsForm: {
@@ -516,5 +495,13 @@ const styles = StyleSheet.create({
       margin: 10,
       fontSize: 18,
       fontWeight: '700',
+    },
+
+    emptyListText: {
+      fontSize: 20,
+      fontWeight: '700',
+      textAlign: 'center',
+      marginTop: 20,
+      marginBottom: 20,
     }
   });
