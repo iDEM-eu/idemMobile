@@ -61,13 +61,12 @@ export const useCameraOCR = () => {
         if (permissionResult.granted) {
             const pickerResult = await ImagePicker.launchImageLibraryAsync({
                 mediaTypes: ImagePicker.MediaTypeOptions.Images,
-                allowsEditing: true,
-                aspect: [1, 1],
+                allowsEditing: false,
+                aspect: [16, 9],
                 quality: 1,
             });
             if (!pickerResult.canceled) {
                 setImageSource(pickerResult.assets[0].uri);
-                setShowCamera(false);
             }
         }
     };
