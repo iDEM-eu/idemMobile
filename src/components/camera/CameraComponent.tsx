@@ -1,6 +1,6 @@
 // CameraComponent.js
 import React, { useEffect } from 'react';
-import { View, Pressable, Text, Image, ActivityIndicator, StyleSheet, StatusBar } from 'react-native';
+import { View, Pressable, Text, Image, ActivityIndicator, StyleSheet, StatusBar, Dimensions } from 'react-native';
 
 // Camera Hook
 import { useCameraOCR } from '@hooks/useCameraOCR';
@@ -10,15 +10,19 @@ import { Camera } from 'react-native-vision-camera';
 
 // Icons
 import { Ionicons } from '@expo/vector-icons';
-
+import TextRegonition from '@react-native-ml-kit/text-recognition';
 interface CameraComponentProps {
     onFinished: () => void;  // This assumes onFinished is a function that takes no arguments and returns nothing
     callbackCamera: (show: boolean) => void;  // Function to set the visibility of the camera
+    setText: (text: string) => void;  // Function to set the text from the parent component
+
 }
+const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackCamera, setText }) => {
 
-const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackCamera }) => {
+
     console.log("CameraComponent rendering"); // Debugging: Check if this component is rendered
-
+    const { width, height } = Dimensions.get('window');
+    const cameraHeight = (width * 16) / 9; // for a 16:9 aspect ratio
     const {
         cameraRef,
         backCamera,
@@ -34,6 +38,7 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
         isCameraAvailable,
         flashMode,
         setFlashMode,
+        setRecognisedText
     } = useCameraOCR();
 
     if (!hasPermission) {
@@ -43,14 +48,41 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
     if (!isCameraAvailable || !backCamera) {
         return <Text>Camera not available</Text>;
     }
-    useEffect(() => {
+   /* useEffect(() => {
       console.log("CameraComponent mounted. Current imageSource:", imageSource);
+      if(imageSource.length > 0){
+        const resultFromUri = await TextRegonition.recognize(`file://${imageSource}`);
+        console.log(resultFromUri);
+      }
       console.log("CameraComponent mounted. Current showCamera:", showCamera);
         if(showCamera == false){
             callbackCamera(false);
         }
-      }, [showCamera,imageSource]); // Depend on results and setText function
-    
+      }, [showCamera,imageSource]); */// Depend on results and setText function
+      useEffect(() => {
+        (async () => {
+           try{
+            console.log("CameraComponent mounted. Current imageSource:", imageSource);
+            if(imageSource.length > 0){
+              const resultFromUri = await TextRegonition.recognize(`file://${imageSource}`);
+              console.log(resultFromUri.text);
+              setRecognisedText(resultFromUri.text);
+              setText(resultFromUri.text);
+             
+            }
+            //console.log("CameraComponent mounted. Current showCamera:", showCamera);
+              if(showCamera == false){
+                  callbackCamera(false);
+              }
+       
+           }
+           catch(e){
+               console.error(e);
+           }
+       
+       })();
+       
+       },[showCamera,imageSource]);
     
   // Camera View
   return (
@@ -64,7 +96,7 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
           {/* Camera props */}
           <Camera
             ref = {cameraRef}
-            style = {StyleSheet.absoluteFill}
+            style={{ width: width, height: cameraHeight, alignSelf: 'center' }}
             device = {backCamera}
             isActive = {showCamera}
             photo = {true}
@@ -124,7 +156,10 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
             </Pressable>
 
             {/* Use the taken photo */}
-            <Pressable onPress = {() => {setShowCamera(false);}} style = {({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+            <Pressable onPress = {() => {
+
+              setShowCamera(false);}
+              } style = {({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
               <Ionicons name="bookmark" size={20} color="white" />
               <Text style = {photoOptionStyles.iconText}>Use this Picture</Text>
             </Pressable>
@@ -143,10 +178,10 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
 
 const cameraStyles = StyleSheet.create({
     container: {
-        flex: 1, // Ensure the container takes up all available space
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'black', // Set a background color to see the component area
+      flex: 1,
+      justifyContent: 'center', // This centers the camera view in the container vertically
+      alignItems: 'center',
+      backgroundColor: 'black',
     },
   
     cameraButtonsContainer: 
