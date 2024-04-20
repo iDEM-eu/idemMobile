@@ -93,7 +93,7 @@ export default function HomeScreen() {
   const onShare = async () => {
     try {
       const result = await Share.share({
-        message: ('Simplified text from iDEM Modile: ' + '\n' + text),
+        message: ('Simplified text from iDEM Mobile: ' + '\n' + text),
       });
     }
     catch (error: any) {
