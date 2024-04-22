@@ -2,11 +2,12 @@ import { StatusBar } from 'expo-status-bar';
 import React, {useMemo, useCallback, useRef, useState } from 'react';
 import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, ViewStyle, Button} from 'react-native';
 import FavsContextProvider from '@context/FavsContextProvider';
-import Starred from '@customTypes/starred';
+import { Starred } from '@/customTypes/starred';
+
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 
 
-const FavsCard = ({ favsElement:Starred}) => {
+const FavsCard = ({favsElement}) => {
     // Use the stateVariable in this component
   
     return (
@@ -23,6 +24,7 @@ const FavsCard = ({ favsElement:Starred}) => {
         </View>
     );
   };
+
   
   export default FavsCard;
 
