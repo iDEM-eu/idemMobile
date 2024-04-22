@@ -11,6 +11,7 @@ export const useCameraOCR = () => {
     const { hasPermission, requestPermission } = useCameraPermission();
     const [hasMediaLibraryPermission, setHasMediaLibraryPermission] = useState(false);
     const [imageSource, setImageSource] = useState('');
+    const [imageSourceFromCamera, setImageSourceFromCamera] = useState(false);
     const [recognisedText, setRecognisedText] = useState('');
     const [showCamera, setShowCamera] = useState(true);
     const [flashMode, setFlashMode] = useState<FlashMode>('off');
@@ -49,6 +50,7 @@ export const useCameraOCR = () => {
           try {
             const photo = await cameraRef.current.takePhoto({ flash: flashMode });
             setImageSource(photo.path);  // Using 'path' instead of 'uri'
+            setImageSourceFromCamera(true);
             console.log("Photo saved at:", photo.path);
           } catch (error) {
             console.error('Failed to take photo:', error);
@@ -67,6 +69,7 @@ export const useCameraOCR = () => {
             });
             if (!pickerResult.canceled) {
                 setImageSource(pickerResult.assets[0].uri);
+                setImageSourceFromCamera(false);
             }
         }
     };
@@ -85,6 +88,8 @@ export const useCameraOCR = () => {
         openGallery,
         savePictureToGallery,
         imageSource,
+        imageSourceFromCamera,
+        setImageSourceFromCamera,
         resetImage,
         showCamera,
         setShowCamera,
