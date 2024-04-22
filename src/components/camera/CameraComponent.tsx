@@ -1,5 +1,7 @@
-// CameraComponent.js
+// React 
 import React, { useEffect } from 'react';
+
+// React Native
 import { View, Pressable, Text, Image, ActivityIndicator, StyleSheet, StatusBar, Dimensions } from 'react-native';
 
 // Camera Hook
@@ -10,79 +12,73 @@ import { Camera } from 'react-native-vision-camera';
 
 // Icons
 import { Ionicons } from '@expo/vector-icons';
-import TextRegonition from '@react-native-ml-kit/text-recognition';
-interface CameraComponentProps {
+
+// OCR
+import TextRecognition from '@react-native-ml-kit/text-recognition';
+
+interface CameraComponentProps 
+{
     onFinished: () => void;  // This assumes onFinished is a function that takes no arguments and returns nothing
     callbackCamera: (show: boolean) => void;  // Function to set the visibility of the camera
     setText: (text: string) => void;  // Function to set the text from the parent component
-
 }
-const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackCamera, setText }) => {
 
+const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackCamera, setText }) => 
+{
+  console.log("CameraComponent rendering"); // Debugging: Check if this component is rendered
+  const { width, height } = Dimensions.get('window');
+  const cameraHeight = (width * 16) / 9; // for a 16:9 aspect ratio
+  const {
+      cameraRef,
+      backCamera,
+      takePicture,
+      openGallery,
+      savePictureToGallery,
+      imageSource,
+      imageSourceFromCamera,
+      setImageSourceFromCamera,
+      resetImage,
+      showCamera,
+      setShowCamera,
+      hasPermission,
+      hasMediaLibraryPermission,
+      isCameraAvailable,
+      flashMode,
+      setFlashMode,
+      setRecognisedText
+  } = useCameraOCR();
 
-    console.log("CameraComponent rendering"); // Debugging: Check if this component is rendered
-    const { width, height } = Dimensions.get('window');
-    const cameraHeight = (width * 16) / 9; // for a 16:9 aspect ratio
-    const {
-        cameraRef,
-        backCamera,
-        takePicture,
-        openGallery,
-        savePictureToGallery,
-        imageSource,
-        resetImage,
-        showCamera,
-        setShowCamera,
-        hasPermission,
-        hasMediaLibraryPermission,
-        isCameraAvailable,
-        flashMode,
-        setFlashMode,
-        setRecognisedText
-    } = useCameraOCR();
+  if (!hasPermission) {
+      return <ActivityIndicator size="large" color="#0000ff" />;
+  }
 
-    if (!hasPermission) {
-        return <ActivityIndicator size="large" color="#0000ff" />;
-    }
+  if (!isCameraAvailable || !backCamera) {
+      return <Text>Camera not available</Text>;
+  }
 
-    if (!isCameraAvailable || !backCamera) {
-        return <Text>Camera not available</Text>;
-    }
-   /* useEffect(() => {
-      console.log("CameraComponent mounted. Current imageSource:", imageSource);
-      if(imageSource.length > 0){
-        const resultFromUri = await TextRegonition.recognize(`file://${imageSource}`);
-        console.log(resultFromUri);
-      }
-      console.log("CameraComponent mounted. Current showCamera:", showCamera);
-        if(showCamera == false){
-            callbackCamera(false);
+  useEffect(() => {
+    (async () => {
+        try{
+        console.log("CameraComponent mounted. Current imageSource:", imageSource);
+        if(imageSource.length > 0){
+          const resultFromUri = await TextRecognition.recognize(`file://${imageSource}`);
+          console.log(resultFromUri.text);
+          setRecognisedText(resultFromUri.text);
+          setText(resultFromUri.text);
+          
         }
-      }, [showCamera,imageSource]); */// Depend on results and setText function
-      useEffect(() => {
-        (async () => {
-           try{
-            console.log("CameraComponent mounted. Current imageSource:", imageSource);
-            if(imageSource.length > 0){
-              const resultFromUri = await TextRegonition.recognize(`file://${imageSource}`);
-              console.log(resultFromUri.text);
-              setRecognisedText(resultFromUri.text);
-              setText(resultFromUri.text);
-             
-            }
-            //console.log("CameraComponent mounted. Current showCamera:", showCamera);
-              if(showCamera == false){
-                  callbackCamera(false);
-              }
-       
-           }
-           catch(e){
-               console.error(e);
-           }
-       
-       })();
-       
-       },[showCamera,imageSource]);
+        //console.log("CameraComponent mounted. Current showCamera:", showCamera);
+          if(showCamera == false){
+              callbackCamera(false);
+          }
+    
+        }
+        catch(e){
+            console.error(e);
+        }
+    
+    })();
+  },[showCamera,imageSource]);
     
   // Camera View
   return (
@@ -149,26 +145,38 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
           ) : null}
 
           <View style={photoOptionStyles.buttonOptionsContainer}>
-            {/* Retake a photo */}
-            <Pressable onPress={() => {resetImage(), setShowCamera(true);}} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-              <Ionicons name="reload" size={20} color="white" />
-              <Text style={photoOptionStyles.iconText}>Re-take</Text>
-            </Pressable>
+            {/* Render buttons based on image source */}
+            {imageSourceFromCamera === false ? 
+            (
+              <>
+                  <Pressable onPress={() => { resetImage(), setShowCamera(true); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                      <Ionicons name="camera-reverse-outline" size={25} color="white" />
+                      <Text style={photoOptionStyles.iconText}>Switch to Camera</Text>
+                  </Pressable>
 
-            {/* Use the taken photo */}
-            <Pressable onPress = {() => {
-
-              setShowCamera(false);}
-              } style = {({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-              <Ionicons name="bookmark" size={20} color="white" />
-              <Text style = {photoOptionStyles.iconText}>Use this Picture</Text>
-            </Pressable>
-
-            {/* Save the taken photo to the gallery */}
-            <Pressable onPress = {() => {savePictureToGallery(), resetImage(), setShowCamera(true);}} style = {({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-              <Ionicons name="images" size={20} color="white" />
-              <Text style = {photoOptionStyles.iconText}>Save to Gallery</Text>
-            </Pressable>
+                  <Pressable onPress={() => { setShowCamera(false); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                      <Ionicons name="bookmark" size={20} color="white" />
+                      <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
+                  </Pressable>
+              </>
+            ) : (
+              <>
+              <Pressable onPress={() => { resetImage(), setShowCamera(true); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                <Ionicons name="reload" size={20} color="white" />
+                <Text style={photoOptionStyles.iconText}>Re-take</Text>
+              </Pressable>
+                
+              <Pressable onPress={() => { setShowCamera(false); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                <Ionicons name="bookmark" size={20} color="white" />
+                <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
+              </Pressable>
+                
+              <Pressable onPress={() => { savePictureToGallery(), resetImage(), setShowCamera(true); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                <Ionicons name="images" size={20} color="white" />
+                <Text style={photoOptionStyles.iconText}>Save to Gallery</Text>
+              </Pressable>
+              </>
+            )}
           </View>
         </>
       )}
@@ -277,6 +285,14 @@ const cameraStyles = StyleSheet.create({
       color: 'white',
       marginLeft: '4%',
     },
+
+    galleryIconContainer:
+    {
+      flexDirection: 'row',
+      alignItems: 'center', 
+      marginTop: '4%', 
+      marginBottom: '3%', 
+    }
   });
 
 export default CameraComponent;
