@@ -1,8 +1,8 @@
 /* React Hooks */
-import React, {useMemo, useCallback, useRef, useState, useEffect } from 'react';
+import React, {useMemo, useCallback, useRef, useState, useEffect} from 'react';
 
 /* React Components */
-import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, ViewStyle, Button, FlatList, Image, TouchableOpacity} from 'react-native';
+import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, ViewStyle, Button, FlatList, Image, TouchableOpacity, Animated} from 'react-native';
 
 /* Icons */
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
@@ -34,7 +34,6 @@ import FavsContextProvider, { useFavs } from '@context/FavsContextProvider';
 
 /* Custom Types */
 import { Starred } from '@/customTypes/starred';
-
 
 export default function StarScreen() {
   /* ----------------------------------------- Bottom Sheet variables ----------------------------------------- */
@@ -100,7 +99,6 @@ export default function StarScreen() {
   const [userInput, setUserInput] = useState("");
   const [filteredData, setFilteredData] = useState([]);
 
-
   /* ----------------------------------------- Favourites Handler Filters ----------------------------------------- */
   const filterData = () => {
     let filteredList = favs;
@@ -164,36 +162,38 @@ export default function StarScreen() {
 
   /* ----------------------------------------- Gesture Handler Delete Function ----------------------------------------- */
     //Delete Favourite Element
-    let row = [];
-    let prevOpenedRow;
+    // const renderRightView = (id: string) => {    
+    //   return (
+    //     <Pressable onPress={() => onDeleteHandler(id)} style={
+    //       styleSwipeable.rightView
+    //     }>
+    //       <Animated.View
+    //         //style={styleSwipeable.rightView}
 
-    const renderRightView = (id:string) => {
-      return (
-        <Pressable onPress={() => onDeleteHandler(id)} style={{
-          alignItems: 'center',
-          alignSelf: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#E76262',
-          //borderRadius: 20,
-          width: '20%',
-          height: '100%',
-        }}>
-            <Ionicons name="trash-outline" size={25} color="#ffff"/>
-        </Pressable>
-        );
-    }
+    //       >
+    //         <Ionicons name="trash-outline" size={25} color="#ffff" />
+    //       </Animated.View>
+    //     </Pressable>
+    //   );
+    // };
 
-    // const closeRow = (index) => {
-    //   if (prevOpenedRow && prevOpenedRow !== row[index]) {
-    //     prevOpenedRow.close();
-    //   }
-    //   prevOpenedRow = row[index];
-    // }
-
-    const onDeleteHandler = (id:string) => {
-      deleteFav(id);
-      console.log('Deleted fav: '+ id);
-    }
+    const renderRightView = (id: string) => (
+      <Pressable onPress={() => onDeleteHandler(id)} style={styleSwipeable.rightView}>
+        <Ionicons name="trash-outline" size={25} color="#ffff" />
+      </Pressable>
+    );
+  
+    const onDeleteHandler = async (id: string) => { 
+      try {
+        await deleteFav(id); // Call the delete function from useFavourites
+        console.log('Deleted fav:', id);
+        // Filter the data immediately after deletion to update the list
+        const filterListDeletedItem = favs.filter(item => item.id !== id);
+        setFilteredData(filterListDeletedItem); // Update state with filtered data
+      } catch (error) {
+        console.error('Error deleting favourite:', error);
+      }
+    };
 
   /* -------------------------------------------------------------------------------------------------- */
 
@@ -250,64 +250,71 @@ export default function StarScreen() {
                 <View style={styleFavs.favsContainer}>
 
                   <Text style={styleFavs.dateStyle}>{formattedDate(new Date(item.date))}</Text>
+                    {/* <GestureHandlerRootView> */}
+                      <Swipeable
+                        renderRightActions={() => renderRightView(item.id)}
+                        overshootRight={false}
+                        friction={1}
+                        leftThreshold={30}
+                      >
 
-                    <Swipeable
-                      renderRightActions={() => renderRightView(item.id)}
-                      overshootRight={false}
-                      friction={2}
-                      leftThreshold={30}
-                    >
-
-                    {/* ----------------------------------------- Favourites Card ----------------------------------------- */}
-                    <TouchableOpacity 
-                      style={styleFavs.favsCard} 
-                      onLongPress={() => {
-                      console.log('Long Press')
-                      }}
-                    >
-                      
-                      {/* ----------------------------------------- Original Text ----------------------------------------- */}
-                      <View style={styleFavs.ogText}>
-                        <Image
-                          source={ogImage}
-                          style={{ width: 20, height: 20}}
-                        />
-                        <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>
-                          {item.originalText}
-                        </Text>
-                      </View>
-
-                      <Divider/>
-                      
-                      {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
-
-                      {['easyRead', 'easyLanguage', 'simpleLanguage'].filter(key => item[key as keyof Starred]).map(key => (
-                        <View style={styleFavs.ogText} key={key}>
+                      {/* ----------------------------------------- Favourites Card ----------------------------------------- */}
+                      <TouchableOpacity 
+                        style={styleFavs.favsCard} 
+                        onLongPress={() => {
+                        console.log('Long Press')
+                        }}
+                        onPress={
+                          () => {
+                            console.log('Normal Press')
+                          }
+                        }
+                      >
+                        
+                        
+                        {/* ----------------------------------------- Original Text ----------------------------------------- */}
+                        <View style={styleFavs.ogText}>
                           <Image
-                            source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
-                            style={{ width: 25, height: 25 }}
+                            source={ogImage}
+                            style={{ width: 20, height: 20}}
                           />
-                          <Text numberOfLines={1} ellipsizeMode="tail" style={[styleFavs.favsText]}>
-                            {item[key as keyof Starred]}
+                          <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>
+                            {item.originalText}
                           </Text>
                         </View>
-                      ))}
 
-                      {/* ----------------------------------------- Arrow Icon ----------------------------------------- */}
-                      <Image
-                        source={arrowImage}
-                        style={ styleFavs.arrow }
-                      />
+                        <Divider/>
+                        
+                        {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
 
-                      {/* End of Favs Card */}
-                    </TouchableOpacity>
-                  </Swipeable>
+                        {['easyRead', 'easyLanguage', 'simpleLanguage'].filter(key => item[key as keyof Starred]).map(key => (
+                          <View style={styleFavs.ogText} key={key}>
+                            <Image
+                              source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
+                              style={{ width: 25, height: 25 }}
+                            />
+                            <Text numberOfLines={1} ellipsizeMode="tail" style={[styleFavs.favsText]}>
+                              {item[key as keyof Starred]}
+                            </Text>
+                          </View>
+                        ))}
+
+                        {/* ----------------------------------------- Arrow Icon ----------------------------------------- */}
+                        <Image
+                          source={arrowImage}
+                          style={ styleFavs.arrow }
+                        />
+
+                        {/* End of Favs Card */}
+                      </TouchableOpacity>
+                    </Swipeable>
+                    {/* </GestureHandlerRootView> */}
                 </View>
 
 
               )}
               // inverted={true}
-              //keyExtractor={(item, index) => index.toString()}
+              keyExtractor={(item) => item.id}
               ListEmptyComponent={<Text style={styleFavs.emptyListText}>No favourites</Text>} // A display message if there isn't any favourites on the list
             />
           </View>
@@ -574,7 +581,14 @@ const styles = StyleSheet.create({
   });
 
   const styleSwipeable = StyleSheet.create({
-    rightAction: {
-      alignItems: 'stretch'
+    rightView: {
+      flex: 1,
+      backgroundColor: '#E76262',
+      alignItems: 'center',
+      alignSelf: 'center',
+      justifyContent: 'center',
+      //width: '30%',
+      height: '100%',
+      borderRadius: 20,
     },
   });
