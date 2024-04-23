@@ -1,4 +1,4 @@
-import { useApolloClient, gql } from '@apollo/client';
+/*import { useApolloClient, gql } from '@apollo/client';
 
 export const useDecidimData = () => {
   const client = useApolloClient();
@@ -6,12 +6,15 @@ export const useDecidimData = () => {
   const getParticipatoryProcesses = async (publishedSince, locale) => {
     const query = gql`
       query GetParticipatoryProcesses($publishedSince: String!, $locale: String!) {
-        participatoryProcesses(filter: {publishedSince: $publishedSince}, order: {publishedAt: "asc"}) {
-          slug
-          title {
-            translation(locale: $locale)
+        participatoryProcesses {
+            id
+            title {
+              translations {
+                text
+                locale
+              }
+            }
           }
-        }
       }
     `;
     return await client.query({
@@ -88,6 +91,32 @@ export const useDecidimData = () => {
     getParticipatoryProcesses,
     getComponent,
     getPosts
+  };
+};
+*/
+// src/hooks/useDecidimData.ts
+import { useQuery, gql } from '@apollo/client';
+
+const GET_PARTICIPATORY_PROCESSES = gql`
+  query GetParticipatoryProcesses {
+    participatoryProcesses {
+      id
+      title {
+        translations {
+          text
+          locale
+        }
+      }
+    }
+  }
+`;
+
+export const useDecidimData = () => {
+  const { loading, error, data } = useQuery(GET_PARTICIPATORY_PROCESSES);
+  return {
+    loading,
+    error,
+    data,
   };
 };
 
