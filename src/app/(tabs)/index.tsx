@@ -20,6 +20,7 @@ import { I18nContext } from '@app/_layout';
 import { useRouter } from 'expo-router';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
+import { useCameraOCR } from '@hooks/useCameraOCR';
 
 import { useFavs } from '@context/FavsContextProvider';
 import { Starred } from '@customTypes/index';
@@ -31,6 +32,7 @@ import Constants from "expo-constants";
 import { Animated, Dimensions } from 'react-native';
 import HighlightSpeech from '@/components/speech/HighlightSpeech';
 import CameraComponent from '@/components/camera/CameraComponent';  // Adjust the import path accordingly
+import TextRecognition from '@react-native-ml-kit/text-recognition';
 
 
 
@@ -45,9 +47,8 @@ Audio.setAudioModeAsync({
 export default function HomeScreen() {
 
   const screenWidth = Dimensions.get('window').width;
-  const { voicestate, startRecognizing, stopRecognizing } =
-    useVoiceRecognition();
-
+  const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
+  const { openGallery, imageSource, setRecognisedText } = useCameraOCR();
 
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
@@ -101,15 +102,15 @@ export default function HomeScreen() {
     }
   }
 
-  const openFileManager = async () => {
-    const result = await DocumentPicker.getDocumentAsync({
-        type: "application/*", // application/pdf for only PDF, asterisk for PDF, DOC and DOCX, "image/*" for images too
-        multiple: false,
-    });        
-    if (!result.canceled && result.assets && result.assets.length > 0) {
-        // handle document
-    }
-};
+//   const openFileManager = async () => {
+//     const result = await DocumentPicker.getDocumentAsync({
+//         type: "application/*", // application/pdf for only PDF, asterisk for PDF, DOC and DOCX, "image/*" for images too
+//         multiple: false,
+//     });        
+//     if (!result.canceled && result.assets && result.assets.length > 0) {
+//         // handle document
+//     }
+// };
 
 
 
@@ -328,6 +329,30 @@ export default function HomeScreen() {
       });
     }
   }, [hideControls, slideAnim]);
+
+  // Temporary placement for OCR functionality
+  useEffect(() => 
+  {
+    (async () => 
+      {
+        try
+        {
+          console.log("Image from main menu gallery button. Current imageSource:", imageSource);
+
+          if (imageSource.length > 0)
+          {
+            const resultFromUri = await TextRecognition.recognize(`file://${imageSource}`);
+            console.log(resultFromUri.text);
+            setRecognisedText(resultFromUri.text);
+            setText(resultFromUri.text);
+            
+          }
+        }
+
+        catch (e) {console.error(e);}
+    })();
+  },[showCamera,imageSource]);
+
   return (
 
     <KeyboardAvoidingView
@@ -590,8 +615,8 @@ export default function HomeScreen() {
         >
           {/* Icon and Text Container 1 */}
           <View style={styles.buttonContainer}>
-              <Pressable onPress={() => {openFileManager();}} style={styles.iconAlignCenter}>
-                <Ionicons name="folder-open" size={48} color="#48cee1" />
+              <Pressable onPress={() => {openGallery();}} style={styles.iconAlignCenter}>
+                <Ionicons name="images" size={40} color="#48cee1" />
               </Pressable>
           </View>
 
