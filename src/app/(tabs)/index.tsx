@@ -47,27 +47,8 @@ Audio.setAudioModeAsync({
 export default function HomeScreen() {
 
   const screenWidth = Dimensions.get('window').width;
-  const { voicestate, startRecognizing, stopRecognizing } =
-    useVoiceRecognition();
-
-    const {
-      cameraRef,
-      backCamera,
-      takePicture,
-      openGallery,
-      savePictureToGallery,
-      imageSource,
-      imageSourceFromCamera,
-      setImageSourceFromCamera,
-      resetImage,
-      hasPermission,
-      hasMediaLibraryPermission,
-      isCameraAvailable,
-      flashMode,
-      setFlashMode,
-      setRecognisedText
-  } = useCameraOCR();
-
+  const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
+  const { openGallery, imageSource, setRecognisedText } = useCameraOCR();
 
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
