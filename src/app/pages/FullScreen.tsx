@@ -111,6 +111,7 @@ export default function FullScreen() {
 
 
   return (
+    
     <SafeAreaView style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
