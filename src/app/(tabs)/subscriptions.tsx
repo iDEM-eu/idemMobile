@@ -1,30 +1,42 @@
-import { StatusBar } from 'expo-status-bar';
-import React from 'react';
-import { StyleSheet, View, Text} from 'react-native';
+// src/components/SubscriptionScreen.tsx
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ActivityIndicator, ScrollView, Button } from 'react-native';
+import { useDecidimData } from '@hooks/useDecidimData'; // Adjust the path as needed
 
 
-export default function SubscriptionScreen() {
-    return (
+const PostsScreen = () => {
+  const { getPosts } = useDecidimData();
+  const [posts, setPosts] = useState([]);
 
-        <View style={styles.container}>
-           <Text>Subscriptions</Text>
-             <StatusBar style="auto" />
+  const fetchPosts = async () => {
+    try {
+      const fetchedPosts = await getPosts('7', 'es');
+      if (fetchedPosts) {
+        setPosts(fetchedPosts);
+      } else {
+        setPosts([]);
+        console.log('No posts found or component is not a Blog');
+      }
+    } catch (error) {
+      console.error('Error fetching posts:', error);
+    }
+  };
+ 
+  useEffect(() => {
+    fetchPosts();
+  }, []);
+
+  return (
+    <View>
+      <Button title="Reload Posts" onPress={fetchPosts} />
+      {posts && posts.map((post) => (
+        <View key={post.node.id}>
+          <Text>Title: {post.node.title.translation}</Text>
+          <Text>Body: {post.node.body.translation}</Text>
         </View>
-      );
+      ))}
+    </View>
+  );
+};
 
-}
-const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: '#fff',
-  
-    },
-    content:{
-      gap:10,
-      padding:10,
-    },
-    column:{
-      gap:10,
-    },
-  
-  });
+export default PostsScreen;

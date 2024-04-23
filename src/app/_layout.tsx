@@ -7,7 +7,7 @@ import { I18n } from 'i18n-js';
 import translations from '@utils/i18n';
 import { LogBox } from 'react-native';
 import { useCapitoService } from "@hooks/useCapitoService";
-
+import { ApolloClientProvider } from "@components/apollo/ApolloClientProvider";
 
 import {
     useFonts,
@@ -106,15 +106,18 @@ export default function RootLayout() {
     }
 
     return (
+        
         <GestureHandlerRootView style={{ flex: 1 }}>
               <RootSiblingParent>{/* <- use RootSiblingParent to wrap your root component */}
 
             <Animated.View style={{ flex: 1 }} entering={FadeIn}>
+            <ApolloClientProvider>
             <I18nContext.Provider value={i18n}>
                 <Stack>
                     <Stack.Screen name="(tabs)" options={{ headerShown: false }}  />
                 </Stack>
                 </I18nContext.Provider>
+                </ApolloClientProvider>
             </Animated.View>
             </RootSiblingParent>
         </GestureHandlerRootView>
