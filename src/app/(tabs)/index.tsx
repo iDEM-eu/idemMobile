@@ -48,7 +48,7 @@ export default function HomeScreen() {
 
   const screenWidth = Dimensions.get('window').width;
   const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
-  const { openGallery,resetPhotoPath, resetImageSource, recognisedText,showCamera,setEnableCamera } = useCamera();
+  const { openGallery,resetPhotoPath, resetImageSource, recognisedText,enableCamera,setEnableCamera } = useCamera();
 
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
@@ -56,10 +56,10 @@ export default function HomeScreen() {
 
 
   const toggleCamera = () => {
-    console.log('Toggle Camera ' + showCamera);
+    console.log('Toggle Camera ' + enableCamera);
     resetPhotoPath();
     resetImageSource();
-    setEnableCamera(!showCamera);
+    setEnableCamera(!enableCamera);
   };
 
   const [showSize, SetSize] = useState(false);
@@ -361,7 +361,7 @@ export default function HomeScreen() {
     >
       
       <SafeAreaView style={styles.page}>
-      {showCamera ? (
+      {enableCamera ? (
          <CameraComponent/>) : (
           <>
             <Stack.Screen options={{ headerShown: false }} />
