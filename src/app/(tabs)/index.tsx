@@ -21,7 +21,6 @@ import { useRouter } from 'expo-router';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useCamera } from '@context/OCRContextProvider';
-
 import { useFavs } from '@context/FavsContextProvider';
 import { Starred } from '@customTypes/index';
 import uuid from 'react-native-uuid';
@@ -31,7 +30,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import Constants from "expo-constants";
 import { Animated, Dimensions } from 'react-native';
 import HighlightSpeech from '@/components/speech/HighlightSpeech';
-import CameraComponent from '@/components/camera/CameraComponent';  // Adjust the import path accordingly
+
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 
 
@@ -48,7 +47,7 @@ export default function HomeScreen() {
 
   const screenWidth = Dimensions.get('window').width;
   const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
-  const { openGallery,resetPhotoPath, resetImageSource, recognisedText,enableCamera,setEnableCamera } = useCamera();
+  const { openGallery,resetPhotoPath, resetImageSource, recognisedText,showCamera,setEnableCamera } = useCamera();
 
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
@@ -59,7 +58,9 @@ export default function HomeScreen() {
     console.log('Toggle Camera ' + enableCamera);
     resetPhotoPath();
     resetImageSource();
-    setEnableCamera(!enableCamera);
+    setEnableCamera(!showCamera);
+    router.push('/pages/CameraScreen'); // Navigate to InformationScreen
+
   };
 
   const [showSize, SetSize] = useState(false);
@@ -361,9 +362,7 @@ export default function HomeScreen() {
     >
       
       <SafeAreaView style={styles.page}>
-      {enableCamera ? (
-         <CameraComponent/>) : (
-          <>
+      
             <Stack.Screen options={{ headerShown: false }} />
             <StatusBar style="dark" />
             <DismissKeyboard>
@@ -649,8 +648,8 @@ export default function HomeScreen() {
             <ActivityIndicator size="large" color="#48cee1" />
           </View>
         )}
-    </>
-        )}
+  
+     
       </SafeAreaView>
 
     </KeyboardAvoidingView>
