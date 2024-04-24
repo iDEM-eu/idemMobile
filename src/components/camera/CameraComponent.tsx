@@ -111,19 +111,6 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
           {/* If the image source isn't empty, shows the image from the file location */}
           {photoSource !== '' ? 
           (
-<<<<<<< Updated upstream
-            <>
-              <Image 
-                source={{ uri: `file://${imageSource}` }}
-                style={cameraStyles.image}
-              />
-              <View style={photoOptionStyles.buttonOptionsContainer}>
-                {/* Change views depending on the source image */}
-                {imageSourceFromCamera === false ? 
-                (
-                  <>
-                    <Pressable onPress={() => { resetImage(); setShowCamera(true); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-=======
             <Image 
               source = {{uri: photoSource}}
               style={cameraStyles.image}/>
@@ -135,39 +122,10 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
             (
               <>
                   <Pressable onPress={() => { resetImageSource(), setEnableCamera(true); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
->>>>>>> Stashed changes
                       <Ionicons name="camera-reverse-outline" size={25} color="white" />
                       <Text style={photoOptionStyles.iconText}>Switch to Camera</Text>
                     </Pressable>
 
-<<<<<<< Updated upstream
-                    <Pressable onPress={() => { setShowCamera(false); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                      <Ionicons name="bookmark" size={20} color="white" />
-                      <Text style={photoOptionStyles.iconText}>Use this picture</Text>
-                    </Pressable>
-                  </>
-                ) : (
-                  <>
-                    <Pressable onPress={() => { resetImage(); setShowCamera(true); }} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                      <Ionicons name="reload" size={20} color="white" />
-                      <Text style={photoOptionStyles.iconText}>Re-take</Text>
-                    </Pressable>
-                      
-                    <Pressable onPress={() => { setShowCamera(false); }} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                      <Ionicons name="bookmark" size={20} color="white" />
-                      <Text style={photoOptionStyles.iconText}>Use this picture</Text>
-                    </Pressable>
-                      
-                    <Pressable onPress={() => { savePictureToGallery(); resetImage(); setShowCamera(true); }} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                      <Ionicons name="images" size={20} color="white" />
-                      <Text style={photoOptionStyles.iconText}>Save to Gallery</Text>
-                    </Pressable>
-                  </>
-                )}
-              </View>
-            </>
-          ) : null}
-=======
                   <Pressable onPress={() => { setEnableCamera(false); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
                       <Ionicons name="bookmark" size={20} color="white" />
                       <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
@@ -192,7 +150,6 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
               </>
             )}
           </View>
->>>>>>> Stashed changes
         </>
       )}
     </View>
