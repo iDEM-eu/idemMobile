@@ -4,14 +4,13 @@ import React, { useEffect } from 'react';
 // React Native
 import { View, Pressable, Text, Image, ActivityIndicator, StyleSheet, StatusBar, Dimensions } from 'react-native';
 
-
-
 // React Native Vision Camera
 import { Camera } from 'react-native-vision-camera';
 
 // Icons
 import { Ionicons } from '@expo/vector-icons';
 
+// Context
 import { useCamera } from '@context/OCRContextProvider';
 
 interface CameraComponentProps 
@@ -26,11 +25,12 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
   const {
       cameraRef,
       backCamera,
-      showCamera,
+      enableCamera,
       setEnableCamera,
       photoSource,
-      imageSource,
       takePicture,
+      imageSourceFromCamera,
+      setImageSourceFromCamera,
       resetImageSource,
       openGallery,
       savePictureToGallery,
@@ -50,13 +50,11 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
       return <Text>Camera not available</Text>;
   }
 
- 
-    
   // Camera View
   return (
     <View style={cameraStyles.container}>
       <StatusBar backgroundColor="black" barStyle="light-content" />
-      {showCamera && !photoSource ? (
+      {enableCamera && !photoSource ? (
         <>
           {/* Don't show the header title screen */}
           {/* <Stack.Screen options = {{ headerShown: false }}/> */}
@@ -66,9 +64,8 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
             ref = {cameraRef}
             style={{ width: width, height: cameraHeight, alignSelf: 'center' }}
             device = {backCamera}
-            isActive = {showCamera}
-            photo = {true}
-            // frameProcessor={frameProcessor} 
+            isActive = {enableCamera}
+            photo = {true} 
           />
 
           {/* Take picture */}
@@ -100,7 +97,7 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
           <View style = {[cameraStyles.flash, {backgroundColor: flashMode === 'off' ? "rgba(255, 255, 255, 0.5)" : "rgba(249, 201, 20, 0.5)"}]}>
               <Ionicons 
                   name = {flashMode === 'off' ? "flash-off-outline" : "flash"}
-                  onPress = {() => setFlashMode((curValue) => curValue === 'off' ? 'on' : 'off')}
+                  onPress = {() => setFlashMode((curValue: string) => curValue === 'off' ? 'on' : 'off')}
                   size = {30} 
                   color = {flashMode === 'off' ? "#f1f1f1" : "rgba(249, 201, 20, 1)"}
               />
@@ -111,45 +108,42 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
           {/* If the image source isn't empty, shows the image from the file location */}
           {photoSource !== '' ? 
           (
+            <>
             <Image 
               source = {{uri: photoSource}}
               style={cameraStyles.image}/>
-          ) : null}
 
-          <View style={photoOptionStyles.buttonOptionsContainer}>
-            {/* Render buttons based on image source */}
-            {imageSource !== '' ? 
-            (
+            <View style={photoOptionStyles.buttonOptionsContainer}>
               <>
-                  <Pressable onPress={() => { resetImageSource(), setEnableCamera(true); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                      <Ionicons name="camera-reverse-outline" size={25} color="white" />
-                      <Text style={photoOptionStyles.iconText}>Switch to Camera</Text>
-                    </Pressable>
+                <Pressable onPress={() => { setEnableCamera(true); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                  <Ionicons name="reload" size={20} color="white" />
+                  <Text style={photoOptionStyles.iconText}>Re-take</Text>
+                </Pressable>
+                  
+                <Pressable onPress={() => { usePhoto(); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                  <Ionicons name="bookmark" size={20} color="white" />
+                  <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
+                </Pressable>
+                  
+                <Pressable onPress={() => { savePictureToGallery(); setEnableCamera(true); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                  <Ionicons name="images" size={20} color="white" />
+                  <Text style={photoOptionStyles.iconText}>Save to Gallery</Text>
+                </Pressable>
 
-                  <Pressable onPress={() => { setEnableCamera(false); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                      <Ionicons name="bookmark" size={20} color="white" />
-                      <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
+                {/* Old view for the gallery */}
+                {/* <Pressable onPress={() => {resetImageSource(), setEnableCamera(true); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                    <Ionicons name="camera-reverse-outline" size={25} color="white" />
+                    <Text style={photoOptionStyles.iconText}>Switch to Camera</Text>
                   </Pressable>
+
+                <Pressable onPress={() => { setEnableCamera(false); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                    <Ionicons name="bookmark" size={20} color="white" />
+                    <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
+                </Pressable> */}
               </>
-            ) : (
-              <>
-              <Pressable onPress={() => { setEnableCamera(), setEnableCamera(true); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                <Ionicons name="reload" size={20} color="white" />
-                <Text style={photoOptionStyles.iconText}>Re-take</Text>
-              </Pressable>
-                
-              <Pressable onPress={() => { usePhoto(); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                <Ionicons name="bookmark" size={20} color="white" />
-                <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
-              </Pressable>
-                
-              <Pressable onPress={() => { savePictureToGallery(); setEnableCamera(true); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                <Ionicons name="images" size={20} color="white" />
-                <Text style={photoOptionStyles.iconText}>Save to Gallery</Text>
-              </Pressable>
-              </>
-            )}
-          </View>
+            </View>
+            </>
+          ) : null}
         </>
       )}
     </View>
@@ -157,8 +151,9 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
 }
 
 const cameraStyles = StyleSheet.create({
-    container: {
-      justifyContent: 'center', // This centers the camera view in the container vertically
+    container: 
+    {
+      justifyContent: 'center', 
       alignItems: 'center',
       backgroundColor: 'black',
     },
