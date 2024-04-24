@@ -20,7 +20,7 @@ import { I18nContext } from '@app/_layout';
 import { useRouter } from 'expo-router';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
-import { useCameraOCR } from '@hooks/useCameraOCR';
+import { useCamera } from '@context/OCRContextProvider';
 
 import { useFavs } from '@context/FavsContextProvider';
 import { Starred } from '@customTypes/index';
@@ -48,17 +48,18 @@ export default function HomeScreen() {
 
   const screenWidth = Dimensions.get('window').width;
   const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
-  const { openGallery, imageSource, setRecognisedText } = useCameraOCR();
+  const { openGallery,resetPhotoPath, resetImageSource, recognisedText,showCamera,setEnableCamera } = useCamera();
 
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
 
-  const [showCamera, setShowCamera] = useState(false);
 
   const toggleCamera = () => {
     console.log('Toggle Camera ' + showCamera);
-      setShowCamera(!showCamera);
+    resetPhotoPath();
+    resetImageSource();
+    setEnableCamera(!showCamera);
   };
 
   const [showSize, SetSize] = useState(false);
@@ -337,21 +338,19 @@ export default function HomeScreen() {
       {
         try
         {
-          console.log("Image from main menu gallery button. Current imageSource:", imageSource);
-
-          if (imageSource.length > 0)
+        //  console.log("Image from main menu gallery button. Current imageSource:", imageSource);
+          if(recognisedText){
+          if (recognisedText.length > 0)
           {
-            const resultFromUri = await TextRecognition.recognize(`file://${imageSource}`);
-            console.log(resultFromUri.text);
-            setRecognisedText(resultFromUri.text);
-            setText(resultFromUri.text);
+            console.log("HOME ", recognisedText);
+            setText(recognisedText);
             
-          }
+          }}
         }
 
         catch (e) {console.error(e);}
     })();
-  },[showCamera,imageSource]);
+  },[recognisedText]);
 
   return (
 
@@ -363,11 +362,7 @@ export default function HomeScreen() {
       
       <SafeAreaView style={styles.page}>
       {showCamera ? (
-         <CameraComponent 
-         onFinished={() => setShowCamera(false)} 
-         callbackCamera={setShowCamera} 
-         setText={setText}  // Passing setText as a prop
-       />        ) : (
+         <CameraComponent/>) : (
           <>
             <Stack.Screen options={{ headerShown: false }} />
             <StatusBar style="dark" />
