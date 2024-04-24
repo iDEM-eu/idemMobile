@@ -50,19 +50,28 @@ export default function HomeScreen() {
   const { openGallery,resetPhotoPath, resetImageSource, recognisedText,showCamera,setEnableCamera } = useCamera();
 
   const { capitostate, capitoSimplify } = useCapitoService();
-  const { addFav } = useFavs();
+  const { addFav,numberOfFavs } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
 
-
+  useEffect(() => {
+    console.log("home "  + "show " + showCamera);
+   
+   }, [showCamera]); // Dependency array, ensures effect runs when imageSource changes
   const toggleCamera = () => {
-    console.log('Toggle Camera ' + enableCamera);
-    resetPhotoPath();
+  console.log("Toggle " + showCamera);
     resetImageSource();
+    resetPhotoPath();
     setEnableCamera(!showCamera);
     router.push('/pages/CameraScreen'); // Navigate to InformationScreen
 
   };
 
+  useEffect(() => {
+    console.log("state OCR " +showCamera);
+  }, [showCamera]); // Depend on results and setText function
+  useEffect(() => {
+    console.log("state Favs " +numberOfFavs);
+  }, [numberOfFavs]); // Depend on results and setText function
   const [showSize, SetSize] = useState(false);
   const [isSimplify, setIsSimplify] = useState(false);
   const [mySimplify, setMySimplify] = useState<Starred | null>(null);

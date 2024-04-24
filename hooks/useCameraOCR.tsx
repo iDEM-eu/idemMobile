@@ -12,10 +12,9 @@ export const useCameraOCR = () => {
     const { hasPermission, requestPermission } = useCameraPermission();
     const [hasMediaLibraryPermission, setHasMediaLibraryPermission] = useState(false);
     const [imageSource, setImageSource] = useState('');
-    const [imageSourceFromCamera, setImageSourceFromCamera] = useState(false);
     const [photoSource, setPhotoPath] = useState('');
     const [recognisedText, setRecognisedText] = useState('');
-    const [enableCamera, setEnableCamera] = useState(false);
+    const [showCamera, setEnableCamera] = useState(false);
     const [flashMode, setFlashMode] = useState<FlashMode>('off');
 
     // Assuming devices is an array and we're finding the back camera:
@@ -90,7 +89,6 @@ export const useCameraOCR = () => {
                 resetPhotoPath();
                 const photo = await cameraRef.current.takePhoto({ flash: flashMode });
                 setPhotoPath(`file://${photo.path}`);
-                setImageSourceFromCamera(true);
                // setPhotoPath(photo.path);
                 //  setImageSource(photo.path);  // Using 'path' instead of 'uri'
                 console.log("Photo saved at:", photo.path);
@@ -112,7 +110,6 @@ export const useCameraOCR = () => {
             });
             if (!pickerResult.canceled) {
                 setImageSource(pickerResult.assets[0].uri);
-                setImageSourceFromCamera(false);
             }
         }
     };
@@ -131,13 +128,11 @@ export const useCameraOCR = () => {
         usePhoto,
         photoSource,
         imageSource,
-        imageSourceFromCamera,
-        setImageSourceFromCamera,
         resetImageSource,
         resetPhotoPath,
         openGallery,
         savePictureToGallery,
-        enableCamera,
+        showCamera,
         setEnableCamera,
         recognisedText,
         flashMode,

@@ -31,6 +31,7 @@ type FavsContext = {
     const [favs, setFavs] = useState<Starred[]>([]);
 
     const numberOfFavs = favs.length;
+    console.log('FavsContextProvider');
   
     useEffect(() => {
       loadData();
