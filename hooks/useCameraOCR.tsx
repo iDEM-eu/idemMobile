@@ -76,9 +76,9 @@ export const useCameraOCR = () => {
             console.log('USE PHOTO');
             if (photoSource && photoSource.length > 0) {
          
-                console.log(`file://${photoSource}`);
-    
-                setImageSource(`file://${photoSource}`);
+               // console.log(`file://${photoSource}`);
+               setImageSource(photoSource)
+               // setImageSource(`file://${photoSource}`);
             }
       
     };
@@ -88,7 +88,8 @@ export const useCameraOCR = () => {
             try {
                 resetPhotoPath();
                 const photo = await cameraRef.current.takePhoto({ flash: flashMode });
-                setPhotoPath(photo.path);
+                setPhotoPath(`file://${photo.path}`);
+               // setPhotoPath(photo.path);
                 //  setImageSource(photo.path);  // Using 'path' instead of 'uri'
                 console.log("Photo saved at:", photo.path);
             } catch (error) {
