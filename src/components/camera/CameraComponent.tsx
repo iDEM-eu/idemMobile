@@ -139,45 +139,47 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
           {/* If the image source isn't empty, shows the image from the file location */}
           {imageSource !== '' ? 
           (
-            <Image 
-              source = {{uri: `file://${imageSource}`}}
-              style={cameraStyles.image}/>
-          ) : null}
-
-          <View style={photoOptionStyles.buttonOptionsContainer}>
-            {/* Render buttons based on image source */}
-            {imageSourceFromCamera === false ? 
-            (
-              <>
-                  <Pressable onPress={() => { resetImage(), setShowCamera(true); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+            <>
+              <Image 
+                source={{ uri: `file://${imageSource}` }}
+                style={cameraStyles.image}
+              />
+              <View style={photoOptionStyles.buttonOptionsContainer}>
+                {/* Change views depending on the source image */}
+                {imageSourceFromCamera === false ? 
+                (
+                  <>
+                    <Pressable onPress={() => { resetImage(); setShowCamera(true); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
                       <Ionicons name="camera-reverse-outline" size={25} color="white" />
                       <Text style={photoOptionStyles.iconText}>Switch to Camera</Text>
-                  </Pressable>
+                    </Pressable>
 
-                  <Pressable onPress={() => { setShowCamera(false); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                    <Pressable onPress={() => { setShowCamera(false); }} style={({ pressed }) => [photoOptionStyles.galleryIconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
                       <Ionicons name="bookmark" size={20} color="white" />
-                      <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
-                  </Pressable>
-              </>
-            ) : (
-              <>
-              <Pressable onPress={() => { resetImage(), setShowCamera(true); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                <Ionicons name="reload" size={20} color="white" />
-                <Text style={photoOptionStyles.iconText}>Re-take</Text>
-              </Pressable>
-                
-              <Pressable onPress={() => { setShowCamera(false); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                <Ionicons name="bookmark" size={20} color="white" />
-                <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
-              </Pressable>
-                
-              <Pressable onPress={() => { savePictureToGallery(), resetImage(), setShowCamera(true); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                <Ionicons name="images" size={20} color="white" />
-                <Text style={photoOptionStyles.iconText}>Save to Gallery</Text>
-              </Pressable>
-              </>
-            )}
-          </View>
+                      <Text style={photoOptionStyles.iconText}>Use this picture</Text>
+                    </Pressable>
+                  </>
+                ) : (
+                  <>
+                    <Pressable onPress={() => { resetImage(); setShowCamera(true); }} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                      <Ionicons name="reload" size={20} color="white" />
+                      <Text style={photoOptionStyles.iconText}>Re-take</Text>
+                    </Pressable>
+                      
+                    <Pressable onPress={() => { setShowCamera(false); }} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                      <Ionicons name="bookmark" size={20} color="white" />
+                      <Text style={photoOptionStyles.iconText}>Use this picture</Text>
+                    </Pressable>
+                      
+                    <Pressable onPress={() => { savePictureToGallery(); resetImage(); setShowCamera(true); }} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                      <Ionicons name="images" size={20} color="white" />
+                      <Text style={photoOptionStyles.iconText}>Save to Gallery</Text>
+                    </Pressable>
+                  </>
+                )}
+              </View>
+            </>
+          ) : null}
         </>
       )}
     </View>
@@ -186,7 +188,6 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ onFinished, callbackC
 
 const cameraStyles = StyleSheet.create({
     container: {
-      flex: 1,
       justifyContent: 'center', // This centers the camera view in the container vertically
       alignItems: 'center',
       backgroundColor: 'black',
@@ -194,22 +195,22 @@ const cameraStyles = StyleSheet.create({
   
     cameraButtonsContainer: 
     {
-      backgroundColor: 'rgba(0, 0, 0, 0.8)',
+      backgroundColor: 'rgba(0, 0, 0, 1)',
       position: 'absolute',
       justifyContent: 'center',
       alignItems: 'center',
       width: '100%',
-      height: '15%',
-      bottom: 0,
+      height: '17%',
+      bottom: -30,
       paddingHorizontal: 20, 
       borderColor: 'white',
-      borderTopWidth: 4,
+      borderTopWidth: 3,
     },
   
     gallery:
     {
       position: 'absolute',
-      bottom: 23,
+      bottom: -2,
       left: 45,
       padding: 10, 
       borderRadius: 50, 
@@ -219,7 +220,7 @@ const cameraStyles = StyleSheet.create({
     backToMainMenu:
     {
       position: 'absolute',
-      top: 10,
+      top: 5,
       left: 10,
       padding: 10, 
       borderRadius: 50, 
@@ -229,7 +230,7 @@ const cameraStyles = StyleSheet.create({
     flash: 
     {
       position: 'absolute',
-      bottom: 25, 
+      bottom: 0, 
       right: 50, 
       padding: 10, 
       borderRadius: 50, 
