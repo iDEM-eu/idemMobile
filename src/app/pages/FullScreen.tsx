@@ -1,10 +1,11 @@
 import { Link, Stack, router, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, StyleSheet, SafeAreaView, Pressable, ScrollView, TextStyle } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import HighlightSpeech from '@/components/speech/HighlightSpeech';
+import { I18nContext } from '@app/_layout';
 import {
   GestureDetector,
   Gesture,
@@ -31,6 +32,7 @@ export default function FullScreen() {
   const navigation = useNavigation();
   const router = useRouter();
   const item = useLocalSearchParams();
+  const i18n = useContext(I18nContext);
   // Declare an empty array of OnpagingStep objects
   const onpageSteps: OnPageStep[] = [];
 
@@ -46,26 +48,26 @@ export default function FullScreen() {
     });
   }
   if (typeof item.easyRead === 'string' && item.easyRead?.length > 0) {
-    // Your logic here
-     console.log("easyRead " + item.easyRead );
+    //// Your logic here
+    // console.log("easyRead " + item.easyRead );
     onpageSteps.push({
-      title: 'Easy Read',
+      title:  'Easy',
       description: item.easyRead,
     });
   }
   if (typeof item.easyLanguage === 'string' && item.easyLanguage?.length > 0) {
     // Your logic here
-     console.log("easyLanguage " +item.easyLanguage );
+     //console.log("easyLanguage " +item.easyLanguage );
     onpageSteps.push({
-      title: 'Easy Language',
+      title:'Easier',
       description: item.easyLanguage,
     });
   }
   if (typeof item.simpleLanguage === 'string' && item.simpleLanguage?.length > 0) {
     // Your logic here
-    console.log("<<<simpleLanguage>>> " +item.simpleLanguage );
+   // console.log("<<<simpleLanguage>>> " +item.simpleLanguage );
     onpageSteps.push({
-      title: 'Simple Language',
+      title: 'Easiest',
       description: item.simpleLanguage,
     });
   }

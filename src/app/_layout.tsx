@@ -24,7 +24,7 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import AnimatedSplashScreen from '@/components/screen/AnimatedSplashScreen';
-import { OCRContextprovider } from './context/OCRContextProvider';
+
 
 
 interface I18nType {
