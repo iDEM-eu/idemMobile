@@ -1,6 +1,7 @@
 import {
     PropsWithChildren,
     createContext,
+    useCallback,
     useContext,
     useEffect,
     useState,
@@ -26,6 +27,7 @@ type FavsContext = {
     addFav: () => undefined,
     numberOfFavs: 0,
   });
+  
   const FavsContextProvider = ({ children }: PropsWithChildren) => {
     const [isLoaded, setIsLoaded] = useState(false);
     const [favs, setFavs] = useState<Starred[]>([]);
@@ -76,24 +78,25 @@ type FavsContext = {
   
 
   
-    const addFav = (fav: Starred) => {
-      console.log("Add Favs" + " " + JSON.stringify(fav));
-      setFavs((currentFavs) => {
+    const addFav = useCallback((fav: Starred) => {
+      setFavs(currentFavs => {
         // Check if the favorite with the given id already exists
-        const index = currentFavs.findIndex(item => item.id === fav.id);
-
-        if (index !== -1) {
-            // If it exists, update the existing item
-            return currentFavs.map((item, i) => 
-                i === index ? fav : item
-            );
+        console.log("id " + fav.id);
+        const existingIndex = currentFavs.findIndex(item => item.id === fav.id);
+    
+        if (existingIndex !== -1) {
+          // If it exists, update the existing item
+          console.log("add Favs Update");
+          const updatedFavs = [...currentFavs];
+          updatedFavs[existingIndex] = fav;
+          return updatedFavs;
         } else {
-            // If it doesn't exist, add the new favorite
-            return [...currentFavs, fav];
+          // If it doesn't exist, add the new favorite
+          console.log("add Favs new !!!");
+          return [...currentFavs, fav];
         }
-    });
-    return fav;
-    };
+      });
+    }, []);
   
     return (
       <FavsContext.Provider
