@@ -1,128 +1,112 @@
 import { useState, useEffect, useCallback } from "react";
-import Voice, {
-  SpeechErrorEvent,
-  SpeechResultsEvent,
-} from "@react-native-voice/voice";
-
-
+import Voice, { SpeechErrorEvent, SpeechResultsEvent } from "@react-native-voice/voice";
+import { Platform } from "react-native";
 
 interface IState {
-  recognized: string;
-  pitch: string;
-  error: string;
-  end: string;
-  started: string;
   results: string[];
   partialResults: string[];
   isRecording: boolean;
 }
 
 export const useVoiceRecognition = () => {
-  const [state, setState] = useState<IState>({
-    recognized: "",
-    pitch: "",
-    error: "",
-    end: "",
-    started: "",
+  const [voicestate, setVoiceState] = useState<IState>({
     results: [],
     partialResults: [],
     isRecording: false,
   });
-
   const resetState = useCallback(() => {
-    setState({
-      recognized: "",
-      pitch: "",
-      error: "",
-      started: "",
+    setVoiceState({
       results: [],
       partialResults: [],
-      end: "",
       isRecording: false,
     });
-  }, [setState]);
+  }, [setVoiceState]);
+  const onSpeechStart = useCallback(() => {
+    console.log("Speech has started");
+    setVoiceState(prevState => ({ ...prevState, isRecording: true }));
+  }, []);
+  
+
+  
+  const onSpeechResults = useCallback((e: SpeechResultsEvent) => {
+
+    console.log("Final results: ", e.value);
+    if(Platform.OS === "ios"){
+
+      setVoiceState(prevState => ({
+        ...prevState,
+        results: e.value ?? [],
+        // Remove setting `isRecording` to false here
+      }));
+    }
+    else if(Platform.OS === "android"){
+      setVoiceState(prevState => ({
+        ...prevState,
+        results: e.value ?? [], isRecording: false
+        // Remove setting `isRecording` to false here
+      }));
+    }else{
+      setVoiceState(prevState => ({
+        ...prevState,
+        results: e.value ?? [] ,isRecording: false
+        // Remove setting `isRecording` to false here
+      }));
+    }
+
+  }, []);
+  
+  const onSpeechEnd = useCallback(() => {
+    console.log("Speech has ended");
+    setVoiceState(prevState => ({ ...prevState, isRecording: false }));
+  }, []);
+  
+  const onSpeechPartialResults = useCallback((e: SpeechResultsEvent) => {
+    console.log("Partial results: ", e.value);
+    setVoiceState(prevState => ({
+      ...prevState,
+      partialResults: e.value ?? []
+      // Ensure `isRecording` remains true as speech is still ongoing
+    }));
+  }, []);
+
+  const onSpeechError = useCallback((e: SpeechErrorEvent) => {
+   // console.error("onSpeechError", e.error);
+    setVoiceState(prevState => ({ ...prevState, isRecording: false }));
+  }, []);
+
+  useEffect(() => {
+    Voice.onSpeechStart = onSpeechStart;
+    Voice.onSpeechResults = onSpeechResults;
+    Voice.onSpeechPartialResults = onSpeechPartialResults;
+    Voice.onSpeechEnd = onSpeechEnd;
+    Voice.onSpeechError = onSpeechError;
+
+    return () => {
+      Voice.destroy().then(Voice.removeAllListeners);
+    };
+  }, [onSpeechStart, onSpeechResults, onSpeechPartialResults, onSpeechEnd, onSpeechError]);
 
   const startRecognizing = useCallback(async () => {
-    resetState();
+   resetState();
     try {
-      await Voice.start("en-EN");
+      console.log("startRecognizing ");
+      await Voice.start("en-US");
     } catch (e) {
-      console.error(e);
+      console.error("startRecognizing error", e);
     }
-  }, [resetState]);
+  }, []);
 
   const stopRecognizing = useCallback(async () => {
     try {
       await Voice.stop();
     } catch (e) {
-      console.error(e);
+      console.error("stopRecognizing error", e);
     }
-  }, []);
-
-  const cancelRecognizing = useCallback(async () => {
-    try {
-      await Voice.cancel();
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
-  const destroyRecognizer = useCallback(async () => {
-    try {
-      await Voice.destroy();
-    } catch (e) {
-      console.error(e);
-    }
-    resetState();
-  }, [resetState]);
-
-  useEffect(() => {
-    Voice.onSpeechStart = (e: any) => {
-      setState((prevState) => ({
-        ...prevState,
-        started: "√",
-        isRecording: true,
-      }));
-    };
-    Voice.onSpeechRecognized = () => {
-      setState((prevState) => ({ ...prevState, recognized: "√" }));
-    };
-    Voice.onSpeechEnd = (e: any) => {
-      setState((prevState) => ({ ...prevState, end: "√", isRecording: false }));
-    };
-    Voice.onSpeechError = (e: SpeechErrorEvent) => {
-      setState((prevState) => ({
-        ...prevState,
-        error: JSON.stringify(e.error),
-        isRecording: false,
-      }));
-    };
-    Voice.onSpeechResults = (e: SpeechResultsEvent) => {
-      if (e.value) {
-        setState((prevState) => ({ ...prevState, results: e.value! }));
-      }
-    };
-    Voice.onSpeechPartialResults = (e: SpeechResultsEvent) => {
-      if (e.value) {
-        setState((prevState) => ({ ...prevState, partialResults: e.value! }));
-      }
-    };
-    Voice.onSpeechVolumeChanged = (e: any) => {
-      setState((prevState) => ({ ...prevState, pitch: e.value }));
-    };
-
-    return () => {
-      Voice.destroy().then(Voice.removeAllListeners);
-    };
   }, []);
 
   return {
-    state,
-    setState,
-    resetState,
+    voicestate,
     startRecognizing,
     stopRecognizing,
-    cancelRecognizing,
-    destroyRecognizer,
   };
 };
