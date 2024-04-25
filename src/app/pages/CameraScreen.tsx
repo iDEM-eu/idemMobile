@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   },
     container: {
       flex: 1,
-      backgroundColor: '#d8e0e5',
+      backgroundColor: 'black',
     },
   
   });

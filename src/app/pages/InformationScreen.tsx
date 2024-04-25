@@ -24,7 +24,7 @@ const InformationScreen = () => {
     <StatusBar style="dark" />
     <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <FeatherIcon name="chevron-left" size={25} color="#000" />
+          <FeatherIcon name="chevron-left" size={36} color="#000" />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
           <Text style={styles.headerTitle}>idemMobile</Text>
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
       flexDirection: 'row',
       alignItems: 'center',
       paddingHorizontal: 10,
-      paddingTop: 10,
+      paddingTop: 20,
       justifyContent: 'space-between', // Ensures space distribution between elements
     },
     backButton: {
