@@ -25,6 +25,7 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
   const { width, height } = Dimensions.get('window');
   const cameraHeight = (width * 16) / 9; // for a 16:9 aspect ratio
   const [aspect, setAspectRatio] = useState(16/9);
+  const handleCameraError = (e: any) => { console.log('Error ->', e); };
   const {
       cameraRef,
       backCamera,
@@ -76,6 +77,7 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
             device = {backCamera}
             isActive = {showCamera}
             photo = {true}
+            onError={handleCameraError}
           />
 
           {/* Take picture */}
