@@ -6,10 +6,7 @@ import FavsContextProvider from '@context/FavsContextProvider';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 export default function TabLayout() {
   return (
-    <KeyboardAvoidingView
-  behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-  style={{flex: 1}}
->
+  //  ,tabBarHideOnKeyboard: true
     <FavsContextProvider>
     <Tabs screenOptions={{ tabBarActiveTintColor: '#48cee1',tabBarActiveBackgroundColor: '#f3f2fa',tabBarInactiveBackgroundColor: '#f3f2fa' }}>
       <Tabs.Screen
@@ -42,6 +39,5 @@ export default function TabLayout() {
       />
     </Tabs>
     </FavsContextProvider>
-    </KeyboardAvoidingView>
   );
 }

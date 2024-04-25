@@ -1,8 +1,11 @@
 import { Link, Stack, router, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import React, { useEffect,useState } from 'react';
-import { Text, View, StyleSheet, SafeAreaView, Pressable, ScrollView } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { Text, View, StyleSheet, SafeAreaView, Pressable, ScrollView, TextStyle } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import HighlightSpeech from '@/components/speech/HighlightSpeech';
+import { I18nContext } from '@app/_layout';
 import {
   GestureDetector,
   Gesture,
@@ -18,34 +21,10 @@ import Animated, {
   SlideInRight,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Constants from 'expo-constants';
 
-/*
-const onboardingSteps = [
-  {
-    icon: 'snowflake',
-    title: 'Welcome #DEVember',
-    description: 'Daily React Native tutorials during December',
-  },
-  {
-    icon: 'people-arrows',
-    title: 'Learn and grow together',
-    description: 'Learn by building 24 projects with React Native and Expo',
-  },
-  {
-    icon: 'book-reader',
-    title: 'Education for Children',
-    description:
-      'Contribute to the fundraiser "Education for Children" to help Save the Children in their effort of providing education to every child',
-  },
-  {
-    icon: 'book-reader',
-    title: 'Education for Children',
-    description:
-      'Contribute to the fundraiser "Education for Children" to help Save the Children in their effort of providing education to every child',
-  }
-];
-*/
-interface OnboardingStep {
+
+interface OnPageStep {
   title: string;
   description: string;
 }
@@ -53,49 +32,60 @@ export default function FullScreen() {
   const navigation = useNavigation();
   const router = useRouter();
   const item = useLocalSearchParams();
-// Declare an empty array of OnboardingStep objects
-const onboardingSteps: OnboardingStep[] = []; 
-  const {originalText,easyRead,easyLanguage,simpleLanguage} = item;
+  const i18n = useContext(I18nContext);
+  // Declare an empty array of OnpagingStep objects
+  const onpageSteps: OnPageStep[] = [];
 
-  if (typeof item.originalText === 'string' && item.originalText?.length > 0) {
+  
+  const { originalText, easyRead, easyLanguage, simpleLanguage } = item;
+  
+    if (typeof item.originalText === 'string' && item.originalText?.length > 0) {
     // Your logic here
-    console.log("original " + item.originalText );
-    onboardingSteps.push({
+     console.log("original " + item.originalText );
+    onpageSteps.push({
       title: 'Original Text',
       description: item.originalText,
     });
   }
   if (typeof item.easyRead === 'string' && item.easyRead?.length > 0) {
-    // Your logic here
-    console.log("easyRead " + item.easyRead );
-    onboardingSteps.push({
-      title: 'Easy Read',
+    //// Your logic here
+    // console.log("easyRead " + item.easyRead );
+    onpageSteps.push({
+      title:  'Easy',
       description: item.easyRead,
     });
   }
   if (typeof item.easyLanguage === 'string' && item.easyLanguage?.length > 0) {
     // Your logic here
-    console.log("easyLanguage " +item.easyLanguage );
-    onboardingSteps.push({
-      title: 'Easy Language',
+     //console.log("easyLanguage " +item.easyLanguage );
+    onpageSteps.push({
+      title:'Easier',
       description: item.easyLanguage,
     });
   }
   if (typeof item.simpleLanguage === 'string' && item.simpleLanguage?.length > 0) {
     // Your logic here
-    console.log("simpleLanguage " +item.simpleLanguage );
-    onboardingSteps.push({
-      title: 'Simple Language',
+   // console.log("<<<simpleLanguage>>> " +item.simpleLanguage );
+    onpageSteps.push({
+      title: 'Easiest',
       description: item.simpleLanguage,
     });
   }
 
+  console.log(JSON.stringify(onpageSteps));
+  const [isPlaying, setIsPlaying] = useState(false);
   const [screenIndex, setScreenIndex] = useState(0);
-  const data = onboardingSteps[screenIndex];
+  const data = onpageSteps[screenIndex];
+
+  const togglePlay = () => {
+    setIsPlaying(!isPlaying);
+  };
+
   const onContinue = () => {
-    const isLastScreen = screenIndex === onboardingSteps.length - 1;
+    const isLastScreen = screenIndex === onpageSteps.length - 1;
+    setIsPlaying(false);
     if (isLastScreen) {
-      endOnboarding();
+      endOnpaging();
     } else {
       setScreenIndex(screenIndex + 1);
     }
@@ -104,14 +94,15 @@ const onboardingSteps: OnboardingStep[] = [];
   const onBack = () => {
     const isFirstScreen = screenIndex === 0;
     if (isFirstScreen) {
-      endOnboarding();
+      endOnpaging();
     } else {
       setScreenIndex(screenIndex - 1);
     }
   };
 
-  const endOnboarding = () => {
+  const endOnpaging = () => {
     setScreenIndex(0);
+    setIsPlaying(false);
     router.back();
   };
 
@@ -120,13 +111,15 @@ const onboardingSteps: OnboardingStep[] = [];
     Gesture.Fling().direction(Directions.RIGHT).onEnd(onBack)
   );
 
+
   return (
+    
     <SafeAreaView style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
 
       <View style={styles.stepIndicatorContainer}>
-        {onboardingSteps.map((step, index) => (
+        {onpageSteps.map((step, index) => (
           <View
             key={index}
             style={[
@@ -138,41 +131,48 @@ const onboardingSteps: OnboardingStep[] = [];
       </View>
 
       <GestureDetector gesture={swipes}>
-        
-        <View style={styles.pageContent} key={screenIndex}>
-          
-        <Animated.Text
-              entering={SlideInRight.delay(50)}
-              exiting={SlideOutLeft}
-              style={styles.title}
-            >
-              {data.title}
-            </Animated.Text>
 
-          <ScrollView style={styles.scrollView}>
-            <Animated.Text
-              entering={SlideInRight.delay(50)}
-              exiting={SlideOutLeft}
-              style={styles.description}
-            >
-              {data.description}
-            </Animated.Text>
-            </ScrollView>
-            <View style={styles.footer}>
+        <View style={styles.pageContent} key={screenIndex}>
+
+          <Animated.Text
+            entering={SlideInRight.delay(50)}
+            exiting={SlideOutLeft}
+            style={styles.title}
+          >
+            {data.title}
+          </Animated.Text>
+          <ScrollView style={styles.scrollView} contentContainerStyle={{ flexGrow: 1 }}>
+
+          <HighlightSpeech
+        text={data.description}
+        isPlaying={isPlaying}
+        onStart={() => setIsPlaying(true)}
+        onStop={() => setIsPlaying(false)}
+        textStyle={styles.description}
+        highlightStyle={{ backgroundColor: '#48cee1', fontFamily: 'InterSemi' }}
+        scroll={false}
+      />
+      </ScrollView>
+          <LinearGradient
+        colors={['rgba(216,224,229, 0.7)', 'rgba(72, 206, 225, 0.4)']}  // Gradient colors with opacity
+        start={{ x: 0, y: 0 }}  // Gradient starts at the top
+        end={{ x: 0, y: 1 }}    // Gradient ends at the bottom
+        style={styles.footer}>
             <View style={styles.buttonsRow}>
-            <Pressable  onPress={() => {
-               endOnboarding();
+              <Pressable onPress={() => {
+                endOnpaging();
               }}>
                 <MaterialCommunityIcons name="message-arrow-left-outline" size={48} color="#48cee1" />
               </Pressable>
-
-              <Pressable  onPress={() => {
-               endOnboarding;
-              }}>
-                <FontAwesome5 name="play-circle" size={48} color="#48cee1" />
-              </Pressable>
+              <Pressable onPress={togglePlay}>
+        {isPlaying ? (
+          <FontAwesome5 name="stop-circle" size={48} color="#48cee1" />
+        ) : (
+          <FontAwesome5 name="play-circle" size={48} color="#48cee1" />
+        )}
+      </Pressable>
             </View>
-          </View>
+            </LinearGradient>
         </View>
       </GestureDetector>
     </SafeAreaView>
@@ -184,9 +184,10 @@ const onboardingSteps: OnboardingStep[] = [];
 const styles = StyleSheet.create({
   page: {
     // alignItems: 'center',
+    paddingTop: Constants.statusBarHeight + 30,
     justifyContent: 'center',
     flex: 1,
-    backgroundColor: '#f3f2fa',
+    backgroundColor: '#d8e0e5',
   },
   pageContent: {
     padding: 20,
@@ -203,44 +204,51 @@ const styles = StyleSheet.create({
     fontFamily: 'InterBlack',
     letterSpacing: 1.1,
     marginVertical: 10,
-    textAlign: 'center', // This centers the text inside the Text component
+    paddingBottom:10,
+    textAlign: 'center', 
+    textDecorationLine: 'underline'  // Adds an underline to the text
   },
   description: {
     color: 'black',
-    fontSize: 25,
+    letterSpacing: 1.1,
+    fontSize: 20,
     fontFamily: 'Inter',
     lineHeight: 28,
   },
   footer: {
-    position: 'absolute', // Position the footer absolutely to make it float
-    bottom: 0, // Align it to the bottom of its parent
+    position: 'absolute',
+    bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(72,206,225, 0.3)', // Adjust opacity with rgba
-    flexDirection: 'row', // Align children in a row
-    justifyContent: 'space-between', // Space out the children
-    paddingHorizontal: 20, // Add some padding on the sides
-    paddingVertical: 10, // Add some padding on the top and bottom
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
   },
 
   buttonsRow: {
-    flex: 1, // Take up the full width of its parent
     flexDirection: 'row', // Align children in a row
-    justifyContent: 'space-between', // Space out the children
+    justifyContent: 'space-between', // Space out the children evenly
+    alignItems: 'center', // Align items vertically in the center
+    flex: 1, // Take up the full flex container
   },
   button: {
     backgroundColor: '#302E38',
     borderRadius: 50,
     alignItems: 'center',
-    flex: 1,
+    justifyContent: 'center', // Center the icon inside the button
+    padding: 10,
+    // Limit the size of the button to not push other elements too far
+    flex: 1, // Allow it to grow
   },
   buttonText: {
-    color: '#FDFDFD',
+    color: 'orange',
     fontFamily: 'InterSemi',
-    fontSize: 16,
-
-    padding: 15,
+    fontSize: 20,
+    padding: 10,
     paddingHorizontal: 25,
+    flex: 2, // Allow the text to take more space and center properly
+    textAlign: 'center', // Ensure text is centered within its flex space
   },
   // steps
   stepIndicatorContainer: {
@@ -250,11 +258,15 @@ const styles = StyleSheet.create({
   },
   stepIndicator: {
     flex: 1,
-    height: 3,
+    height: 5,
     backgroundColor: 'gray',
     borderRadius: 10,
   },
   scrollView: {
     backgroundColor: 'transparent',
   },
+  baseText: {
+    fontSize: 16, // Example base font size
+    color: 'black', // Default text color
+  }
 });
