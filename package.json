@@ -40,16 +40,19 @@
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "react-native": "0.73.5",
+    "react-native-floating-action": "^1.22.0",
     "react-native-gesture-handler": "~2.14.0",
     "react-native-reanimated": "~3.6.2",
     "react-native-root-toast": "^3.5.1",
     "react-native-safe-area-context": "4.8.2",
     "react-native-screens": "~3.29.0",
+    "react-native-shadow-2": "^7.0.8",
     "react-native-uuid": "^2.0.2",
     "react-native-vision-camera": "^3.9.2",
     "react-native-web": "~0.19.6",
     "typescript": "^5.3.0",
-    "uuidv4": "^6.2.13"
+    "uuidv4": "^6.2.13",
+    "react-native-svg": "14.1.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
