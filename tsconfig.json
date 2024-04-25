@@ -7,6 +7,7 @@
         "@/*": ["src/*"],
         "@components/*": ["src/components/*"],
         "@assets/*": ["assets/*"],
+        "@iconLang/*": ["assets/iconLanguages/*"],
         "@utils/*":["src/components/utils/*"],
         "@app/*":["src/app/*"],
         "@hooks/*":["hooks/*"],

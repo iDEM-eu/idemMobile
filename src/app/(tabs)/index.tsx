@@ -186,6 +186,7 @@ export default function HomeScreen()
         easyRead: '', // Placeholder, to be updated with real data
         easyLanguage: '',
         simpleLanguage: '',
+        date:new Date(),
       };
 
       console.log(JSON.stringify(newData));
