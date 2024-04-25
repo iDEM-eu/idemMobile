@@ -13,6 +13,7 @@ export const useCameraOCR = () => {
     const [hasMediaLibraryPermission, setHasMediaLibraryPermission] = useState(false);
     const [imageSource, setImageSource] = useState('');
     const [photoSource, setPhotoPath] = useState('');
+    const [isRecognising, setRecognise] = useState(false);
     const [recognisedText, setRecognisedText] = useState('');
     const [showCamera, setEnableCamera] = useState(false);
     const [flashMode, setFlashMode] = useState<FlashMode>('off');
@@ -44,6 +45,7 @@ export const useCameraOCR = () => {
         const recognizeTextMethod = async () => {
             if (imageSource && imageSource.length > 0) { // Check if imageSource is not null and has content
                 try {
+                    setRecognise(true);
                     const resultFromUri = await TextRecognition.recognize(imageSource);
                     setRecognisedText(resultFromUri.text);
                     //console.log(resultFromUri.text); // Assuming you want to log or use the recognized text
@@ -52,6 +54,7 @@ export const useCameraOCR = () => {
                 }
                 finally{
                     setEnableCamera(false);
+                    setRecognise(false);
                 }
             }
         };
@@ -137,6 +140,7 @@ export const useCameraOCR = () => {
         recognisedText,
         flashMode,
         setFlashMode,
+        isRecognising,
         hasPermission,
         hasMediaLibraryPermission,
         isCameraAvailable: !!backCamera,

@@ -71,46 +71,47 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
           {/* Camera props */}
           <Camera
             ref = {cameraRef}
-            style={{ width:'100%', aspectRatio: 9 / 16 }}
+            style={{ width:'100%',height:'100%',aspectRatio:9/16,top:0,  position: 'absolute' }}
             device = {backCamera}
             isActive = {showCamera}
             photo = {true}
             onError={handleCameraError}
           />
+<View style={cameraStyles.cameraButtonsContainer}>
+  {/* Gallery button to the left */}
+  <Ionicons
+    name="images-outline"
+    onPress={openGallery}
+    size={38}
+    color="white"
+    style={cameraStyles.galleryIcon}
+  />
 
-          {/* Take picture */}
-          <View style = {cameraStyles.cameraButtonsContainer}>
-            <Pressable style={({ pressed }) => [cameraStyles.camButton, { opacity: pressed ? 0.3 : 1.0 }]} onPress = {takePicture}/>
-          </View>
+  {/* Central camera button */}
+  <Pressable
+    style={cameraStyles.camButton}
+    onPress={takePicture}
+  />
 
-          {/* Gallery button */}
-          <View style = {cameraStyles.gallery}>
-            <Ionicons 
-                name = {"images-outline"}
-                onPress = {openGallery}
-                size = {38} 
-                color = {"white"}
-            />
-          </View>
+  {/* Flash button to the right */}
+  <Ionicons
+    name={flashMode === 'off' ? "flash-off-outline" : "flash"}
+    onPress={() => setFlashMode((curValue) => curValue === 'off' ? 'on' : 'off')}
+    size={30}
+    color={flashMode === 'off' ? "#f1f1f1" : "rgba(249, 201, 20, 1)"}
+    style={cameraStyles.flashIcon}
+  />
+</View>
 
-          {/* Back to main menu button */}
-          <View style = {cameraStyles.backToMainMenu}>
-            <Ionicons 
-                name = {"arrow-back-circle-outline"}
-                onPress = {() => {setEnableCamera(false); navigation.goBack();}}
-                size = {40} 
-                color = {"white"}
-            />
-          </View>
 
-          {/* Flash button */}
-          <View style = {[cameraStyles.flash, {backgroundColor: flashMode === 'off' ? "rgba(255, 255, 255, 0.5)" : "rgba(249, 201, 20, 0.5)"}]}>
-            <Ionicons 
-              name = {flashMode === 'off' ? "flash-off-outline" : "flash"}
-              onPress = {() => setFlashMode((curValue: string) => curValue === 'off' ? 'on' : 'off')}
-              size = {30} 
-              color = {flashMode === 'off' ? "#f1f1f1" : "rgba(249, 201, 20, 1)"}
-            />
+                    {/* Back to main menu button */}
+                    <View style = {cameraStyles.backToMainMenu}>
+              <Ionicons 
+                  name = {"arrow-back-circle-outline"}
+                  onPress = {() => {setEnableCamera(false);navigation.goBack();}}
+                  size = {40} 
+                  color = {"white"}
+              />
           </View>
         </>
       ) : (
@@ -156,28 +157,24 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
 }
 
 const cameraStyles = StyleSheet.create({
-    container: 
-    {
-      paddingTop: 0,
-      justifyContent: 'center',
+    container: {
+      flex:1,
+      justifyContent: 'center', // This centers the camera view in the container vertically
       alignItems: 'center',
       backgroundColor: 'black',
     },
   
-    cameraButtonsContainer: 
-    {
-      backgroundColor: 'rgba(0, 0, 0, 1)',
+    cameraButtonsContainer: {
+      backgroundColor: 'rgba(0, 0, 0, 1)',  // Red for visibility, adjust as needed
       position: 'absolute',
-      justifyContent: 'center',
-      alignItems: 'center',
-      width: '100%',
-      height: '20%',
-      bottom: -120,
-      paddingHorizontal: 20, 
-      borderColor: 'white',
-      borderTopWidth: 3,
-    },
-  
+      bottom: 0,  // Positioned at the bottom
+      width: '100%',  // Full width of the screen
+      height: 90,  // Adjust based on your design preference
+      flexDirection: 'row',  // Align children in a row
+      justifyContent: 'space-between',  // Distribute children evenly
+      alignItems: 'center',  // Center items vertically
+      paddingHorizontal: 20,  // Padding on the sides
+    }, 
     gallery:
     {
       position: 'absolute',
@@ -187,14 +184,34 @@ const cameraStyles = StyleSheet.create({
       borderRadius: 50, 
       zIndex: 1
     },
-  
+    camButton: {
+      height: 70, 
+      width: 70, 
+      borderRadius: 35, 
+      backgroundColor: 'black',
+      borderWidth: 3,
+      borderColor: 'white',
+    },
+    
+    // Make sure gallery and flash icons do not have positioning styles that conflict with the container
+    galleryIcon: {
+      padding: 10,
+      borderRadius: 50,
+    },
+    
+    flashIcon: {
+      padding: 10,
+      borderRadius: 50,
+    },
+    
     backToMainMenu:
     {
       position: 'absolute',
       top: 35,
-      left: 0,
-      padding: 10, 
+      left: 10,
+      paddingTop: 10, 
       borderRadius: 50, 
+      backgroundColor:'transparent',
       zIndex: 1
     },
   
@@ -206,17 +223,6 @@ const cameraStyles = StyleSheet.create({
       padding: 10, 
       borderRadius: 50, 
       zIndex: 1
-    },
-  
-    camButton: 
-    {
-      height: 70, 
-      width: 70, 
-      borderRadius: 35, 
-      backgroundColor: 'black',
-      alignSelf: 'center',
-      borderWidth: 3,
-      borderColor: 'white',
     },
   
     image: 

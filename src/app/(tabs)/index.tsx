@@ -28,6 +28,11 @@ import { Audio } from "expo-av";
 import Constants from "expo-constants";
 import { Animated, Dimensions } from 'react-native';
 import HighlightSpeech from '@/components/speech/HighlightSpeech';
+import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import TextRecognition from '@react-native-ml-kit/text-recognition';
+
+
+
 
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
@@ -41,7 +46,8 @@ export default function HomeScreen()
 {
   const screenWidth = Dimensions.get('window').width;
   const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
-  const { openGallery,resetPhotoPath, resetImageSource, recognisedText,showCamera,setEnableCamera } = useCamera();
+  const { openGallery,resetPhotoPath, resetImageSource, recognisedText,showCamera,setEnableCamera,isRecognising } = useCamera();
+
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav,numberOfFavs } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
@@ -81,6 +87,8 @@ export default function HomeScreen()
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
+
+
   const i18n = useContext(I18nContext);
 
   const { bottom } = useSafeAreaInsets();
@@ -404,6 +412,7 @@ export default function HomeScreen()
               <View style={styles.header}>
                 <Text style={styles.title}>{i18n?.translate('aitextsimplify')}</Text>
               </View>
+
             </DismissKeyboard>
 
         {/* No need for an extra wrapping <View> here since DismissKeyboard should already return a single child */}
@@ -585,45 +594,29 @@ export default function HomeScreen()
               {/* Row of Buttons */}
 
               <View style={styles.buttonsAIRow}>
-                <Pressable style={styles.toolbarai} onPress={() => {
-                  simplifyText('a1');
-                }}>
-                  <Image
-                    style={{ width: 45, height: 45 }}
-                    source={{ uri: a1ImageUri }}
-                  />
-                  <Text style={styles.iconTextai}>{i18n?.translate('easyread')}</Text>
-                </Pressable>
-
-
-
-                {/* Icon and Text Container 2 */}
-                <Pressable style={styles.toolbarai} onPress={() => {
-                  simplifyText('a2');
-                }}>
-                  <Image
-                    style={{ width: 45, height: 45 }}
-                    source={{ uri: a2ImageUri }}
-                  />
-                  <Text style={styles.iconTextai}>{i18n?.translate('easylanguage')}</Text>
-                </Pressable>
-
-
-
-                {/* Icon and Text Container 3 */}
-                <Pressable style={styles.toolbarai} onPress={() => {
-                  simplifyText('b1');
-                }}>
-                  <Image
-                    style={{ width: 45, height: 45 }}
-                    source={{ uri: b1ImageUri }}
-                  />
-                  <Text style={styles.iconTextai}>{i18n?.translate('simplelanguage')}</Text>
-                </Pressable>
-
+              <CustomButtonComponent
+        iconUri={a1ImageUri}
+        title= {i18n?.translate('easyread') || 'Easy'}
+        shadowColor='grey'
+        onPress={() =>      simplifyText('a1')
+        }
+      />
+              <CustomButtonComponent
+        iconUri={a2ImageUri}
+        title= {i18n?.translate('easylanguage') || 'Easier'}
+        shadowColor='grey'
+        onPress={() =>      simplifyText('a2')
+        }
+      />
+                    <CustomButtonComponent
+        iconUri={b1ImageUri}
+        title= {i18n?.translate('simplelanguage') || 'Easiest'}
+        shadowColor='grey'
+        onPress={() =>      simplifyText('b1')
+        }
+      />
 
               </View>
-
             </View>
 
           </DismissKeyboard>
@@ -673,7 +666,7 @@ export default function HomeScreen()
           </View>
         </Animated.View>
 
-        {isSimplify && (
+        {(isSimplify|| isRecognising) && (
           <View style={styles.activityIndicatorStyle}>
             <ActivityIndicator size="large" color="#48cee1" />
           </View>
@@ -760,8 +753,8 @@ const styles = StyleSheet.create({
   toolbarai: {
     backgroundColor: '#48cee1', // Example color
     width: 100, // Uniform width for all buttons
-    height: 120, // Height adjusted to accommodate both image and text
-    borderRadius: 20, // Rounded corners
+    height: 90, // Height adjusted to accommodate both image and text
+    borderRadius: 800, // Rounded corners
     justifyContent: 'center', // Centers the content vertically
     alignItems: 'center', // Centers the content horizontally
     margin: 5, // Margin around each button to avoid clutter
@@ -865,6 +858,16 @@ const styles = StyleSheet.create({
     paddingTop: 10, // Padding around buttons for aesthetics
     borderRadius: 20,
   },
+  iconTextai: {
+    color: '#fff', // Text color contrast with button background
+    marginTop: 8, // Space between image and text
+    fontSize: 12, // Ensure text is readable and fits within the button
+    fontFamily: 'InterSemi',
+    textAlign: 'center', // Center the text horizontally
+    paddingLeft: 5, // Padding on the left
+    paddingRight: 5, // Padding on the right
+  },
+
   iconAndTextContainer: {
     alignItems: 'center', // Center align items horizontally in the container
     flexDirection: 'column', // Stack items vertically
@@ -881,16 +884,7 @@ const styles = StyleSheet.create({
 
     // Any additional text styling (font size, etc.)
   },
-  iconTextai: {
-    color: '#fff', // Text color contrast with button background
-    marginTop: 8, // Space between image and text
-    fontSize: 12, // Ensure text is readable and fits within the button
-    fontFamily: 'InterSemi',
-    textAlign: 'center', // Center the text horizontally
-    paddingLeft: 5, // Padding on the left
-    paddingRight: 5, // Padding on the right
-  },
-
+ 
 
   disabledContainer: {
     // Example style for the container
