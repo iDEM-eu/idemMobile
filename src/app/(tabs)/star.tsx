@@ -2,7 +2,7 @@
 import React, {useMemo, useCallback, useRef, useState, useEffect} from 'react';
 
 /* React Components */
-import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, ViewStyle, Button, FlatList, Image, TouchableOpacity, Animated} from 'react-native';
+import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, FlatList, Image, TouchableOpacity, Animated} from 'react-native';
 
 /* Icons */
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
@@ -20,7 +20,7 @@ import CustomButtonSheet from '@/components/favsScreen/CustomBottomSheet';
 import { useFavourites } from "@hooks/useFavourites";
 
 /* Gesture Handler */
-import { GestureHandlerRootView, Swipeable } from 'react-native-gesture-handler';
+import { GestureHandlerRootView, State, Swipeable } from 'react-native-gesture-handler';
 
 /* Images */
 import a1Image from '@iconLang/a1.png';
@@ -34,6 +34,8 @@ import FavsContextProvider, { useFavs } from '@context/FavsContextProvider';
 
 /* Custom Types */
 import { Starred } from '@/customTypes/starred';
+
+import { useNavigation } from '@react-navigation/native';
 
 export default function StarScreen() {
   /* ----------------------------------------- Bottom Sheet variables ----------------------------------------- */
@@ -99,13 +101,34 @@ export default function StarScreen() {
   const [userInput, setUserInput] = useState("");
   const [filteredData, setFilteredData] = useState([]);
 
+  const [data, setData] = useState([]);
+
+  // useEffect(() => {
+  //   const updateFavsData = async () => {
+  //     const localData = await favs;
+  //     setData(localData);
+  //   };
+
+  // }, []);
+
   /* ----------------------------------------- Favourites Handler Filters ----------------------------------------- */
   const filterData = () => {
-    let filteredList = favs;
+    let filteredList = favs.reverse();
 
     // a) Filter by the user input at the search bar
-    if (userInput) {
-      filteredList = filteredList.filter(item => item.originalText.toLowerCase().includes(userInput.toLowerCase()));
+    if(userInput!=''){
+      filteredList = filteredList.filter(item => {
+        // Combine all text fields into a single string
+        const allText = [
+          item.originalText,
+          item.easyRead,
+          item.easyLanguage,
+          item.simpleLanguage
+        ].join(' ').toLowerCase();
+  
+        // Check if the combined text contains the user input
+        return allText.includes(userInput.toLowerCase());
+      });
     }
 
     // b) Filter by the language level
@@ -124,6 +147,7 @@ export default function StarScreen() {
     if (hasSelectedDate) {
       filteredList = filteredList.filter(item => {
         const itemDate = formattedDate(new Date(item.date));
+        console.log(itemDate);
         return itemDate === formattedDate(date);
       });
     }
@@ -161,28 +185,14 @@ export default function StarScreen() {
   }
 
   /* ----------------------------------------- Gesture Handler Delete Function ----------------------------------------- */
-    //Delete Favourite Element
-    // const renderRightView = (id: string) => {    
-    //   return (
-    //     <Pressable onPress={() => onDeleteHandler(id)} style={
-    //       styleSwipeable.rightView
-    //     }>
-    //       <Animated.View
-    //         //style={styleSwipeable.rightView}
+    const renderRightView = (id: string) => {
+      return (
+        <Pressable onPress={() => onDeleteHandler(id)} style={styleSwipeable.rightView}>
+          <Ionicons name="trash-outline" size={30} color="#ffff" />
+        </Pressable>
+      );
+    };
 
-    //       >
-    //         <Ionicons name="trash-outline" size={25} color="#ffff" />
-    //       </Animated.View>
-    //     </Pressable>
-    //   );
-    // };
-
-    const renderRightView = (id: string) => (
-      <Pressable onPress={() => onDeleteHandler(id)} style={styleSwipeable.rightView}>
-        <Ionicons name="trash-outline" size={25} color="#ffff" />
-      </Pressable>
-    );
-  
     const onDeleteHandler = async (id: string) => { 
       try {
         await deleteFav(id); // Call the delete function from useFavourites
@@ -193,6 +203,19 @@ export default function StarScreen() {
       } catch (error) {
         console.error('Error deleting favourite:', error);
       }
+    };
+
+    /* ----------------------------------------- Navigation to Full Screen ----------------------------------------- */
+
+    const navigation = useNavigation();
+
+    const handlePressNav = (item: Starred) => {
+      navigation.navigate('pages/FullScreen', {
+        originalText: item?.originalText,
+        easyRead: item?.easyRead,
+        easyLanguage: item?.easyLanguage,
+        simpleLanguage: item?.simpleLanguage,
+      });
     };
 
   /* -------------------------------------------------------------------------------------------------- */
@@ -206,7 +229,7 @@ export default function StarScreen() {
 
               {/* Search Icon */}
               <Pressable>
-                <Ionicons name="search-outline" size={35} color="#48cee1"/>
+                <Ionicons name="search-outline" size={30} color="#48cee1"/>
               </Pressable>
 
               {/* Text Input */}
@@ -221,19 +244,20 @@ export default function StarScreen() {
 
               {/* Filters */}
               <Pressable
-                onPress={() => handleOpenPress()}
+                onPress={() => setUserInput('')}
+                style={{display: userInput!=''? 'flex': 'none'}}
               >
-                <Ionicons name="options-outline" size={35} color="#48cee1"/>
+                <Ionicons name="close-circle" size={25} color="#48cee1"/>
               </Pressable>
 
             </View>
 
-            {/* Delete Icon */}
+            {/* Filters Icon */}
             <Pressable
             onPress={() => handleOpenPress()}
-            style={styles.deleteButton}
+            style={styles.filtersButton}
             >
-            <Ionicons name="trash-outline" size={25} color="#ffff"/>
+              <Ionicons name="options-outline" size={30} color="#ffff"/>
             </Pressable>
 
           </View>
@@ -250,7 +274,7 @@ export default function StarScreen() {
                 <View style={styleFavs.favsContainer}>
 
                   <Text style={styleFavs.dateStyle}>{formattedDate(new Date(item.date))}</Text>
-                    {/* <GestureHandlerRootView> */}
+                    <View style={[{backgroundColor: '#E76262'},{borderRadius:20}]}>
                       <Swipeable
                         renderRightActions={() => renderRightView(item.id)}
                         overshootRight={false}
@@ -259,14 +283,14 @@ export default function StarScreen() {
                       >
 
                       {/* ----------------------------------------- Favourites Card ----------------------------------------- */}
-                      <TouchableOpacity 
-                        style={styleFavs.favsCard} 
+                      <Pressable 
+                        style={styleFavs.favsCard}
                         onLongPress={() => {
                         console.log('Long Press')
                         }}
                         onPress={
                           () => {
-                            console.log('Normal Press')
+                            handlePressNav(item)
                           }
                         }
                       >
@@ -306,15 +330,16 @@ export default function StarScreen() {
                         />
 
                         {/* End of Favs Card */}
-                      </TouchableOpacity>
+                      </Pressable>
                     </Swipeable>
-                    {/* </GestureHandlerRootView> */}
+                  </View>
                 </View>
 
 
               )}
-              // inverted={true}
+              //inverted={true}
               keyExtractor={(item) => item.id}
+              refreshing={true}
               ListEmptyComponent={<Text style={styleFavs.emptyListText}>No favourites</Text>} // A display message if there isn't any favourites on the list
             />
           </View>
@@ -366,14 +391,17 @@ export default function StarScreen() {
             {  /* ----------------------------------------- Date Section ----------------------------------------- */}
 
             <Text style={styles.bottomSheetText}>{'\n'}Date</Text>
-            <DatePicker 
-              date={date}
-              mode="date"
-              onDateChange={handleDateChange} 
-              // minimumDate={minDate}
-              // maximumDate={new Date()}
-              style={styles.datePicker} 
-            />
+
+            <View style={styles.datePicker} >
+              <DatePicker 
+                date={date}
+                mode="date"
+                onDateChange={handleDateChange}
+                theme={'light'} 
+                // minimumDate={minDate}
+                // maximumDate={new Date()}
+              />
+            </View>
 
             <Divider/>
 
@@ -419,7 +447,7 @@ const styles = StyleSheet.create({
       borderColor: '#424242',
 
       //Padding
-      paddingVertical: 8,
+      paddingVertical: 3,
       paddingHorizontal: 12,
 
       //Margin
@@ -487,8 +515,8 @@ const styles = StyleSheet.create({
 
     datePicker: {
       alignSelf: 'center',
-      backgroundColor: '#b0adac',
-      borderRadius: 10,
+      alignItems: 'center',
+      borderRadius: 20,
       padding: 10,
       margin: 10,
     },
@@ -515,9 +543,9 @@ const styles = StyleSheet.create({
       color: '#fff',
     },
 
-    deleteButton: {
+    filtersButton: {
       padding: 10,
-      backgroundColor: '#E76262',
+      backgroundColor: '#48cee1',
       borderRadius: 10,
       borderWidth: 0.5,
       borderColor: '#424242',
@@ -582,12 +610,11 @@ const styles = StyleSheet.create({
 
   const styleSwipeable = StyleSheet.create({
     rightView: {
-      flex: 1,
       backgroundColor: '#E76262',
       alignItems: 'center',
       alignSelf: 'center',
       justifyContent: 'center',
-      //width: '30%',
+      width: '30%',
       height: '100%',
       borderRadius: 20,
     },
