@@ -7,7 +7,7 @@ import {
   Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Share,
   TouchableOpacity
 } from 'react-native';
-import { FontAwesome5 } from '@expo/vector-icons';
+
 import Toast from 'react-native-root-toast';
 import { StatusBar } from 'expo-status-bar';
 import bannerImage from '@assets/bannerlogo.png';
@@ -15,7 +15,7 @@ import a1Image from '@assets/a1.png';
 import a2Image from '@assets/a2.png';
 import b1Image from '@assets/b1.png';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { I18nContext } from '@app/_layout';
 import { useRouter } from 'expo-router';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
@@ -25,15 +25,9 @@ import { useFavs } from '@context/FavsContextProvider';
 import { Starred } from '@customTypes/index';
 import uuid from 'react-native-uuid';
 import { Audio } from "expo-av";
-import * as Speech from 'expo-speech';
-import * as DocumentPicker from 'expo-document-picker';
 import Constants from "expo-constants";
 import { Animated, Dimensions } from 'react-native';
 import HighlightSpeech from '@/components/speech/HighlightSpeech';
-
-import TextRecognition from '@react-native-ml-kit/text-recognition';
-
-
 
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
@@ -43,35 +37,36 @@ Audio.setAudioModeAsync({
   playThroughEarpieceAndroid: false,
 });
 
-export default function HomeScreen() {
-
+export default function HomeScreen() 
+{
   const screenWidth = Dimensions.get('window').width;
   const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
   const { openGallery,resetPhotoPath, resetImageSource, recognisedText,showCamera,setEnableCamera } = useCamera();
-
   const { capitostate, capitoSimplify } = useCapitoService();
   const { addFav,numberOfFavs } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
 
   useEffect(() => {
     console.log("home "  + "show " + showCamera);
-   
    }, [showCamera]); // Dependency array, ensures effect runs when imageSource changes
-  const toggleCamera = () => {
-  console.log("Toggle " + showCamera);
+
+  const toggleCamera = () => 
+  {
+    console.log("Toggle " + showCamera);
     resetImageSource();
     resetPhotoPath();
     setEnableCamera(!showCamera);
     router.push('/pages/CameraScreen'); // Navigate to InformationScreen
-
   };
 
   useEffect(() => {
     console.log("state OCR " +showCamera);
   }, [showCamera]); // Depend on results and setText function
+
   useEffect(() => {
     console.log("state Favs " +numberOfFavs);
   }, [numberOfFavs]); // Depend on results and setText function
+
   const [showSize, SetSize] = useState(false);
   const [isSimplify, setIsSimplify] = useState(false);
   const [mySimplify, setMySimplify] = useState<Starred | null>(null);
@@ -80,37 +75,39 @@ export default function HomeScreen() {
   const [maxHeightText, setMaxHeightText] = useState(300);
   const [hideControls, setHideControls] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  // Ref for the animated value
-  const slideAnim = useRef(new Animated.Value(screenWidth)).current; // Start off-screen
 
+  const slideAnim = useRef(new Animated.Value(screenWidth)).current; // Start off-screen, Ref for the animated value
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
   const i18n = useContext(I18nContext);
+
   const { bottom } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  const router = useRouter();
+
   const [text, setText] = useState('');
   const [translate, setTranslate] = useState(false);
   const [record, setRecord] = useState(false);
   const [stopping, setStopping] = useState(false);
-  const router = useRouter();
   const [inputFocused, setInputFocused] = useState(false);
   const [delayFocus, setDelayFocus] = useState(true);
-
   const [overlayVisible, setOverlayVisible] = useState(true);
+
   const inputRef = useRef<TextInput>(null);
   
   //Share button
-  const onShare = async () => {
-    try {
+  const onShare = async () => 
+  {
+    try 
+    {
       const result = await Share.share({
         message: ('Simplified text from iDEM Mobile: ' + '\n' + text),
       });
     }
-    catch (error: any) {
-      console.error(error.message);
-    }
+
+    catch (error: any) {console.error(error.message);}
   }
 
 //   const openFileManager = async () => {
@@ -123,10 +120,10 @@ export default function HomeScreen() {
 //     }
 // };
 
-
-
-  const simplifyText = async (proficiency: string) => {
-    if (!text.trim()) {
+  const simplifyText = async (proficiency: string) => 
+  {
+    if (!text.trim()) 
+    {
       let toast = Toast.show('Must provide input text.', {
         duration: Toast.durations.SHORT,
       });
@@ -142,43 +139,59 @@ export default function HomeScreen() {
       'a2': 'easyLanguage',
       'b1': 'simpleLanguage',
     };
+
     let proficiencyField: string | undefined;
 
-    if (proficiency in proficiencyMap) {
+    if (proficiency in proficiencyMap) 
+    {
       proficiencyField = proficiencyMap[proficiency as keyof typeof proficiencyMap];
-    } else {
-      // Handle the case where proficiency is not a valid key
-      proficiencyField = 'easyRead';
-    }
+    } 
+    
+      else 
+      {
+        // Handle the case where proficiency is not a valid key
+        proficiencyField = 'easyRead';
+      }
 
-    if (mySimplify && proficiencyField in mySimplify) {
+    if (mySimplify && proficiencyField in mySimplify) 
+    {
       const field = proficiencyField as keyof Starred;
       const content = mySimplify[field];
-      if (content) {
+
+      if (content) 
+      {
         setText(content);
         setIsSimplify(false); // Hide the loader
         return;
       }
     }
+
     let textToSimplify = text; // Default to using the input text
 
     // Check if mySimplify is null, and if so, create a new data object with a UUID
-    if (!mySimplify) {
-      const newData = {
+    if (!mySimplify) 
+    {
+      const newData = 
+      {
         id: uuid.v4() as string,
         originalText: text,
         easyRead: '', // Placeholder, to be updated with real data
         easyLanguage: '',
         simpleLanguage: '',
       };
+
       console.log(JSON.stringify(newData));
+
       setMySimplify(newData); // Schedule state update
       // Directly use the new data for this operation
       textToSimplify = newData.originalText;
     }
-    try {
+
+    try 
+    {
       const result = await capitoSimplify(textToSimplify, "en", proficiency);
-      setMySimplify(prevData => {
+      setMySimplify(prevData => 
+      {
         // Check if prevData is null and initialize it if necessary
         const safePrevData = prevData ?? { id: '', originalText: '', easyRead: '', easyLanguage: '', simpleLanguage: '' };
 
@@ -189,16 +202,24 @@ export default function HomeScreen() {
           easyLanguage: proficiency === 'a2' ? result.content : safePrevData.easyLanguage,
           simpleLanguage: proficiency === 'b1' ? result.content : safePrevData.simpleLanguage,
         };
+
       });
+
       setText(result.content);
       setTranslate(true);
       //setTextInputKey(prevKey => prevKey + 1);
-    } catch (error) {
-      console.error('Error in capitoSimplify:', error);
-    } finally {
-      setIsSimplify(false); // Hide the loader once the call is complete
-      hideKeyBoard();
-    }
+    } 
+    
+      catch (error) 
+      {
+        console.error('Error in capitoSimplify:', error);
+      } 
+      
+        finally 
+        {
+          setIsSimplify(false); // Hide the loader once the call is complete
+          hideKeyBoard();
+        }
   };
 
 
@@ -218,11 +239,11 @@ export default function HomeScreen() {
     });
   };
 
-
   const hideKeyBoard = async () => {
     console.log("DISMISS KEYBOARD");
     Keyboard.dismiss();
   }
+
   const DismissKeyboard = ({ children }) => (
     <TouchableWithoutFeedback onPress={() => { Keyboard.dismiss(); setTimeout(() => setHideControls(false), 500); }} accessible={false}>
       {children}
