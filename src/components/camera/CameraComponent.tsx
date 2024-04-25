@@ -53,13 +53,11 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
   if (!isCameraAvailable || !backCamera) {
       return <Text>Camera not available</Text>;
   }
-
+  
   useEffect(() => {
- console.log("Camera " + photoSource + "show " + showCamera);
+    console.log("Camera " + photoSource + "show " + showCamera);
+  }, [showCamera,photoSource]); // Dependency array, ensures effect runs when imageSource changes
 
-}, [showCamera,photoSource]); // Dependency array, ensures effect runs when imageSource changes
-
-    
   // Camera View
   return (
     <View style={cameraStyles.container}>
