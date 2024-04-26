@@ -76,6 +76,7 @@ export default function StarScreen() {
 
   const handleDateChange = (newDate: Date) => {
     setDate(newDate);
+    console.log('Handle Date Change: '+formattedDate(newDate));
     setHasSelectedDate(true); // Set the flag when the user interacts with the DatePicker
   };
 
@@ -144,10 +145,11 @@ export default function StarScreen() {
 
 
     // c) Filter by Date
-    if (hasSelectedDate) {
+    if (hasSelectedDate==true) {
       filteredList = filteredList.filter(item => {
         const itemDate = formattedDate(new Date(item.date));
         console.log(itemDate);
+        console.log(formattedDate(date));
         return itemDate === formattedDate(date);
       });
     }
