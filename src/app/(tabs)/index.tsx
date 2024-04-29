@@ -5,7 +5,8 @@ import {
   Text, View, StyleSheet, SafeAreaView,
   Pressable, TouchableWithoutFeedback,
   Image, TextInput, useWindowDimensions, Button, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Share,
-  TouchableOpacity
+  TouchableOpacity,
+  LogBox
 } from 'react-native';
 
 import Toast from 'react-native-root-toast';
@@ -324,7 +325,7 @@ export default function HomeScreen()
   }, [voicestate.results,voicestate.partialResults]); // Depend on results and setText function
 
   useEffect(() => {
-    const keyboardShowSub = Keyboard.addListener('keyboardDidShow', (event) => {
+        const keyboardShowSub = Keyboard.addListener('keyboardDidShow', (event) => {
       // setKeyboardOffset(event.endCoordinates.height); // Adjust based on keyboard height
 
       // setTimeout(() => setHideControls(true), 50); // Delay hiding controls
@@ -597,14 +598,14 @@ export default function HomeScreen()
               <View style={styles.buttonsAIRow}>
               <CustomButtonComponent
         iconUri={a1ImageUri}
-        title= {i18n?.translate('easyread') + '   ' || 'Easy'}
+        title= { '' + i18n?.translate('easyread')  + '     '|| 'Easy'}
         shadowColor='grey'
         onPress={() =>      simplifyText('a1')
         }
       />
               <CustomButtonComponent
         iconUri={a2ImageUri}
-        title= {i18n?.translate('easylanguage') + ' ' || 'Easier'}
+        title= { ' ' + i18n?.translate('easylanguage') + ' ' || 'Easier' }
         shadowColor='grey'
         onPress={() =>      simplifyText('a2')
         }
