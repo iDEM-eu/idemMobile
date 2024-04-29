@@ -12,6 +12,7 @@ import {
 import FeatherIcon from '@expo/vector-icons/Feather';
 import { Link, Stack, router } from 'expo-router';
 import RateApp from '@/components/settings/rateAppComponent';
+import EmailSupport from '@/components/settings/emailSupportComponent';
 
 export default function SettingsScreen() {
   const [form, setForm] = useState({
@@ -118,64 +119,16 @@ export default function SettingsScreen() {
                 name="chevron-right"
                 size={20} />
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                // handle onPress
-              }}
-              style={styles.row}>
-              <View style={[styles.rowIcon, { backgroundColor: '#8e8d91' }]}>
-                <FeatherIcon color="#fff" name="flag" size={20} />
-              </View>
+            
+            {/* Report Bug */}
+            <EmailSupport isBugReport={true} iconName={"flag"} iconColor={"white"} backgroundColor={"grey"}></EmailSupport>
 
-              <Text style={styles.rowLabel}>Report Bug</Text>
-
-              <View style={styles.rowSpacer} />
-
-              <FeatherIcon
-                color="#C6C6C6"
-                name="chevron-right"
-                size={20} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => {
-                // handle onPress
-              }}
-              style={styles.row}>
-              <View style={[styles.rowIcon, { backgroundColor: '#48cee1' }]}>
-                <FeatherIcon color="#fff" name="mail" size={20} />
-              </View>
-
-              <Text style={styles.rowLabel}>Contact Us</Text>
-
-              <View style={styles.rowSpacer} />
-
-              <FeatherIcon
-                color="#C6C6C6"
-                name="chevron-right"
-                size={20} />
-            </TouchableOpacity>
+            {/* Contact us */}
+            <EmailSupport isBugReport={false} iconName={"mail"} iconColor={"white"} backgroundColor={"lightblue"}></EmailSupport>
 
             {/* Rate App */}
             <RateApp></RateApp>
-            {/* <TouchableOpacity
-              onPress={() => {
-                // handle onPress
-              }}
-              style={styles.row}>
-              <View style={[styles.rowIcon, { backgroundColor: '#32c759' }]}>
-                <FeatherIcon color="#fff" name="star" size={20} />
-              </View>
 
-              <Text style={styles.rowLabel}>Rate in App Store</Text>
-
-              <View style={styles.rowSpacer} />
-
-              <FeatherIcon
-                color="#C6C6C6"
-                name="chevron-right"
-                size={20} />
-            </TouchableOpacity> */}
           </View>
         </ScrollView>
       </View>
