@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import Voice, { SpeechErrorEvent, SpeechResultsEvent } from "@react-native-voice/voice";
-import { Platform } from "react-native";
+import { LogBox, Platform } from "react-native";
 
 interface IState {
   results: string[];
@@ -9,6 +9,7 @@ interface IState {
 }
 
 export const useVoiceRecognition = () => {
+ // LogBox.ignoreLogs(['new NativeEventEmitter()']); // Ignore log notification by message
   const [voicestate, setVoiceState] = useState<IState>({
     results: [],
     partialResults: [],
@@ -73,8 +74,11 @@ export const useVoiceRecognition = () => {
    // console.error("onSpeechError", e.error);
     setVoiceState(prevState => ({ ...prevState, isRecording: false }));
   }, []);
-
   useEffect(() => {
+   // LogBox.ignoreLogs(['new NativeEventEmitter()']); // Ignore log notification by message
+  }, []);
+  useEffect(() => {
+  //  LogBox.ignoreLogs(['new NativeEventEmitter']); // Ignore log notification by message
     Voice.onSpeechStart = onSpeechStart;
     Voice.onSpeechResults = onSpeechResults;
     Voice.onSpeechPartialResults = onSpeechPartialResults;
