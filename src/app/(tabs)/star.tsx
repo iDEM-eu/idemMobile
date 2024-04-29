@@ -42,7 +42,7 @@ export default function StarScreen() {
   const sheetRef = useRef<BottomSheet>(null);
   const [isOpen, setIsOpen] = useState(false);
 
-	const snapPoints = useMemo(() => ['85%'], []); //enable pan down to close
+	const snapPoints = useMemo(() => ['90%'], []); //enable pan down to close
 
   // Handle the state of the Bottom Sheet
   const handleOpenPress = () => sheetRef.current?.expand();
@@ -75,9 +75,9 @@ export default function StarScreen() {
   const [hasSelectedDate, setHasSelectedDate] = useState(false);
 
   const handleDateChange = (newDate: Date) => {
-    setDate(newDate);
-    console.log('Handle Date Change: '+formattedDate(newDate));
     setHasSelectedDate(true); // Set the flag when the user interacts with the DatePicker
+    setDate(newDate);
+    console.log('Handle Date Change: '+ formattedDate(newDate));
   };
 
   //Format to display the date
@@ -100,22 +100,37 @@ export default function StarScreen() {
   //Using the CRUD methods
   const { favs, setFavs, deleteFav, addFav, numberOfFavs } = useFavs();
   const [userInput, setUserInput] = useState("");
-  const [filteredData, setFilteredData] = useState([]);
+  const [filteredData, setFilteredData] = useState<Starred[]>([]);
 
-  const [data, setData] = useState([]);
+  //Refreshing functions
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // useEffect(() => {
-  //   const updateFavsData = async () => {
-  //     const localData = await favs;
-  //     setData(localData);
-  //   };
+  const handleRefresh = async () => {
+    setIsRefreshing(true); // Show refreshing indicator
+    await refreshFavsScreen();
+    setIsRefreshing(false); // Hide refreshing indicator after fetching
+  };
 
-  // }, []);
+  const refreshFavsScreen = async () => { 
+    try {
+      await favs;
+      setFilteredData(favs); // Update state with refreshed Favs
+    } catch (error) {
+      console.error('Error refreshing favourite:', error);
+    }
+  };
+
+  useEffect(() => {
+    // Fetch or retrieve initial favorite data on component mount
+    refreshFavsScreen();
+  }, []);
+
 
   /* ----------------------------------------- Favourites Handler Filters ----------------------------------------- */
   const filterData = () => {
-    let filteredList = favs.reverse();
-
+    
+    let filteredList = favs;
+    
     // a) Filter by the user input at the search bar
     if(userInput!=''){
       filteredList = filteredList.filter(item => {
@@ -145,14 +160,17 @@ export default function StarScreen() {
 
 
     // c) Filter by Date
+    console.log('Has selected date: '+ hasSelectedDate);
+
     if (hasSelectedDate==true) {
       filteredList = filteredList.filter(item => {
         const itemDate = formattedDate(new Date(item.date));
-        console.log(itemDate);
-        console.log(formattedDate(date));
+        console.log('Item Date: '+itemDate);
+        console.log('Date picker Date: '+ formattedDate(date));
         return itemDate === formattedDate(date);
       });
     }
+    
 
     // d) If there is no user input, no language level selected and no date selected, then we show all the data
     if (!userInput && pressedButtons.length === 0 && !hasSelectedDate) {
@@ -208,8 +226,8 @@ export default function StarScreen() {
     };
 
     /* ----------------------------------------- Navigation to Full Screen ----------------------------------------- */
-
-    const navigation = useNavigation();
+    
+    const navigation = useNavigation<any>();
 
     const handlePressNav = (item: Starred) => {
       navigation.navigate('pages/FullScreen', {
@@ -224,205 +242,209 @@ export default function StarScreen() {
 
   
     return (
-        <SafeAreaView style={styles.container}>
-          {  /* ----------------------------------------- Search Bar ----------------------------------------- */ }
-          <View style={styles.header}>
-            <View style={styles.searchBar}>
+        <FavsContextProvider>
+          <SafeAreaView style={styles.container}>
+            {  /* ----------------------------------------- Search Bar ----------------------------------------- */ }
+            <View style={styles.header}>
+              <View style={styles.searchBar}>
 
-              {/* Search Icon */}
-              <Pressable>
-                <Ionicons name="search-outline" size={30} color="#48cee1"/>
-              </Pressable>
+                {/* Search Icon */}
+                <Pressable>
+                  <Ionicons name="search-outline" size={30} color="#48cee1"/>
+                </Pressable>
 
-              {/* Text Input */}
-              <TextInput 
-                placeholder='Search'
-                value={userInput}
-                onChangeText={ (text) => {
-                      setUserInput(text);
-                    }
-                }
-                style={styles.input} />
+                {/* Text Input */}
+                <TextInput 
+                  placeholder='Search'
+                  value={userInput}
+                  onChangeText={ (text) => {
+                        setUserInput(text);
+                      }
+                  }
+                  style={styles.input} />
 
-              {/* Filters */}
+                {/* Filters */}
+                <Pressable
+                  onPress={() => setUserInput('')}
+                  style={{display: userInput!=''? 'flex': 'none'}}
+                >
+                  <Ionicons name="close-circle" size={25} color="#48cee1"/>
+                </Pressable>
+
+              </View>
+
+              {/* Filters Icon */}
               <Pressable
-                onPress={() => setUserInput('')}
-                style={{display: userInput!=''? 'flex': 'none'}}
+              onPress={() => handleOpenPress()}
+              style={styles.filtersButton}
               >
-                <Ionicons name="close-circle" size={25} color="#48cee1"/>
+                <Ionicons name="options-outline" size={30} color="#ffff"/>
               </Pressable>
 
             </View>
 
-            {/* Filters Icon */}
-            <Pressable
-            onPress={() => handleOpenPress()}
-            style={styles.filtersButton}
-            >
-              <Ionicons name="options-outline" size={30} color="#ffff"/>
-            </Pressable>
 
-          </View>
+            {  /* ----------------------------------------- Favourites List ----------------------------------------- */ }
 
+            <View style={{ height: 620 }}>
+              <FlatList
+                data={filteredData}
+                renderItem={({ item }) => (
 
-          {  /* ----------------------------------------- Favourites List ----------------------------------------- */ }
+                  
+                  <View style={styleFavs.favsContainer}>
 
-          <View style={{ height: 620 }}>
-            <FlatList
-              data={filteredData}
-              renderItem={({ item }) => (
+                    <Text style={styleFavs.dateStyle}>{formattedDate(new Date(item.date))}</Text>
+                      <View style={[{backgroundColor: '#E76262'},{borderRadius:20}]}>
+                        <Swipeable
+                          renderRightActions={() => renderRightView(item.id)}
+                          overshootRight={false}
+                          friction={1}
+                          leftThreshold={30}
+                        >
 
-                
-                <View style={styleFavs.favsContainer}>
-
-                  <Text style={styleFavs.dateStyle}>{formattedDate(new Date(item.date))}</Text>
-                    <View style={[{backgroundColor: '#E76262'},{borderRadius:20}]}>
-                      <Swipeable
-                        renderRightActions={() => renderRightView(item.id)}
-                        overshootRight={false}
-                        friction={1}
-                        leftThreshold={30}
-                      >
-
-                      {/* ----------------------------------------- Favourites Card ----------------------------------------- */}
-                      <Pressable 
-                        style={styleFavs.favsCard}
-                        onLongPress={() => {
-                        console.log('Long Press')
-                        }}
-                        onPress={
-                          () => {
-                            handlePressNav(item)
+                        {/* ----------------------------------------- Favourites Card ----------------------------------------- */}
+                        <Pressable 
+                          style={styleFavs.favsCard}
+                          onLongPress={() => {
+                          console.log('Long Press')
+                          }}
+                          onPress={
+                            () => {
+                              handlePressNav(item)
+                            }
                           }
-                        }
-                      >
-                        
-                        
-                        {/* ----------------------------------------- Original Text ----------------------------------------- */}
-                        <View style={styleFavs.ogText}>
-                          <Image
-                            source={ogImage}
-                            style={{ width: 20, height: 20}}
-                          />
-                          <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>
-                            {item.originalText}
-                          </Text>
-                        </View>
-
-                        <Divider/>
-                        
-                        {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
-
-                        {['easyRead', 'easyLanguage', 'simpleLanguage'].filter(key => item[key as keyof Starred]).map(key => (
-                          <View style={styleFavs.ogText} key={key}>
+                          key={item.id.toString()}
+                        >
+                          
+                          
+                          {/* ----------------------------------------- Original Text ----------------------------------------- */}
+                          <View style={styleFavs.ogText}>
                             <Image
-                              source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
-                              style={{ width: 25, height: 25 }}
+                              source={ogImage}
+                              style={{ width: 20, height: 20}}
                             />
-                            <Text numberOfLines={1} ellipsizeMode="tail" style={[styleFavs.favsText]}>
-                              {item[key as keyof Starred]}
+                            <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>
+                              {item.originalText}
                             </Text>
                           </View>
-                        ))}
 
-                        {/* ----------------------------------------- Arrow Icon ----------------------------------------- */}
-                        <Image
-                          source={arrowImage}
-                          style={ styleFavs.arrow }
-                        />
+                          <Divider/>
+                          
+                          {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
 
-                        {/* End of Favs Card */}
-                      </Pressable>
-                    </Swipeable>
+                          {['easyRead', 'easyLanguage', 'simpleLanguage'].filter(key => item[key as keyof Starred]).map(key => (
+                            <View style={styleFavs.ogText} key={key}>
+                              <Image
+                                source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
+                                style={{ width: 25, height: 25 }}
+                              />
+                              <Text numberOfLines={1} ellipsizeMode="tail" style={[styleFavs.favsText]}>
+                                {item[key as keyof Starred]}
+                              </Text>
+                            </View>
+                          ))}
+
+                          {/* ----------------------------------------- Arrow Icon ----------------------------------------- */}
+                          <Image
+                            source={arrowImage}
+                            style={ styleFavs.arrow }
+                          />
+
+                          {/* End of Favs Card */}
+                        </Pressable>
+                      </Swipeable>
+                    </View>
                   </View>
-                </View>
 
 
-              )}
-              //inverted={true}
-              keyExtractor={(item) => item.id}
-              refreshing={true}
-              ListEmptyComponent={<Text style={styleFavs.emptyListText}>No favourites</Text>} // A display message if there isn't any favourites on the list
-            />
-          </View>
-          
-
-          {  /* ----------------------------------------- Bottom Sheet ----------------------------------------- */}
-
-          <BottomSheet
-            index={-1}
-            ref={sheetRef}
-            snapPoints={snapPoints}
-            enablePanDownToClose={true}
-            onClose={() => setIsOpen(false)}
-            backdropComponent={renderBackdrop}
-            style={styles.bottomSheet}
-          >
-            {/* Headline Text */}
-            <Text style={styles.bottomSheetHeadline}>Filters</Text>
-
-            {/* Close Bottom Sheet Icon */}
-            <Pressable
-              onPress={() => handleClosePress()}
-              style={styles.closeButton}
-            >
-              <Ionicons name="close-circle-outline" size={35} color="#424242"/>
-            </Pressable>
-      
-            <Divider/>
-
-            {  /* ----------------------------------------- Type of Language Section ----------------------------------------- */}
-
-            <Text style={styles.bottomSheetText}>{'\n'}Type of language</Text>
-
-            <View style={styles.languageContainer}>
-              {['easyRead', 'easyLanguage', 'simpleLanguage'].map(key => (
-                  <Pressable
-                    onPress={() => handleButtonPress(key)}
-                    style={({ pressed }) => [styles.languageButtons, pressedButtons.includes(key) && styles.languageButtonsPressed]}
-                  >
-                    <Image
-                      source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
-                      style={{ width: 45, height: 45 }}
-                    />
-                  </Pressable>
-              ))}
-
-            </View>
-
-            {  /* ----------------------------------------- Date Section ----------------------------------------- */}
-
-            <Text style={styles.bottomSheetText}>{'\n'}Date</Text>
-
-            <View style={styles.datePicker} >
-              <DatePicker 
-                date={date}
-                mode="date"
-                onDateChange={handleDateChange}
-                theme={'light'} 
-                // minimumDate={minDate}
-                // maximumDate={new Date()}
+                )}
+                //inverted={true}
+                keyExtractor={(item) => item.id.toString()}
+                refreshing={isRefreshing}
+                onRefresh={handleRefresh}
+                ListEmptyComponent={<Text style={styleFavs.emptyListText}>No favourites</Text>} // A display message if there isn't any favourites on the list
               />
             </View>
+            
 
-            <Divider/>
+            {  /* ----------------------------------------- Bottom Sheet ----------------------------------------- */}
 
-            {  /* ----------------------------------------- Filter Buttons Section ----------------------------------------- */}
-            <View style={styles.buttonsForm}>
-              <Pressable onPress={resetData} style={[styles.buttonFormat, {backgroundColor: '#f55353'}]}>
-                <Text style={styles.buttonsText}>Reset</Text>
+            <BottomSheet
+              index={-1}
+              ref={sheetRef}
+              snapPoints={snapPoints}
+              enablePanDownToClose={true}
+              onClose={() => setIsOpen(false)}
+              backdropComponent={renderBackdrop}
+              style={styles.bottomSheet}
+            >
+              {/* Headline Text */}
+              <Text style={styles.bottomSheetHeadline}>Filters</Text>
+
+              {/* Close Bottom Sheet Icon */}
+              <Pressable
+                onPress={() => handleClosePress()}
+                style={styles.closeButton}
+              >
+                <Ionicons name="close-circle-outline" size={35} color="#424242"/>
               </Pressable>
+        
+              <Divider/>
 
-              <Pressable onPress={() => {filterData(), handleClosePress()}} style={[styles.buttonFormat, {backgroundColor: '#72e88b'}]}>
-                <Text style={styles.buttonsText}>Apply</Text>
-              </Pressable>
+              {  /* ----------------------------------------- Type of Language Section ----------------------------------------- */}
 
-            </View>
+              <Text style={styles.bottomSheetText}>{'\n'}Type of language</Text>
 
-          </BottomSheet>
-          {  /* ----------------------------------------- Bottom Sheet End ----------------------------------------- */ }
+              <View style={styles.languageContainer}>
+                {['easyRead', 'easyLanguage', 'simpleLanguage'].map(key => (
+                    <Pressable
+                      onPress={() => handleButtonPress(key)}
+                      style={({ pressed }) => [styles.languageButtons, pressedButtons.includes(key) && styles.languageButtonsPressed]}
+                    >
+                      <Image
+                        source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
+                        style={{ width: 45, height: 45 }}
+                      />
+                    </Pressable>
+                ))}
 
-        </SafeAreaView>
+              </View>
+
+              {  /* ----------------------------------------- Date Section ----------------------------------------- */}
+
+              <Text style={styles.bottomSheetText}>{'\n'}Date</Text>
+
+              <View style={styles.datePicker} >
+                <DatePicker 
+                  date={date}
+                  mode="date"
+                  onDateChange={handleDateChange}
+                  theme={'light'} 
+                  //minimumDate={minDate}
+                  //maximumDate={new Date()}
+                />
+              </View>
+
+              <Divider/>
+
+              {  /* ----------------------------------------- Filter Buttons Section ----------------------------------------- */}
+              <View style={styles.buttonsForm}>
+                <Pressable onPress={resetData} style={[styles.buttonFormat, {backgroundColor: '#f55353'}]}>
+                  <Text style={styles.buttonsText}>Reset</Text>
+                </Pressable>
+
+                <Pressable onPress={() => {filterData(), handleClosePress()}} style={[styles.buttonFormat, {backgroundColor: '#72e88b'}]}>
+                  <Text style={styles.buttonsText}>Apply</Text>
+                </Pressable>
+
+              </View>
+
+            </BottomSheet>
+            {  /* ----------------------------------------- Bottom Sheet End ----------------------------------------- */ }
+
+          </SafeAreaView>
+        </FavsContextProvider>
       );
 
 }
