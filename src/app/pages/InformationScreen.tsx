@@ -4,19 +4,13 @@ import FeatherIcon from '@expo/vector-icons/Feather';
 import { useNavigation } from '@react-navigation/native';
 import bannerImage from '@assets/idemlogotrans.png';
 import { Stack } from 'expo-router';
+import * as Application from 'expo-application';
 
-const CustomHeaderTitle = () => {
-  return (
-    <View style={{ alignItems: 'center' }}>
-      <Text style={{ fontWeight: 'bold', fontSize: 18 }}>idemMobile</Text>
-      <Text style={{ fontSize: 12 }}>Version 1.0.0</Text>
-    </View>
-  );
-};
 
 const InformationScreen = () => {
   const navigation = useNavigation();
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+  const appVersion =  Application.nativeApplicationVersion;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -28,7 +22,7 @@ const InformationScreen = () => {
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
           <Text style={styles.headerTitle}>idemMobile</Text>
-          <Text style={styles.headerVersion}>Version 1.0.0</Text>
+          <Text style={styles.headerVersion}>Version {appVersion}</Text>
         </View>
         <View style={styles.backButton} />
       </View>
