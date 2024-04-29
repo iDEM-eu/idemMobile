@@ -11,9 +11,9 @@ import {
 import Toast from 'react-native-root-toast';
 import { StatusBar } from 'expo-status-bar';
 import bannerImage from '@assets/bannerlogo.png';
-import a1Image from '@assets/a1.png';
-import a2Image from '@assets/a2.png';
-import b1Image from '@assets/b1.png';
+import a1Image from '@assets/iconLanguages/a1.png';
+import a2Image from '@assets/iconLanguages/a2.png';
+import b1Image from '@assets/iconLanguages/b1.png';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { I18nContext } from '@app/_layout';
@@ -597,14 +597,14 @@ export default function HomeScreen()
               <View style={styles.buttonsAIRow}>
               <CustomButtonComponent
         iconUri={a1ImageUri}
-        title= {i18n?.translate('easyread') || 'Easy'}
+        title= {i18n?.translate('easyread') + '   ' || 'Easy'}
         shadowColor='grey'
         onPress={() =>      simplifyText('a1')
         }
       />
               <CustomButtonComponent
         iconUri={a2ImageUri}
-        title= {i18n?.translate('easylanguage') || 'Easier'}
+        title= {i18n?.translate('easylanguage') + ' ' || 'Easier'}
         shadowColor='grey'
         onPress={() =>      simplifyText('a2')
         }
