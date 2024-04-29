@@ -96,6 +96,10 @@ export default function StarScreen() {
   // Variables to determine the date range
   const [minDate, setMinDate] = useState(new Date()); // Default DATE
 
+  function sortByDate(items: Starred[]): Starred[] {
+    return items.slice().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }
+
 
   /* ----------------------------------------- Favourites Context Provider Variables ----------------------------------------- */
 
@@ -103,6 +107,7 @@ export default function StarScreen() {
   const { favs, setFavs, deleteFav, addFav, numberOfFavs } = useFavs();
   const [userInput, setUserInput] = useState("");
   const [filteredData, setFilteredData] = useState<Starred[]>([]);
+  let favsSorted = sortByDate(favs);
 
   //Refreshing functions
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -116,7 +121,7 @@ export default function StarScreen() {
   const refreshFavsScreen = async () => { 
     try {
       await favs;
-      setFilteredData(favs); // Update state with refreshed Favs
+      setFilteredData(sortByDate(favs)); // Update state with refreshed Favs
     } catch (error) {
       console.error('Error refreshing favourite:', error);
     }
@@ -128,10 +133,12 @@ export default function StarScreen() {
   }, []);
 
 
+
   /* ----------------------------------------- Favourites Handler Filters ----------------------------------------- */
   const filterData = () => {
     
-    let filteredList = favs;
+    let filteredList = favsSorted;
+    console.log('Filtered List: \n'+filteredList);
     
     // a) Filter by the user input at the search bar
     if(userInput!=''){
@@ -176,7 +183,7 @@ export default function StarScreen() {
 
     // d) If there is no user input, no language level selected and no date selected, then we show all the data
     if (!userInput && pressedButtons.length === 0 && !hasSelectedDate) {
-      filteredList = favs;
+      filteredList = favsSorted;
     }
 
     // e) Now we set the filtered data to be used in the FlatList
@@ -203,7 +210,7 @@ export default function StarScreen() {
     setHasSelectedDate(false);
 
     // Reset back to the original data
-    setFilteredData(favs);
+    setFilteredData(favsSorted);
   }
 
   /* ----------------------------------------- Gesture Handler Delete Function ----------------------------------------- */
@@ -291,12 +298,15 @@ export default function StarScreen() {
             <View style={{ height: 620 }}>
               <FlatList
                 data={filteredData}
-                renderItem={({ item }) => (
+                renderItem={({ item, index }) => (
 
                   
                   <View style={styleFavs.favsContainer}>
 
-                    <Text style={styleFavs.dateStyle}>{formattedDate(new Date(item.date))}</Text>
+                    {(index === 0 || formattedDate(new Date(item.date)) !== formattedDate(new Date(filteredData[index-1].date))) && (
+                        <Text style={styleFavs.dateStyle}>{formattedDate(new Date(item.date))}</Text>
+                    )}
+
                       <View style={[{backgroundColor: '#E76262'},{borderRadius:20}]}>
                         <Swipeable
                           renderRightActions={() => renderRightView(item.id)}
@@ -318,6 +328,7 @@ export default function StarScreen() {
                           }
                           key={item.id.toString()}
                         >
+                        
                           
                           
                           {/* ----------------------------------------- Original Text ----------------------------------------- */}
