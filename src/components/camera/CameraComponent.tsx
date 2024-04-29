@@ -77,35 +77,34 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
             photo = {true}
             onError={handleCameraError}
           />
-<View style={cameraStyles.cameraButtonsContainer}>
-  {/* Gallery button to the left */}
-  <Ionicons
-    name="images-outline"
-    onPress={openGallery}
-    size={38}
-    color="white"
-    style={cameraStyles.galleryIcon}
-  />
+          
+          <View style={cameraStyles.cameraButtonsContainer}>
+            {/* Gallery button to the left */}
+            <Ionicons
+              name="images-outline"
+              onPress={openGallery}
+              size={38}
+              color="white"
+              style={cameraStyles.galleryIcon}
+            />
 
-  {/* Central camera button */}
-  <Pressable
-    style={cameraStyles.camButton}
-    onPress={takePicture}
-  />
+            {/* Central camera button */}
+            <Pressable
+              style={cameraStyles.camButton}
+              onPress={takePicture}
+            />
 
-  {/* Flash button to the right */}
-  <Ionicons
-    name={flashMode === 'off' ? "flash-off-outline" : "flash"}
-    onPress={() => setFlashMode((curValue) => curValue === 'off' ? 'on' : 'off')}
-    size={30}
-    color={flashMode === 'off' ? "#f1f1f1" : "rgba(249, 201, 20, 1)"}
-    style={cameraStyles.flashIcon}
-  />
-</View>
-
-
-                    {/* Back to main menu button */}
-                    <View style = {cameraStyles.backToMainMenu}>
+            {/* Flash button to the right */}
+            <Ionicons
+              name={flashMode === 'off' ? "flash-off-outline" : "flash"}
+              onPress={() => setFlashMode((curValue) => curValue === 'off' ? 'on' : 'off')}
+              size={30}
+              color={flashMode === 'off' ? "#f1f1f1" : "rgba(249, 201, 20, 1)"}
+              style={cameraStyles.flashIcon}
+            />
+          </View>
+              {/* Back to main menu button */}
+              <View style = {cameraStyles.backToMainMenu}>
               <Ionicons 
                   name = {"arrow-back-circle-outline"}
                   onPress = {() => {setEnableCamera(false);navigation.goBack();}}
@@ -169,11 +168,13 @@ const cameraStyles = StyleSheet.create({
       position: 'absolute',
       bottom: 0,  // Positioned at the bottom
       width: '100%',  // Full width of the screen
-      height: 90,  // Adjust based on your design preference
+      height: 100,  // Adjust based on your design preference
       flexDirection: 'row',  // Align children in a row
       justifyContent: 'space-between',  // Distribute children evenly
       alignItems: 'center',  // Center items vertically
-      paddingHorizontal: 20,  // Padding on the sides
+      paddingHorizontal: 50,  // Padding on the sides
+      borderColor: 'white',
+      borderTopWidth: 3,
     }, 
     gallery:
     {
@@ -248,7 +249,7 @@ const cameraStyles = StyleSheet.create({
       justifyContent: 'space-between',
       alignItems: 'center',
       borderColor: 'white',
-      borderTopWidth: 4,
+      borderTopWidth: 3,
     },
   
     iconContainer: 
