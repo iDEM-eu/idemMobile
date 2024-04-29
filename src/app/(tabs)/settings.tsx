@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import FeatherIcon from '@expo/vector-icons/Feather';
 import { Link, Stack, router } from 'expo-router';
+import RateApp from '@/components/settings/rateAppComponent';
 
 export default function SettingsScreen() {
   const [form, setForm] = useState({
@@ -155,7 +156,9 @@ export default function SettingsScreen() {
                 size={20} />
             </TouchableOpacity>
 
-            <TouchableOpacity
+            {/* Rate App */}
+            <RateApp></RateApp>
+            {/* <TouchableOpacity
               onPress={() => {
                 // handle onPress
               }}
@@ -172,7 +175,7 @@ export default function SettingsScreen() {
                 color="#C6C6C6"
                 name="chevron-right"
                 size={20} />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
         </ScrollView>
       </View>
