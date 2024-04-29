@@ -2,7 +2,7 @@
 import React, {useMemo, useCallback, useRef, useState, useEffect} from 'react';
 
 /* React Components */
-import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, FlatList, Image, TouchableOpacity, Animated} from 'react-native';
+import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, FlatList, Image, TouchableOpacity, Animated, Dimensions} from 'react-native';
 
 /* Icons */
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
@@ -36,6 +36,8 @@ import FavsContextProvider, { useFavs } from '@context/FavsContextProvider';
 import { Starred } from '@/customTypes/starred';
 
 import { useNavigation } from '@react-navigation/native';
+
+const screenWidth = Dimensions.get('window').width;
 
 export default function StarScreen() {
   /* ----------------------------------------- Bottom Sheet variables ----------------------------------------- */
@@ -471,11 +473,12 @@ const styles = StyleSheet.create({
       borderColor: '#424242',
 
       //Padding
-      paddingVertical: 3,
-      paddingHorizontal: 12,
+      paddingVertical: screenWidth * 0.01,
+      paddingHorizontal: screenWidth * 0.03,
 
       //Margin
-      margin: 10,
+      marginVertical: screenWidth * 0.03,
+      marginHorizontal: screenWidth * 0.02,
 
       width: '80%',
     },
@@ -503,7 +506,9 @@ const styles = StyleSheet.create({
 
     closeButton: {
       position: 'absolute',
-      left: 350,
+      // left: 350,
+      top: screenWidth * 0.04,
+      right: screenWidth * 0.04,
     },
 
     bottomSheetHeadline: {
@@ -568,7 +573,7 @@ const styles = StyleSheet.create({
     },
 
     filtersButton: {
-      padding: 10,
+      padding: screenWidth * 0.03,
       backgroundColor: '#48cee1',
       borderRadius: 10,
       borderWidth: 0.5,
