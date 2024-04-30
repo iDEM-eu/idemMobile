@@ -44,6 +44,7 @@ export default function SettingsScreen() {
             <TouchableOpacity
               onPress={() => {
                 // handle onPress
+                router.push('/pages/LanguageScreen');
               }}
               style={styles.row}>
               <View style={[styles.rowIcon, { backgroundColor: '#fe9400' }]}>
