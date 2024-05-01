@@ -1,5 +1,6 @@
-export default  {
-
-        en: { easyread: 'Easy', easylanguage: 'Easier',simplelanguage:'Easiest','aitextsimplify':' Simplify' },
-
+export default 
+{
+  en: { easyread: 'Easiest', easylanguage: 'Easier', simplelanguage:'Easy', 'aitextsimplify':' Simplify'},
+  // es: { easyread: 'Muy Sencillo', easylanguage: 'Sencillo', simplelanguage:'Fácil', 'aitextsimplify':' Simplificación'},
+  
 }
