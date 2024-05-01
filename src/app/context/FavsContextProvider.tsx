@@ -16,7 +16,7 @@ type FavsContext = {
     favs: Starred[];
     setFavs: React.Dispatch<React.SetStateAction<Starred[]>>;
     deleteFav: (id: string) => void;
-    addFav: (favs: Starred) => Starred | undefined;
+    addFav: (fav: Starred) => void; 
     numberOfFavs: number;
   };
 

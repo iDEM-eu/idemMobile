@@ -5,10 +5,10 @@ PODS:
     - ExpoModulesCore
   - EXApplication (5.8.4):
     - ExpoModulesCore
-  - EXAV (13.10.5):
+  - EXAV (13.10.6):
     - ExpoModulesCore
     - ReactCommon/turbomodule/core
-  - EXConstants (15.4.5):
+  - EXConstants (15.4.6):
     - ExpoModulesCore
   - EXFont (11.10.3):
     - ExpoModulesCore
@@ -18,12 +18,12 @@ PODS:
   - EXJSONUtils (0.12.3)
   - EXManifests (0.13.2):
     - ExpoModulesCore
-  - EXMediaLibrary (15.9.1):
+  - EXMediaLibrary (15.9.2):
     - ExpoModulesCore
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
-  - Expo (50.0.13):
+  - Expo (50.0.17):
     - ExpoModulesCore
   - expo-dev-client (3.3.11):
     - EXManifests
@@ -94,7 +94,7 @@ PODS:
     - React-Core
   - ExpoDocumentPicker (11.10.1):
     - ExpoModulesCore
-  - ExpoFileSystem (16.0.8):
+  - ExpoFileSystem (16.0.9):
     - ExpoModulesCore
   - ExpoHead (3.4.8):
     - ExpoModulesCore
@@ -104,9 +104,9 @@ PODS:
     - ExpoModulesCore
   - ExpoLinearGradient (12.7.2):
     - ExpoModulesCore
-  - ExpoLocalization (14.8.3):
+  - ExpoLocalization (14.8.4):
     - ExpoModulesCore
-  - ExpoModulesCore (1.11.12):
+  - ExpoModulesCore (1.11.13):
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
@@ -1629,26 +1629,26 @@ SPEC CHECKSUMS:
   DoubleConversion: fea03f2699887d960129cc54bba7e52542b6f953
   EASClient: 9e19d42136afdb4cb7073e12084f6ca44c7034d6
   EXApplication: 2a6413fa056ab421f7ebec9ce74841002bbc52e4
-  EXAV: 4f337deb718c1a8379307a6dff76964077703d5d
-  EXConstants: 8ea602f088f7eed42ca89ba8432c401ecf5a079b
+  EXAV: 6601603c5e9052b945c429f32cf22d9a8810a0e5
+  EXConstants: 02c2e37264aa0722752b33bf20d23253e58cddf5
   EXFont: 7ad885024075184b4c1e89010a99860439099a02
   EXImageLoader: 70edf871f713ec63ed13036d524106ce81cc0c06
   EXJSONUtils: 856ee5473f6f3281e8f93ae3b1624d7b34a275d0
   EXManifests: 16bb6eb9eda3afd804eafa9b9dd6945400694239
-  EXMediaLibrary: 50e27aafd80f9b22edee4914034f44a5e9e09d6f
-  Expo: 2d8dfcaedf749e6a6310d07618b79a30fe79dede
+  EXMediaLibrary: 8e0fac3468b55c163b4705981d93c5d1a81d17f2
+  Expo: 9167f62ea1f1ed8aa1021e5c68f2e1c67244ee11
   expo-dev-client: c7706962ad1cbcadbcbe6b029949a84b6f20cf30
   expo-dev-launcher: 51cbc90cecb1b26f07a8762a80bbb6baca5b6121
   expo-dev-menu: 691ea63b6e38ba1d838341a759f7a22323bfeeaf
   expo-dev-menu-interface: 708e09694f1e9d45093e597495221a8c831c1480
   ExpoDocumentPicker: c5f68a37709bb6e4b0f8de750698372677ef44f2
-  ExpoFileSystem: 010832e526c03bfae80569c7c903a03a95e17779
+  ExpoFileSystem: 293e83ef273b3d4f45f2e226a05f4468a28f500e
   ExpoHead: 03214c150442c2baecf3efc715cc5ea11229448e
   ExpoImagePicker: ec58076bea9f4d752caa9c644d1febab1c0328e3
   ExpoKeepAwake: aa130960163e30042bd4d253c610a0e0cc9f1150
   ExpoLinearGradient: 7f13ee7466362dabb30f0e2484d4e1455415b23c
-  ExpoLocalization: f5ad6a8152b53baed6c5ed3fe522c5f117bcac65
-  ExpoModulesCore: 4da018019ca7ff36bba0acf12753924c58e0a42d
+  ExpoLocalization: fc447f42df1cc757fdd359529fde79e7b4a1918c
+  ExpoModulesCore: d4c457ee2b1c7001ed5ada97400c56ff992366bb
   ExpoSecureStore: 0640e26280963f57a84b75e90f75f028e57cd03c
   ExpoSharing: 5c6522f56717ae28e704ed597244d43b6272ae25
   ExpoSpeech: c839b2c0b21a4016246d34d16a30c2dcf9546420

@@ -40,7 +40,7 @@ const SubscriptionScreen: React.FC = () => {
             <Stack.Screen
       options={{
         // https://reactnavigation.org/docs/headers#setting-the-header-title
-        title: 'Subscriptions',
+        title: 'Participation',
         // https://reactnavigation.org/docs/headers#adjusting-header-styles
         headerStyle: { backgroundColor: '#d8e0e5' },
         headerTintColor: '#000',

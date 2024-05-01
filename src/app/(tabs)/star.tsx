@@ -36,6 +36,7 @@ import FavsContextProvider, { useFavs } from '@context/FavsContextProvider';
 import { Starred } from '@/customTypes/starred';
 
 import { useNavigation } from '@react-navigation/native';
+import { Stack } from 'expo-router';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -44,7 +45,7 @@ export default function StarScreen() {
   const sheetRef = useRef<BottomSheet>(null);
   const [isOpen, setIsOpen] = useState(false);
 
-	const snapPoints = useMemo(() => ['90%'], []); //enable pan down to close
+	const snapPoints = useMemo(() => ['100%'], []); //enable pan down to close
 
   // Handle the state of the Bottom Sheet
   const handleOpenPress = () => sheetRef.current?.expand();
@@ -130,7 +131,7 @@ export default function StarScreen() {
   useEffect(() => {
     // Fetch or retrieve initial favorite data on component mount
     refreshFavsScreen();
-  }, []);
+  }, [favs]);
 
 
 
@@ -251,10 +252,23 @@ export default function StarScreen() {
 
   
     return (
-        <FavsContextProvider>
+
           <SafeAreaView style={styles.container}>
             {  /* ----------------------------------------- Search Bar ----------------------------------------- */ }
             <View style={styles.header}>
+            <Stack.Screen
+      options={{
+        // https://reactnavigation.org/docs/headers#setting-the-header-title
+        title: 'Favourites',
+        // https://reactnavigation.org/docs/headers#adjusting-header-styles
+        headerStyle: { backgroundColor: '#d8e0e5' },
+        headerTintColor: '#000',
+        headerTitleStyle: {
+          fontWeight: 'bold',
+        },
+        // https://reactnavigation.org/docs/headers#replacing-the-title-with-a-custom-component
+      }}
+    />
               <View style={styles.searchBar}>
 
                 {/* Search Icon */}
@@ -457,7 +471,6 @@ export default function StarScreen() {
             {  /* ----------------------------------------- Bottom Sheet End ----------------------------------------- */ }
 
           </SafeAreaView>
-        </FavsContextProvider>
       );
 
 }
@@ -466,6 +479,7 @@ export default function StarScreen() {
 const styles = StyleSheet.create({
     container: {
       flex: 1,
+      backgroundColor: '#d8e0e5',
     },
 
   //Container for the Search Bar
@@ -594,6 +608,7 @@ const styles = StyleSheet.create({
     header: {
       flexDirection: 'row',
       alignItems: 'center',
+      backgroundColor:'#d8e0e5'
     },
   
   });

@@ -33,7 +33,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="subscriptions"
         options={{
-          title: 'Subscription',
+          title: 'Participation',
           tabBarIcon: ({ color }) =>< MaterialIcons name="subscriptions" size={28} color={color} />,
         }}
       />
