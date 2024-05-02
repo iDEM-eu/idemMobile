@@ -599,14 +599,15 @@ export default function HomeScreen()
         {/* First Button-Text Pair */}
         <View style={styles.buttonTextContainer}>
           <CustomButtonComponent 
-            iconUri={a1ImageUri} 
+            iconUri={b1ImageUri} 
             shadowColor="grey" 
-            onPress={() => simplifyText('a1')} 
+            onPress={() => simplifyText('b1')} 
           />
           <Text style={styles.buttonAIText}>
-            {i18n?.translate('easyread') || 'Very Easy'}
+            {i18n?.translate('simplelanguage') || 'Easiest'}
           </Text>
         </View>
+
 
         {/* Second Button-Text Pair */}
         <View style={styles.buttonTextContainer}>
@@ -623,12 +624,12 @@ export default function HomeScreen()
         {/* Third Button-Text Pair */}
         <View style={styles.buttonTextContainer}>
           <CustomButtonComponent 
-            iconUri={b1ImageUri} 
+            iconUri={a1ImageUri} 
             shadowColor="grey" 
-            onPress={() => simplifyText('b1')} 
+            onPress={() => simplifyText('a1')} 
           />
           <Text style={styles.buttonAIText}>
-            {i18n?.translate('simplelanguage') || 'Easiest'}
+            {i18n?.translate('easyread') || 'Very Easy'}
           </Text>
         </View>
       </View>

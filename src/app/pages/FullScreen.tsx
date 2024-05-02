@@ -27,6 +27,7 @@ import Constants from 'expo-constants';
 interface OnPageStep {
   title: string;
   description: string;
+  color: string;
 }
 export default function FullScreen() {
   const navigation = useNavigation();
@@ -36,41 +37,46 @@ export default function FullScreen() {
   // Declare an empty array of OnpagingStep objects
   const onpageSteps: OnPageStep[] = [];
 
-  
+
   const { originalText, easyRead, easyLanguage, simpleLanguage } = item;
-  
-    if (typeof item.originalText === 'string' && item.originalText?.length > 0) {
+
+  if (typeof item.originalText === 'string' && item.originalText?.length > 0) {
     // Your logic here
-     console.log("original " + item.originalText );
+    console.log("original " + item.originalText);
     onpageSteps.push({
       title: 'Original Text',
       description: item.originalText,
+      color: '#48cee1'
+    });
+  }
+  if (typeof item.simpleLanguage === 'string' && item.simpleLanguage?.length > 0) {
+    // Your logic here
+    // console.log("<<<simpleLanguage>>> " +item.simpleLanguage );
+    onpageSteps.push({
+      title: 'Easy',
+      description: item.simpleLanguage,
+      color: '#06c193'
+    });
+  }
+  if (typeof item.easyLanguage === 'string' && item.easyLanguage?.length > 0) {
+    // Your logic here
+    //console.log("easyLanguage " +item.easyLanguage );
+    onpageSteps.push({
+      title: 'Easier',
+      description: item.easyLanguage,
+      color: '#f8d481'
     });
   }
   if (typeof item.easyRead === 'string' && item.easyRead?.length > 0) {
     //// Your logic here
     // console.log("easyRead " + item.easyRead );
     onpageSteps.push({
-      title:  'Easy',
+      title: 'Very Easy',
       description: item.easyRead,
+      color: '#f9025c'
     });
   }
-  if (typeof item.easyLanguage === 'string' && item.easyLanguage?.length > 0) {
-    // Your logic here
-     //console.log("easyLanguage " +item.easyLanguage );
-    onpageSteps.push({
-      title:'Easier',
-      description: item.easyLanguage,
-    });
-  }
-  if (typeof item.simpleLanguage === 'string' && item.simpleLanguage?.length > 0) {
-    // Your logic here
-   // console.log("<<<simpleLanguage>>> " +item.simpleLanguage );
-    onpageSteps.push({
-      title: 'Easiest',
-      description: item.simpleLanguage,
-    });
-  }
+
 
   console.log(JSON.stringify(onpageSteps));
   const [isPlaying, setIsPlaying] = useState(false);
@@ -113,7 +119,7 @@ export default function FullScreen() {
 
 
   return (
-    
+
     <SafeAreaView style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
@@ -124,7 +130,9 @@ export default function FullScreen() {
             key={index}
             style={[
               styles.stepIndicator,
-              { backgroundColor: index === screenIndex ? '#48cee1' : 'grey' },
+              {
+                backgroundColor: index === screenIndex ? data.color : 'grey',
+              },
             ]}
           />
         ))}
@@ -137,27 +145,27 @@ export default function FullScreen() {
           <Animated.Text
             entering={SlideInRight.delay(50)}
             exiting={SlideOutLeft}
-            style={styles.title}
+            style={[styles.title, { color: data.color }]}
           >
             {data.title}
           </Animated.Text>
           <ScrollView style={styles.scrollView} contentContainerStyle={{ flexGrow: 1 }}>
 
-          <HighlightSpeech
-        text={data.description}
-        isPlaying={isPlaying}
-        onStart={() => setIsPlaying(true)}
-        onStop={() => setIsPlaying(false)}
-        textStyle={styles.description}
-        highlightStyle={{ backgroundColor: '#48cee1', fontFamily: 'InterSemi' }}
-        scroll={false}
-      />
-      </ScrollView>
+            <HighlightSpeech
+              text={data.description}
+              isPlaying={isPlaying}
+              onStart={() => setIsPlaying(true)}
+              onStop={() => setIsPlaying(false)}
+              textStyle={styles.description}
+              highlightStyle={{ backgroundColor: '#48cee1', fontFamily: 'InterSemi' }}
+              scroll={false}
+            />
+          </ScrollView>
           <LinearGradient
-        colors={['rgba(216,224,229, 0.7)', 'rgba(72, 206, 225, 0.4)']}  // Gradient colors with opacity
-        start={{ x: 0, y: 0 }}  // Gradient starts at the top
-        end={{ x: 0, y: 1 }}    // Gradient ends at the bottom
-        style={styles.footer}>
+            colors={['rgba(216,224,229, 0.7)', 'rgba(72, 206, 225, 0.4)']}  // Gradient colors with opacity
+            start={{ x: 0, y: 0 }}  // Gradient starts at the top
+            end={{ x: 0, y: 1 }}    // Gradient ends at the bottom
+            style={styles.footer}>
             <View style={styles.buttonsRow}>
               <Pressable onPress={() => {
                 endOnpaging();
@@ -165,14 +173,14 @@ export default function FullScreen() {
                 <MaterialCommunityIcons name="message-arrow-left-outline" size={48} color="#48cee1" />
               </Pressable>
               <Pressable onPress={togglePlay}>
-        {isPlaying ? (
-          <FontAwesome5 name="stop-circle" size={48} color="#48cee1" />
-        ) : (
-          <FontAwesome5 name="play-circle" size={48} color="#48cee1" />
-        )}
-      </Pressable>
+                {isPlaying ? (
+                  <FontAwesome5 name="stop-circle" size={48} color="#48cee1" />
+                ) : (
+                  <FontAwesome5 name="play-circle" size={48} color="#48cee1" />
+                )}
+              </Pressable>
             </View>
-            </LinearGradient>
+          </LinearGradient>
         </View>
       </GestureDetector>
     </SafeAreaView>
@@ -204,8 +212,8 @@ const styles = StyleSheet.create({
     fontFamily: 'InterBlack',
     letterSpacing: 1.1,
     marginVertical: 10,
-    paddingBottom:10,
-    textAlign: 'center', 
+    paddingBottom: 10,
+    textAlign: 'center',
     textDecorationLine: 'underline'  // Adds an underline to the text
   },
   description: {
