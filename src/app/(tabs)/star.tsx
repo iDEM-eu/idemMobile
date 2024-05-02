@@ -147,9 +147,9 @@ export default function StarScreen() {
         // Combine all text fields into a single string
         const allText = [
           item.originalText,
-          item.easyRead,
+          item.simpleLanguage,
           item.easyLanguage,
-          item.simpleLanguage
+          item.easyRead
         ].join(' ').toLowerCase();
   
         // Check if the combined text contains the user input
@@ -242,9 +242,10 @@ export default function StarScreen() {
     const handlePressNav = (item: Starred) => {
       navigation.navigate('pages/FullScreen', {
         originalText: item?.originalText,
-        easyRead: item?.easyRead,
-        easyLanguage: item?.easyLanguage,
         simpleLanguage: item?.simpleLanguage,
+        easyLanguage: item?.easyLanguage,
+        easyRead: item?.easyRead,
+
       });
     };
 
@@ -360,7 +361,7 @@ export default function StarScreen() {
                           
                           {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
 
-                          {['easyRead', 'easyLanguage', 'simpleLanguage'].filter(key => item[key as keyof Starred]).map(key => (
+                          {['simpleLanguage', 'easyLanguage', 'easyRead'].filter(key => item[key as keyof Starred]).map(key => (
                             <View style={styleFavs.ogText} key={key}>
                               <Image
                                 source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
