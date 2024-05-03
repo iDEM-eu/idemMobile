@@ -9,7 +9,12 @@
     "web": "expo start --web"
   },
   "dependencies": {
+<<<<<<< HEAD
     "@apollo/client": "^3.10.1",
+=======
+    "@apollo/client": "^3.9.11",
+    "@clerk/clerk-expo": "^1.0.2",
+>>>>>>> main
     "@expo-google-fonts/amatic-sc": "^0.2.3",
     "@expo-google-fonts/inter": "^0.2.3",
     "@gorhom/bottom-sheet": "^4.6.1",
@@ -18,11 +23,18 @@
     "@react-native-voice/voice": "^3.2.4",
     "@types/react": "^18.2.79",
     "axios": "^1.6.8",
+<<<<<<< HEAD
     "check": "^1.0.0",
     "expo": "^50.0.17",
     "expo-application": "~5.8.4",
     "expo-av": "^13.10.6",
     "expo-constants": "^15.4.6",
+=======
+    "expo": "~50.0.13",
+    "expo-application": "~5.8.4",
+    "expo-av": "~13.10.5",
+    "expo-constants": "~15.4.5",
+>>>>>>> main
     "expo-dev-client": "^3.3.11",
     "expo-document-picker": "~11.10.1",
     "expo-font": "~11.10.3",
@@ -54,8 +66,13 @@
     "react-native-svg": "14.1.0",
     "react-native-uuid": "^2.0.2",
     "react-native-vision-camera": "^3.9.2",
+<<<<<<< HEAD
     "react-native-web": "^0.19.11",
     "typescript": "^5.4.5",
+=======
+    "react-native-web": "~0.19.6",
+    "typescript": "^5.3.0",
+>>>>>>> main
     "uuidv4": "^6.2.13"
   },
   "devDependencies": {
