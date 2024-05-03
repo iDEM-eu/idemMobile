@@ -11,7 +11,7 @@ const InformationScreen = () => {
   const navigation = useNavigation();
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const appVersion =  Application.nativeApplicationVersion;
-
+  const buildVersion = Application.nativeBuildVersion;
   return (
     <SafeAreaView style={styles.container}>
     <Stack.Screen options={{ headerShown: false }} />
@@ -22,7 +22,7 @@ const InformationScreen = () => {
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
           <Text style={styles.headerTitle}>idemMobile</Text>
-          <Text style={styles.headerVersion}>Version {appVersion}</Text>
+          <Text style={styles.headerVersion}>Version {appVersion}_{buildVersion}</Text>
         </View>
         <View style={styles.backButton} />
       </View>
