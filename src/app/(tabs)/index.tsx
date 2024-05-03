@@ -594,31 +594,47 @@ export default function HomeScreen()
             <View style={styles.buttonToolbar}>
 
               {/* Row of Buttons */}
+              <View style={styles.buttonToolbar}>
+      <View style={styles.buttonsAIRow}>
+        {/* First Button-Text Pair */}
+        <View style={styles.buttonTextContainer}>
+          <CustomButtonComponent 
+            iconUri={b1ImageUri} 
+            shadowColor="grey" 
+            onPress={() => simplifyText('b1')} 
+          />
+          <Text style={styles.buttonAIText}>
+            {i18n?.translate('simplelanguage') || 'Easiest'}
+          </Text>
+        </View>
 
-              <View style={styles.buttonsAIRow}>
-              <CustomButtonComponent
-        iconUri={a1ImageUri}
-        title= { '' + i18n?.translate('easyread')  + '     '|| 'Easy'}
-        shadowColor='grey'
-        onPress={() =>      simplifyText('a1')
-        }
-      />
-              <CustomButtonComponent
-        iconUri={a2ImageUri}
-        title= { ' ' + i18n?.translate('easylanguage') + ' ' || 'Easier' }
-        shadowColor='grey'
-        onPress={() =>      simplifyText('a2')
-        }
-      />
-                    <CustomButtonComponent
-        iconUri={b1ImageUri}
-        title= {i18n?.translate('simplelanguage') || 'Easiest'}
-        shadowColor='grey'
-        onPress={() =>      simplifyText('b1')
-        }
-      />
 
-              </View>
+        {/* Second Button-Text Pair */}
+        <View style={styles.buttonTextContainer}>
+          <CustomButtonComponent 
+            iconUri={a2ImageUri} 
+            shadowColor="grey" 
+            onPress={() => simplifyText('a2')} 
+          />
+          <Text style={styles.buttonAIText}>
+            {' ' + (i18n?.translate('easylanguage') || 'Easier') + ' '}
+          </Text>
+        </View>
+
+        {/* Third Button-Text Pair */}
+        <View style={styles.buttonTextContainer}>
+          <CustomButtonComponent 
+            iconUri={a1ImageUri} 
+            shadowColor="grey" 
+            onPress={() => simplifyText('a1')} 
+          />
+          <Text style={styles.buttonAIText}>
+            {i18n?.translate('easyread') || 'Very Easy'}
+          </Text>
+        </View>
+      </View>
+    </View>
+
             </View>
 
           </DismissKeyboard>
@@ -702,6 +718,7 @@ const styles = StyleSheet.create({
   pageContent: {
     padding: 20,
     flex: 1,
+
   },
   title: {
     color: '#000',
@@ -859,6 +876,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#d8e0e5', // Optional: Semi-transparent background for the button row
     paddingTop: 10, // Padding around buttons for aesthetics
     borderRadius: 20,
+  },
+  buttonTextContainer: {
+    alignItems: 'center', // Center both button and text vertically
+  },
+  buttonAIText: {
+    fontSize: 14,
+    paddingTop: 0, // Padding around buttons for aesthetics
+    fontFamily: 'InterSemi',
+    textAlign: 'center',
+    color: 'white', // Text color contrast with button background
   },
   iconTextai: {
     color: '#fff', // Text color contrast with button background
