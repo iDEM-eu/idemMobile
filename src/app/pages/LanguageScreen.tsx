@@ -1,24 +1,67 @@
-import React from 'react';
-import LanguageItem from '../../components/settings/languageItemComponent';
-import { View, FlatList, StyleSheet, Text, ActivityIndicator } from 'react-native';
 import { Stack } from 'expo-router';
 import { useFonts } from 'expo-font';
+import { useEffect, useState } from 'react';
+import { View, FlatList, StyleSheet, Text, ActivityIndicator } from 'react-native';
+import LanguageItem from '@components/settings/languageItemComponent';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const languages = [
   { id: 'en', value: 'en', label: 'English', flag: require('@assets/flags/en.png') },
   { id: 'es', value: 'es', label: 'Español', flag: require('@assets/flags/es.png') },
   { id: 'ca', value: 'ca', label: 'Català', flag: require('@assets/flags/ca.png') },
-  { id: 'it', value: 'it', label: 'Italian', flag: require('@assets/flags/it.png') },
+  { id: 'it', value: 'it', label: 'Italiano', flag: require('@assets/flags/it.png') },
   { id: 'de', value: 'de', label: 'Deutsch', flag: require('@assets/flags/de.png') },
 ];
 
 const LanguageScreen = () => {
+  const [selectedDefaultLanguage, setSelectedDefaultLanguage] = useState('');
+  const [selectedInputLanguage, setSelectedInputLanguage] = useState('');
+  const [selectedOutputLanguage, setSelectedOutputLanguage] = useState('');
+  const [loadedLanguages, setLoadedLanguages] = useState(false);
 
-    const [loaded] = useFonts({
-      'Archivo-Regular': require('@assets/fonts/Archivo-Regular.ttf')
-    });
-  
-    if (!loaded) {return <ActivityIndicator/>;}
+  useEffect(() => 
+  {
+    const loadData = async () => 
+    {
+      try 
+      {
+        const defaultLanguage = await AsyncStorage.getItem('selectedDefaultLanguage') || '';
+        const inputLanguage = await AsyncStorage.getItem('selectedInputLanguage') || ''; 
+        const outputLanguage = await AsyncStorage.getItem('selectedOutputLanguage') || '';
+        setSelectedDefaultLanguage(defaultLanguage);
+        setSelectedInputLanguage(inputLanguage);
+        setSelectedOutputLanguage(outputLanguage);
+        setLoadedLanguages(true);
+      } 
+      
+      catch (error) {console.error('Error loading data:', error);}
+    };
+    loadData();
+  }, []);
+
+  const saveData = async () => 
+  {
+    try 
+    {
+      await AsyncStorage.setItem('selectedDefaultLanguage', selectedDefaultLanguage);
+      await AsyncStorage.setItem('selectedInputLanguage', selectedInputLanguage);
+      await AsyncStorage.setItem('selectedOutputLanguage', selectedOutputLanguage);
+    } 
+    
+    catch (error) {console.error('Error saving data:', error);}
+  };
+
+  useEffect(() => {
+    saveData();
+  }, [selectedDefaultLanguage, selectedInputLanguage, selectedOutputLanguage]);
+
+  const [loadedFonts] = useFonts({
+    'Archivo-Regular': require('@assets/fonts/Archivo-Regular.ttf')
+  });
+
+  if (!loadedFonts || !loadedLanguages) {
+    return <ActivityIndicator/>;
+  }
   
   return (
     <View style={styles.container}>
@@ -26,13 +69,14 @@ const LanguageScreen = () => {
       options={{
         title: 'Language Settings',
         headerStyle: { backgroundColor: '#d8e0e5'}, // #fff4e5 -> Blanched Almond
-        headerTitleAlign: 'center'
+        headerTitleAlign: 'center',
+        // headerShown: false
       }}/>
 
       <Text style={styles.titleDefaultAppLanguage}>Default Language</Text>
       <FlatList
         data={languages}
-        renderItem={({ item }) => <LanguageItem language={item} />}
+        renderItem={({ item }) => <LanguageItem language={item} isSelected={selectedDefaultLanguage === item.id} onSelect={() => setSelectedDefaultLanguage(item.id)} />}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.flatListDefaultAppLanguage}
       />
@@ -40,7 +84,7 @@ const LanguageScreen = () => {
       <Text style={styles.titleChangeLanguages}>Input Language ⬅️</Text>
       <FlatList
         data={languages}
-        renderItem={({ item }) => <LanguageItem language={item} />}
+        renderItem={({ item }) => <LanguageItem language={item} isSelected={selectedInputLanguage === item.id} onSelect={() => setSelectedInputLanguage(item.id)} />}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.flatListChangeLanguages}
         horizontal={true}
@@ -49,7 +93,7 @@ const LanguageScreen = () => {
       <Text style={styles.titleChangeLanguages}>Output Language ➡️</Text>
       <FlatList
         data={languages}
-        renderItem={({ item }) => <LanguageItem language={item} />}
+        renderItem={({ item }) => <LanguageItem language={item} isSelected={selectedOutputLanguage === item.id} onSelect={() => setSelectedOutputLanguage(item.id)} />}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.flatListChangeLanguages}
         horizontal={true}

@@ -1,24 +1,47 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
 
-const LanguageItem = ({ language }) => {
+const LanguageItem = ({ language, isSelected, onSelect } : {language: any, isSelected: any, onSelect: any}) => {
   return (
-    <View style={styles.container}>
+    <Pressable
+      onPress={onSelect}
+      style={({ pressed }) => [
+        styles.container,
+        isSelected && styles.selectedContainer,
+        pressed && { backgroundColor: 'lightgrey' }, 
+      ]}
+    >
       <View style={styles.background}>
         <Image source={language.flag} style={styles.flag} />
         <Text style={styles.label}>{language.label}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    width: 100,
+    width: 95,
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 5,
-    marginHorizontal: 0,
+    marginHorizontal: 3,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    borderWidth: 0.5,
+    borderColor: 'black',
+    shadowColor: 'black',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+
+  selectedContainer: {
+    backgroundColor: 'blanchedalmond',
   },
 
   background: {
@@ -26,35 +49,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 10,
     paddingHorizontal: 20,
-    borderRadius: 10,
-    borderWidth: 0.5,
-    borderColor: 'black',
-    backgroundColor: 'white',
-    shadowColor: 'black', 
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25, 
-    shadowRadius: 3.84, 
-    elevation: 5, 
   },
 
   flag: {
     width: 40,
     height: 40,
     marginBottom: 10,
-    borderRadius: 20, 
+    borderRadius: 20,
     borderWidth: 1.5,
     borderColor: 'black',
-    shadowColor: 'black', 
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25, 
-    shadowRadius: 3.84, 
-    elevation: 5, 
   },
 
   label: {
