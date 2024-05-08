@@ -34,7 +34,7 @@ export default function TabLayout() {
         name="subscriptions"
         options={{
           title: 'Participate',
-          tabBarIcon: ({ color }) =>< FontAwesome name="paper-plane" size={28} color={color} />,
+          tabBarIcon: ({ color }) =>< FontAwesome name="paper-plane" size={25} color={color} />,
         }}
       />
     </Tabs>
