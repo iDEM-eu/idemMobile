@@ -97,7 +97,7 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
             {/* Flash button to the right */}
             <Ionicons
               name={flashMode === 'off' ? "flash-off-outline" : "flash"}
-              onPress={() => setFlashMode((curValue) => curValue === 'off' ? 'on' : 'off')}
+              onPress={() => setFlashMode((curValue: string) => curValue === 'off' ? 'on' : 'off')}
               size={30}
               color={flashMode === 'off' ? "#f1f1f1" : "rgba(249, 201, 20, 1)"}
               style={cameraStyles.flashIcon}
