@@ -75,7 +75,7 @@ export default function SettingsScreen() {
                 value={form.darkMode} />
             </View>
 
-            <TouchableOpacity
+            {/* <TouchableOpacity
               onPress={() => {
                 // handle onPress
               }}
@@ -95,7 +95,7 @@ export default function SettingsScreen() {
                 color="#C6C6C6"
                 name="chevron-right"
                 size={20} />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
 
           <View style={styles.section}>
