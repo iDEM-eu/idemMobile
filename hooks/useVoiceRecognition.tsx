@@ -1,116 +1,81 @@
-import { useState, useEffect, useCallback } from "react";
-import Voice, { SpeechErrorEvent, SpeechResultsEvent } from "@react-native-voice/voice";
-import { LogBox, Platform } from "react-native";
-
-interface IState {
-  results: string[];
-  partialResults: string[];
-  isRecording: boolean;
-}
+import { useState, useEffect, useCallback, useRef } from "react";
+import Voice from "@react-native-voice/voice";
 
 export const useVoiceRecognition = () => {
- // LogBox.ignoreLogs(['new NativeEventEmitter()']); // Ignore log notification by message
-  const [voicestate, setVoiceState] = useState<IState>({
-    results: [],
-    partialResults: [],
-    isRecording: false,
-  });
-  const resetState = useCallback(() => {
-    setVoiceState({
-      results: [],
-      partialResults: [],
-      isRecording: false,
+    const [voicestate, setVoiceState] = useState({
+        results: [],
+        partialResults: [],
+        isRecording: false,
     });
-  }, [setVoiceState]);
-  const onSpeechStart = useCallback(() => {
-    console.log("Speech has started");
-    setVoiceState(prevState => ({ ...prevState, isRecording: true }));
-  }, []);
-  
+    const stopInitiated = useRef(false); // Tracks if stop was manually initiated
 
-  
-  const onSpeechResults = useCallback((e: SpeechResultsEvent) => {
+    const onSpeechStart = useCallback(() => {
+        setVoiceState(prevState => ({ ...prevState, isRecording: true }));
+        stopInitiated.current = false; // Reset on new speech start
+    }, []);
 
-    console.log("Final results: ", e.value);
-    if(Platform.OS === "ios"){
+    const onSpeechResults = useCallback((e) => {
+        setVoiceState(prevState => ({
+            ...prevState,
+            results: e.value ?? [],
+        }));
+    }, []);
 
-      setVoiceState(prevState => ({
-        ...prevState,
-        results: e.value ?? [],
-        // Remove setting `isRecording` to false here
-      }));
-    }
-    else if(Platform.OS === "android"){
-      setVoiceState(prevState => ({
-        ...prevState,
-        results: e.value ?? [], isRecording: false
-        // Remove setting `isRecording` to false here
-      }));
-    }else{
-      setVoiceState(prevState => ({
-        ...prevState,
-        results: e.value ?? [] ,isRecording: false
-        // Remove setting `isRecording` to false here
-      }));
-    }
+    const onSpeechEnd = useCallback(() => {
+        if (!stopInitiated.current) {
+            setVoiceState(prevState => ({ ...prevState, isRecording: false }));
+        }
+    }, []);
 
-  }, []);
-  
-  const onSpeechEnd = useCallback(() => {
-    console.log("Speech has ended");
-    setVoiceState(prevState => ({ ...prevState, isRecording: false }));
-  }, []);
-  
-  const onSpeechPartialResults = useCallback((e: SpeechResultsEvent) => {
-    console.log("Partial results: ", e.value);
-    setVoiceState(prevState => ({
-      ...prevState,
-      partialResults: e.value ?? []
-      // Ensure `isRecording` remains true as speech is still ongoing
-    }));
-  }, []);
+    const onSpeechPartialResults = useCallback((e) => {
+        setVoiceState(prevState => ({
+            ...prevState,
+            partialResults: e.value ?? [],
+        }));
+    }, []);
 
-  const onSpeechError = useCallback((e: SpeechErrorEvent) => {
-   // console.error("onSpeechError", e.error);
-    setVoiceState(prevState => ({ ...prevState, isRecording: false }));
-  }, []);
-  useEffect(() => {
-   // LogBox.ignoreLogs(['new NativeEventEmitter()']); // Ignore log notification by message
-  }, []);
-  useEffect(() => {
-  //  LogBox.ignoreLogs(['new NativeEventEmitter']); // Ignore log notification by message
-    Voice.onSpeechStart = onSpeechStart;
-    Voice.onSpeechResults = onSpeechResults;
-    Voice.onSpeechPartialResults = onSpeechPartialResults;
-    Voice.onSpeechEnd = onSpeechEnd;
-    Voice.onSpeechError = onSpeechError;
+    const onSpeechError = useCallback((e) => {
+        console.error("onSpeechError", e.error);
+        if (e.error.code === '7' && !stopInitiated.current) {
+            console.log("Restarting recognition due to no match.");
+            startRecognizing();
+        }
+        setVoiceState(prevState => ({ ...prevState, isRecording: false }));
+    }, [startRecognizing]);
 
-    return () => {
-      Voice.destroy().then(Voice.removeAllListeners);
+    useEffect(() => {
+        Voice.onSpeechStart = onSpeechStart;
+        Voice.onSpeechResults = onSpeechResults;
+        Voice.onSpeechPartialResults = onSpeechPartialResults;
+        Voice.onSpeechEnd = onSpeechEnd;
+        Voice.onSpeechError = onSpeechError;
+
+        return () => {
+            Voice.destroy().then(Voice.removeAllListeners);
+        };
+    }, [onSpeechStart, onSpeechResults, onSpeechPartialResults, onSpeechEnd, onSpeechError]);
+
+    const startRecognizing = useCallback(async () => {
+        stopInitiated.current = false; // Ensure flag is reset when starting
+        try {
+            await Voice.start("en-US");
+        } catch (e) {
+            console.error("startRecognizing error", e);
+        }
+    }, []);
+
+    const stopRecognizing = useCallback(async () => {
+        stopInitiated.current = true; // Set flag on manual stop
+        try {
+            await Voice.stop();
+        } catch (e) {
+            console.error("stopRecognizing error", e);
+        }
+    }, []);
+
+    return {
+        voicestate,
+        startRecognizing,
+        stopRecognizing,
     };
-  }, [onSpeechStart, onSpeechResults, onSpeechPartialResults, onSpeechEnd, onSpeechError]);
-
-  const startRecognizing = useCallback(async () => {
-   resetState();
-    try {
-      console.log("startRecognizing ");
-      await Voice.start("en-US");
-    } catch (e) {
-      console.error("startRecognizing error", e);
-    }
-  }, []);
-
-  const stopRecognizing = useCallback(async () => {
-    try {
-      await Voice.stop();
-    } catch (e) {
-      console.error("stopRecognizing error", e);
-    }
-  }, []);
-
-  return {
-    voicestate,
-    startRecognizing,
-    stopRecognizing,
-  };
 };

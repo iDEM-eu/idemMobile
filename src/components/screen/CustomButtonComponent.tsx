@@ -32,9 +32,9 @@ const styles = StyleSheet.create({
   buttonContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: 55,
-    height: 55,
-    borderRadius: 35, // Ensures a circular shape
+    width: 60,
+    height: 60,
+    borderRadius: 38, // Ensures a circular shape
 
     // iOS shadow properties
     shadowColor: '#48cee1',
