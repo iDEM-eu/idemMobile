@@ -22,7 +22,7 @@ const InformationScreen = () => {
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
           <Text style={styles.headerTitle}>idemMobile</Text>
-          <Text style={styles.headerVersion}>Version {appVersion}_{buildVersion}</Text>
+          <Text style={styles.headerVersion}>Version {appVersion} Build {buildVersion}</Text>
         </View>
         <View style={styles.backButton} />
       </View>

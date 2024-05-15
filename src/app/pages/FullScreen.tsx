@@ -34,45 +34,58 @@ export default function FullScreen() {
   const router = useRouter();
   const item = useLocalSearchParams();
   const i18n = useContext(I18nContext);
+  
   // Declare an empty array of OnpagingStep objects
   const onpageSteps: OnPageStep[] = [];
 
-
-  const { originalText, easyRead, easyLanguage, simpleLanguage } = item;
-
-  if (typeof item.originalText === 'string' && item.originalText?.length > 0) {
+  console.log("Complete item:", item);
+    // Logs to see what you receive exactly
+    console.log("Received originalText:", item.originalText);
+    console.log("Received easyRead:", item.easyRead);
+    console.log("Received easyLanguage:", item.easyLanguage);
+    console.log("Received simpleLanguage:", item.simpleLanguage);
+ // const { originalText, easyRead, easyLanguage, simpleLanguage } = item;
+   const originalText = JSON.parse(item.originalText).text;
+   const simpleLanguage = JSON.parse(item.simpleLanguage).text;
+   const easyLanguage = JSON.parse(item.easyLanguage).text;
+   const easyRead = JSON.parse(item.easyRead).text;
+   console.log(originalText);
+   console.log(simpleLanguage);
+   console.log(easyLanguage);
+   console.log(easyRead);
+  if (typeof originalText === 'string' && originalText.length > 0) {
     // Your logic here
     console.log("original " + item.originalText);
     onpageSteps.push({
       title: 'Original Text',
-      description: item.originalText,
+      description: originalText,
       color: '#48cee1'
     });
   }
-  if (typeof item.simpleLanguage === 'string' && item.simpleLanguage?.length > 0) {
+  if (typeof simpleLanguage === 'string' && simpleLanguage.length > 0) {
     // Your logic here
     // console.log("<<<simpleLanguage>>> " +item.simpleLanguage );
     onpageSteps.push({
       title: 'Easy',
-      description: item.simpleLanguage,
+      description: simpleLanguage,
       color: '#06c193'
     });
   }
-  if (typeof item.easyLanguage === 'string' && item.easyLanguage?.length > 0) {
+  if (typeof easyLanguage === 'string' && easyLanguage.length > 0) {
     // Your logic here
     //console.log("easyLanguage " +item.easyLanguage );
     onpageSteps.push({
       title: 'Easier',
-      description: item.easyLanguage,
+      description: easyLanguage,
       color: '#f8d481'
     });
   }
-  if (typeof item.easyRead === 'string' && item.easyRead?.length > 0) {
+  if (typeof easyRead === 'string' && easyRead.length > 0) {
     //// Your logic here
     // console.log("easyRead " + item.easyRead );
     onpageSteps.push({
       title: 'Very Easy',
-      description: item.easyRead,
+      description: easyRead,
       color: '#f9025c'
     });
   }

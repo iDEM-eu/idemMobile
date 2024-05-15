@@ -42,9 +42,11 @@ export const useCameraOCR = () => {
  
     
     useEffect(() => {
+
         const recognizeTextMethod = async () => {
             if (imageSource && imageSource.length > 0) { // Check if imageSource is not null and has content
                 try {
+                    setRecognisedText('');
                     setRecognise(true);
                     const resultFromUri = await TextRecognition.recognize(imageSource);
                     setRecognisedText(resultFromUri.text);
@@ -56,6 +58,8 @@ export const useCameraOCR = () => {
                     setEnableCamera(false);
                     setRecognise(false);
                 }
+            }else{
+                console.log("NO IMAGE SOURCE");
             }
         };
     
