@@ -255,7 +255,8 @@ const handleWebViewMessage = useCallback((event) => {
       clearTimeout(selectionTimer);
       setSelectionTimer(null);
   }
-    console.log("Navigating to:", navState.url);
+   console.log(JSON.stringify(navState));
+    console.log("Navigating to:", navState.url + " loading State " + navState.loading);
    setCanGoBack(navState.canGoBack);
     setUrl(navState.url); // Update URL state if needed
     setIsLoading(navState.loading);
