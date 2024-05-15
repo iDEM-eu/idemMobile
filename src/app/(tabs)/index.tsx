@@ -31,6 +31,7 @@ import { Animated, Dimensions } from 'react-native';
 import HighlightSpeech from '@/components/speech/HighlightSpeech';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
+import AnimatedProgressBar from '@/components/progressBar/ProgressBar';
 
 
 
@@ -43,35 +44,31 @@ Audio.setAudioModeAsync({
   playThroughEarpieceAndroid: false,
 });
 
-export default function HomeScreen() 
-{
+export default function HomeScreen() {
   const screenWidth = Dimensions.get('window').width;
   const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
-  const { openGallery,resetPhotoPath, resetImageSource, recognisedText,showCamera,setEnableCamera,isRecognising } = useCamera();
+  const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
 
-  const { capitostate, capitoSimplify } = useCapitoService();
-  const { addFav,numberOfFavs } = useFavs();
+  const { capitostate, capitoSimplify, capitoAssistanceAnalysis, capitoAssistanceLexicon, capitoAssistanceScores, capitoAssistanceTokens } = useCapitoService();
+  const { addFav, numberOfFavs } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
+  const [a1Score, seta1Score] = useState(0);
+  const [a2Score, seta2Score] = useState(0);
+  const [b1Score, setb1Score] = useState(0);
+  const [ttlScore, setttlScore] = useState(0);
 
-  useEffect(() => {
-    console.log("home "  + "show " + showCamera);
-   }, [showCamera]); // Dependency array, ensures effect runs when imageSource changes
 
-  const toggleCamera = () => 
-  {
-    console.log("Toggle " + showCamera);
+
+  const toggleCamera = () => {
     resetImageSource();
     resetPhotoPath();
     setEnableCamera(!showCamera);
     router.push('/pages/CameraScreen'); // Navigate to InformationScreen
   };
 
-  useEffect(() => {
-    console.log("state OCR " +showCamera);
-  }, [showCamera]); // Depend on results and setText function
 
   useEffect(() => {
-    console.log("state Favs " +numberOfFavs);
+    console.log("state Favs " + numberOfFavs);
   }, [numberOfFavs]); // Depend on results and setText function
 
   const [showSize, SetSize] = useState(false);
@@ -105,140 +102,120 @@ export default function HomeScreen()
   const [overlayVisible, setOverlayVisible] = useState(true);
 
   const inputRef = useRef<TextInput>(null);
-  
+
   //Share button
-  const onShare = async () => 
-  {
-    try 
-    {
+  const onShare = async () => {
+    try {
       const result = await Share.share({
         message: ('Simplified text from iDEM Mobile: ' + '\n' + text),
       });
     }
 
-    catch (error: any) {console.error(error.message);}
+    catch (error: any) { console.error(error.message); }
   }
 
-//   const openFileManager = async () => {
-//     const result = await DocumentPicker.getDocumentAsync({
-//         type: "application/*", // application/pdf for only PDF, asterisk for PDF, DOC and DOCX, "image/*" for images too
-//         multiple: false,
-//     });        
-//     if (!result.canceled && result.assets && result.assets.length > 0) {
-//         // handle document
-//     }
-// };
-
-  const simplifyText = async (proficiency: string) => 
-  {
-    if (!text.trim()) 
-    {
-      let toast = Toast.show('Must provide input text.', {
-        duration: Toast.durations.SHORT,
-      });
-
+  //   const openFileManager = async () => {
+  //     const result = await DocumentPicker.getDocumentAsync({
+  //         type: "application/*", // application/pdf for only PDF, asterisk for PDF, DOC and DOCX, "image/*" for images too
+  //         multiple: false,
+  //     });        
+  //     if (!result.canceled && result.assets && result.assets.length > 0) {
+  //         // handle document
+  //     }
+  // };
+  const clearState = () => {
+    console.log("CLEAR STATE !!!!");
+    setIsPlaying(false);
+    setText('');
+    setTranslate(false);
+    setMySimplify(null);
+    seta1Score(0);
+    seta2Score(0);
+    setb1Score(0);
+    setttlScore(0);
+  }
+  const simplifyText = async (proficiency: string) => {
+    if (!text.trim()) {
+      Toast.show('Must provide input text.', { duration: Toast.durations.SHORT });
       return; // Early return if text is empty or only whitespace
     }
-
-    setIsSimplify(true); // Show the loader
-
-    // Define a mapping from proficiency to the corresponding field in mySimplify
+  
+    setIsSimplify(true); // Show loader
+  
     const proficiencyMap = {
       'a1': 'easyRead',
       'a2': 'easyLanguage',
       'b1': 'simpleLanguage',
     };
-
-    let proficiencyField: string | undefined;
-
-    if (proficiency in proficiencyMap) 
-    {
-      proficiencyField = proficiencyMap[proficiency as keyof typeof proficiencyMap];
-    } 
-    
-      else 
-      {
-        // Handle the case where proficiency is not a valid key
-        proficiencyField = 'easyRead';
-      }
-
-    if (mySimplify && proficiencyField in mySimplify) 
-    {
-      const field = proficiencyField as keyof Starred;
-      const content = mySimplify[field];
-
-      if (content) 
-      {
-        setText(content);
-        setIsSimplify(false); // Hide the loader
-        return;
-      }
+  
+    const proficiencyField = proficiencyMap[proficiency] || 'easyRead';
+  
+    // Check if content is already available for the selected proficiency
+    if (mySimplify && mySimplify[proficiencyField] && mySimplify[proficiencyField].text) {
+      setText(mySimplify[proficiencyField].text); // Set the content from existing data
+      seta1Score(mySimplify[proficiencyField].scores.a1score);
+      seta2Score(mySimplify[proficiencyField].scores.a2score);
+      setb1Score(mySimplify[proficiencyField].scores.b1score);
+      setttlScore(mySimplify[proficiencyField].scores.ttlscore);
+      setIsSimplify(false); // Hide the loader
+      return; // Return early since no new simplification is needed
     }
+  
+    try {
+      const result = await capitoSimplify(text, "en", proficiency);
+      const scores = await capitoAssistanceScores(result.content, "en");
 
-    let textToSimplify = text; // Default to using the input text
-
-    // Check if mySimplify is null, and if so, create a new data object with a UUID
-    if (!mySimplify) 
-    {
-      const newData = 
-      {
-        id: uuid.v4() as string,
-        originalText: text,
-        easyRead: '', // Placeholder, to be updated with real data
-        easyLanguage: '',
-        simpleLanguage: '',
-        date:new Date(),
-      };
-
-      console.log(JSON.stringify(newData));
-
-      setMySimplify(newData); // Schedule state update
-      // Directly use the new data for this operation
-      textToSimplify = newData.originalText;
-    }
-
-    try 
-    {
-      const result = await capitoSimplify(textToSimplify, "en", proficiency);
-      setMySimplify(prevData => 
-      {
+ 
+         seta1Score(scores.a1.combined);
+      seta2Score( scores.a2.combined);
+      setb1Score(scores.b1.combined);
+      setttlScore(100 - Math.ceil((scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3));
+     
+      console.log("Scores a1 " + scores.a1.combined + " a2 " + scores.a2.combined + " b1 " + scores.b1.combined + " ttl " +  ttlScore); 
+      setMySimplify(prevData => {
         // Check if prevData is null and initialize it if necessary
-        const safePrevData = prevData ?? { id: '', originalText: '', easyRead: '', easyLanguage: '', simpleLanguage: '' };
-
-        // Update only the relevant proficiency field based on the current proficiency
+        const safePrevData = prevData ?? {
+          id: uuid.v4() as string, // generate ID only if necessary
+          date: new Date().toISOString(), // set date here
+          originalText: { text: text, scores: { a1score: a1Score, a2score: a2Score, b1score: b1Score, ttlscore: ttlScore } },
+          easyRead: { text: '', scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 } },
+          easyLanguage: { text: '', scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 } },
+          simpleLanguage: { text: '', scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 } }
+        };
+  
         return {
           ...safePrevData,
-          easyRead: proficiency === 'a1' ? result.content : safePrevData.easyRead,
-          easyLanguage: proficiency === 'a2' ? result.content : safePrevData.easyLanguage,
-          simpleLanguage: proficiency === 'b1' ? result.content : safePrevData.simpleLanguage,
+          [proficiencyField]: {
+            text: result.content,
+            scores: {
+              a1score: scores.a1.combined,
+              a2score: scores.a2.combined,
+              b1score: scores.b1.combined,
+              ttlscore: Math.ceil((scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3)
+            }
+          }
         };
-
       });
-
+  
       setText(result.content);
       setTranslate(true);
-      //setTextInputKey(prevKey => prevKey + 1);
-    } 
-    
-      catch (error) 
-      {
-        console.error('Error in capitoSimplify:', error);
-      } 
-      
-        finally 
-        {
-          setIsSimplify(false); // Hide the loader once the call is complete
-          hideKeyBoard();
-        }
-  };
-
-
-  const showOriginalText = async () => {
-    console.log("showOriginalText");
-    if (mySimplify && mySimplify.originalText) {
-      setText(mySimplify.originalText);
+    } catch (error) {
+      console.error('Error in capitoSimplify:', error);
+    } finally {
+      setIsSimplify(false); // Hide loader regardless of the outcome
     }
   };
+  
+  const showOriginalText = async () => {
+    if (mySimplify && mySimplify.originalText) {
+      setText(mySimplify.originalText.text);
+      seta1Score(mySimplify.originalText.scores.a1score);
+      seta2Score(mySimplify.originalText.scores.a2score);
+      setb1Score(mySimplify.originalText.scores.b1score);
+      setttlScore(mySimplify.originalText.scores.ttlscore);
+    }
+  };
+  
 
 
   const saveToFavourites = async () => {
@@ -259,6 +236,38 @@ export default function HomeScreen()
       {children}
     </TouchableWithoutFeedback>
   );
+
+  useEffect(() => {
+    let isActive = true;
+    console.log('Use Effect Text')
+    const fetchScores = async () => {
+      try {
+       console.log(text);
+        if (text.length > 0) {
+          console.log('1');
+          if (translate == false) {
+            console.log('2');
+            const score = await capitoAssistanceScores(text, "en");
+            console.log('3');
+           if (isActive) {
+            console.log('4');
+              seta1Score(score.a1.combined);
+              seta2Score(score.a2.combined);
+              setb1Score(score.b1.combined);
+              setttlScore(100 - Math.ceil((score.a1.combined + score.a2.combined + score.b1.combined) / 3));
+             console.log('ttlscore ' + ttlScore)
+              }
+
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    fetchScores();
+    return () => { isActive = false; }; // Cleanup function to avoid setting state on unmounted component
+  }, [text]); // Dependency on 'text' ensures this effect runs every time 'text' changes
 
   //cool way to make async function 
   /*
@@ -314,29 +323,29 @@ export default function HomeScreen()
 
     if (voicestate.results.length > 0) {
       console.log(text + " " + voicestate.results[0]);
-      if(text != voicestate.results[0])
-      setText(voicestate.results[0]); // Set the first result as the text
-    }else{
+      if (text != voicestate.results[0])
+        setText(voicestate.results[0]); // Set the first result as the text
+    } else {
       if (voicestate.partialResults.length > 0) {
         setText(voicestate.partialResults[0]); // Set the first result as the text
 
       }
     }
-  }, [voicestate.results,voicestate.partialResults]); // Depend on results and setText function
+  }, [voicestate.results, voicestate.partialResults]); // Depend on results and setText function
 
   useEffect(() => {
-        const keyboardShowSub = Keyboard.addListener('keyboardDidShow', (event) => {
+    const keyboardShowSub = Keyboard.addListener('keyboardDidShow', (event) => {
       // setKeyboardOffset(event.endCoordinates.height); // Adjust based on keyboard height
 
       // setTimeout(() => setHideControls(true), 50); // Delay hiding controls
 
       setHideControls(true);
-      console.log('show Keyboard');
+     // console.log('show Keyboard');
     });
 
     const keyboardHideSub = Keyboard.addListener('keyboardDidHide', () => {
       //setKeyboardOffset(0); // Reset offset when keyboard is hidden
-      console.log('hide Keyboard');
+     // console.log('hide Keyboard');
       //setMaxHeightText(300);
       hideKeyBoard();
       // setTimeout(() => setHideControls(false), 50); // Delay hiding controls
@@ -363,7 +372,7 @@ export default function HomeScreen()
         duration: 500, // Duration of the animation
         useNativeDriver: true,
       }).start(() => {
-        console.log("Animation DONE set focus ");
+     //   console.log("Animation DONE set focus ");
 
         //  inputRef.current.focus();
 
@@ -373,25 +382,21 @@ export default function HomeScreen()
   }, [hideControls, slideAnim]);
 
   // Temporary placement for OCR functionality
-  useEffect(() => 
-  {
-    (async () => 
-      {
-        try
-        {
+  useEffect(() => {
+    (async () => {
+      try {
         //  console.log("Image from main menu gallery button. Current imageSource:", imageSource);
-          if(recognisedText){
-          if (recognisedText.length > 0)
-          {
-            console.log("HOME ", recognisedText);
+        if (recognisedText) {
+          if (recognisedText.length > 0) {
             setText(recognisedText);
-            
-          }}
-        }
 
-        catch (e) {console.error(e);}
+          }
+        }
+      }
+
+      catch (e) { console.error(e); }
     })();
-  },[recognisedText]);
+  }, [recognisedText]);
 
   return (
 
@@ -400,22 +405,22 @@ export default function HomeScreen()
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
     >
-      
-      <SafeAreaView style={styles.page}>
-      
-            <Stack.Screen options={{ headerShown: false }} />
-            <StatusBar style="dark" />
-            <DismissKeyboard>
-              <View style={styles.banner}>
-                <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
-              </View>
-            </DismissKeyboard>
-            <DismissKeyboard>
-              <View style={styles.header}>
-                <Text style={styles.title}>{i18n?.translate('aitextsimplify')}</Text>
-              </View>
 
-            </DismissKeyboard>
+      <SafeAreaView style={styles.page}>
+
+        <Stack.Screen options={{ headerShown: false }} />
+        <StatusBar style="dark" />
+        <DismissKeyboard>
+          <View style={styles.banner}>
+            <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
+          </View>
+        </DismissKeyboard>
+        <DismissKeyboard>
+          <View style={styles.header}>
+            <Text style={styles.title}>{i18n?.translate('aitextsimplify')}</Text>
+          </View>
+
+        </DismissKeyboard>
 
         {/* No need for an extra wrapping <View> here since DismissKeyboard should already return a single child */}
         <View style={styles.containerInput}>
@@ -423,14 +428,13 @@ export default function HomeScreen()
             <TouchableOpacity
               style={styles.overlay}
               onPress={() => {
-                console.log("PRESSED");
                 setTimeout(() => {
                   // setMaxHeightText(150);
                   if (isPlaying == false) {
                     setTimeout(() => {
 
                       requestAnimationFrame(() => {
-                        console.log("requestAnimationFrame");
+                      //  console.log("requestAnimationFrame");
                         if (inputRef.current !== null) {
                           inputRef.current.focus(); // Attempt to focus within the next frame
                         }
@@ -485,7 +489,7 @@ export default function HomeScreen()
                     </Pressable>
                   </View>
                   <View style={styles.rightTopColumn}>
-                    {(!mySimplify || (mySimplify && mySimplify.originalText !== text)) && (
+                    {(!mySimplify || (mySimplify && mySimplify.originalText.text !== text)) && (
                       <Pressable onPress={showOriginalText}>
                         <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
                       </Pressable>
@@ -497,10 +501,8 @@ export default function HomeScreen()
                 <View style={styles.rightColumn}>
                   <Pressable
                     onPress={() => {
-                      setIsPlaying(false);
-                      setText('');
-                      setTranslate(false);
-                      setMySimplify(null);
+                    //  console.log('#1');
+                      clearState();
                     }}
                   >
                     <Ionicons name="close-circle" size={35} color="#48cee1" />
@@ -510,7 +512,7 @@ export default function HomeScreen()
 
             </TouchableOpacity>
           )}
-          
+
           <TextInput
             ref={inputRef}
             editable={true} //   editable
@@ -528,16 +530,15 @@ export default function HomeScreen()
           {translate && (
             <>
               <View style={[styles.bottomColumn, { zIndex: overlayVisible ? 0 : 1 }]}>
-
                 <Link
                   href={{
                     pathname: "/pages/FullScreen",
                     // /* 1. Navigate to the details route with query params */
                     params: {
-                      originalText: mySimplify?.originalText, 
-                      easyRead: mySimplify?.easyRead,
-                      easyLanguage: mySimplify?.easyLanguage, 
-                      simpleLanguage: mySimplify?.simpleLanguage
+                      originalText: JSON.stringify(mySimplify?.originalText),
+                      easyRead: JSON.stringify(mySimplify?.easyRead),
+                      easyLanguage: JSON.stringify(mySimplify?.easyLanguage),
+                      simpleLanguage: JSON.stringify(mySimplify?.simpleLanguage)
                     },
                   }}
                 >
@@ -588,52 +589,59 @@ export default function HomeScreen()
           )}
 
         </View>
+        { (text.length > 0) && (
+        <AnimatedProgressBar
+   percentage={ttlScore}
+   colors={['#72e88b', '#F6C658', '#E76262']}
+   duration={500}
+/>)}
         {text === null || (text.length === 0 || hideControls === false || Platform.OS === 'ios') && (
           <DismissKeyboard>
+
 
             <View style={styles.buttonToolbar}>
 
               {/* Row of Buttons */}
               <View style={styles.buttonToolbar}>
-      <View style={styles.buttonsAIRow}>
-        {/* First Button-Text Pair */}
-        <View style={styles.buttonTextContainer}>
-          <CustomButtonComponent 
-            iconUri={b1ImageUri} 
-            shadowColor="grey" 
-            onPress={() => simplifyText('b1')} 
-          />
-          <Text style={styles.buttonAIText}>
-            {i18n?.translate('simplelanguage') || 'Easiest'}
-          </Text>
-        </View>
+                <View style={styles.buttonsAIRow}>
+                  {/* First Button-Text Pair */}
+                  <View style={styles.buttonTextContainer}>
+                    <CustomButtonComponent
+                      iconUri={b1ImageUri}
+                      shadowColor="grey"
+                      onPress={() => simplifyText('b1')}
+                    />
+                    <Text style={styles.buttonAIText}>
+                      {i18n?.translate('simplelanguage') || 'Easiest'}
+                    </Text>
+                  </View>
 
 
-        {/* Second Button-Text Pair */}
-        <View style={styles.buttonTextContainer}>
-          <CustomButtonComponent 
-            iconUri={a2ImageUri} 
-            shadowColor="grey" 
-            onPress={() => simplifyText('a2')} 
-          />
-          <Text style={styles.buttonAIText}>
-            {' ' + (i18n?.translate('easylanguage') || 'Easier') + ' '}
-          </Text>
-        </View>
+                  {/* Second Button-Text Pair */}
+                  <View style={styles.buttonTextContainer}>
+                    <CustomButtonComponent
+                      iconUri={a2ImageUri}
+                      shadowColor="grey"
+                      onPress={() => simplifyText('a2')}
+                    />
+                    <Text style={styles.buttonAIText}>
+                      {' ' + (i18n?.translate('easylanguage') || 'Easier') + ' '}
+                    </Text>
+                  </View>
 
-        {/* Third Button-Text Pair */}
-        <View style={styles.buttonTextContainer}>
-          <CustomButtonComponent 
-            iconUri={a1ImageUri} 
-            shadowColor="grey" 
-            onPress={() => simplifyText('a1')} 
-          />
-          <Text style={styles.buttonAIText}>
-            {i18n?.translate('easyread') || 'Very Easy'}
-          </Text>
-        </View>
-      </View>
-    </View>
+                  {/* Third Button-Text Pair */}
+                  <View style={styles.buttonTextContainer}>
+                    <CustomButtonComponent
+                      iconUri={a1ImageUri}
+                      shadowColor="grey"
+                      onPress={() => simplifyText('a1')}
+                    />
+                    <Text style={styles.buttonAIText}>
+                      {i18n?.translate('easyread') || 'Very Easy'}
+                    </Text>
+                  </View>
+                </View>
+              </View>
 
             </View>
 
@@ -650,9 +658,9 @@ export default function HomeScreen()
         >
           {/* Icon and Text Container 1 */}
           <View style={styles.buttonContainer}>
-              <Pressable onPress={() => {openGallery();}} style={styles.iconAlignCenter}>
-                <Ionicons name="images" size={40} color="#48cee1" />
-              </Pressable>
+            <Pressable onPress={() => {  clearState(); openGallery(); }} style={styles.iconAlignCenter}>
+              <Ionicons name="images" size={40} color="#48cee1" />
+            </Pressable>
           </View>
 
           {/* Icon and Text Container 2 (Middle and Larger) */}
@@ -663,7 +671,7 @@ export default function HomeScreen()
                 if (voicestate.isRecording) {
                   stopRecognizing();
                 } else {
-                  setText(''); // Clear the text before starting new recognition
+                 clearState();
                   startRecognizing();
                 }
               }}
@@ -675,22 +683,22 @@ export default function HomeScreen()
               />
             </Pressable>
           </View>
-          
+
           {/* Icon and Text Container 3 */}
           <View style={styles.buttonContainer}>
-            <Pressable onPress={() => {toggleCamera();}} style={styles.iconAlignCenter}>
-                <Ionicons name="camera" size={48} color="#48cee1" />
+            <Pressable onPress={() => {clearState(); toggleCamera(); }} style={styles.iconAlignCenter}>
+              <Ionicons name="camera" size={48} color="#48cee1" />
             </Pressable>
           </View>
         </Animated.View>
 
-        {(isSimplify|| isRecognising) && (
+        {(isSimplify || isRecognising) && (
           <View style={styles.activityIndicatorStyle}>
             <ActivityIndicator size="large" color="#48cee1" />
           </View>
         )}
-  
-     
+
+
       </SafeAreaView>
 
     </KeyboardAvoidingView>
@@ -705,7 +713,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#d8e0e5',
   },
-  
+
   buttonToolbar: {
     // alignItems: 'center',
     // justifyContent: 'center',
@@ -913,7 +921,7 @@ const styles = StyleSheet.create({
 
     // Any additional text styling (font size, etc.)
   },
- 
+
 
   disabledContainer: {
     // Example style for the container
@@ -949,5 +957,5 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 5,
   },
- 
+
 });
