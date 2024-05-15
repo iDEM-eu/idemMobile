@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Image, ScrollView, SafeAreaVi
 import FeatherIcon from '@expo/vector-icons/Feather';
 import { useNavigation } from '@react-navigation/native';
 import bannerImage from '@assets/idemlogotrans.png';
+import euImage from '@assets/flags/euflag.png';
 import { Stack } from 'expo-router';
 import * as Application from 'expo-application';
 
@@ -10,6 +11,7 @@ import * as Application from 'expo-application';
 const InformationScreen = () => {
   const navigation = useNavigation();
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+  const euImageUri = Image.resolveAssetSource(euImage).uri;
   const appVersion =  Application.nativeApplicationVersion;
   const buildVersion = Application.nativeBuildVersion;
   return (
@@ -24,7 +26,9 @@ const InformationScreen = () => {
           <Text style={styles.headerTitle}>idemMobile</Text>
           <Text style={styles.headerVersion}>Version {appVersion} Build {buildVersion}</Text>
         </View>
-        <View style={styles.backButton} />
+        <View style={styles.flagEU} >
+        <Image style={styles.bannerImage} source={{ uri: euImageUri }} />
+          </View>
       </View>
       <View style={styles.banner}>
         <Image style={styles.bannerImage} source={{ uri: bannerImageUri }} />
@@ -56,6 +60,9 @@ const styles = StyleSheet.create({
     },
     backButton: {
       width: 36, // Define width similar to the icon size for symmetry
+    },
+    flagEU: {
+      width: 46, // Define width similar to the icon size for symmetry
     },
     headerTextContainer: {
       flex: 1,

@@ -15,11 +15,10 @@ import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
 import { franc } from 'franc';
 import { useCapitoService } from "@hooks/useCapitoService";
 //import {translate} from '@utils/translate.js'
-
+import axios from 'axios';
 const SubscriptionScreen = () => {
   const webRef = useRef(null);
   const slideAnim = useRef(new Animated.Value(-150)).current;  // Initial position off-screen
-
   useEffect(() => {
     Animated.spring(slideAnim, {
       toValue: 0,
@@ -160,7 +159,8 @@ const SubscriptionScreen = () => {
     setIsLoading(true); // Show loading indicator
     try {
       const apiUrl = `https://api.mymemory.translated.net/get?q=
-        ${selectedText}&langpair=${languageFrom}|${'en'}`;
+      ${encodeURIComponent(selectedText)}&langpair=${encodeURIComponent(languageFrom)}|en`;
+
       const response = await fetch(apiUrl);
       const data = await response.json();
       setSelectedText(data.responseData.translatedText);
@@ -272,6 +272,32 @@ const handleWebViewMessage = useCallback((event) => {
       webRef.current.goBack();
     }
   };
+
+  const onTranslate = useCallback(async () => {
+
+  
+    const options = {
+      method: 'GET',
+      url: 'https://nlp-translation.p.rapidapi.com/v1/translate',
+      params: {
+        text: 'Hello, world!!',
+        to: 'es',
+        from: 'en'
+      },
+      headers: {
+        'X-RapidAPI-Key': '4fd2dd1833mshf670f9d8036560fp170dd3jsn703f64a3fdec',
+        'X-RapidAPI-Host': 'nlp-translation.p.rapidapi.com'
+      }
+    };
+    
+    try {
+      const response = await axios.request(options);
+      console.log(response.data);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [selectedText, languageFrom]); // Make sure to include all dependencies used in the callback
+  
   return (
     <SafeAreaView style={{ flex: 1, paddingTop: top }}>
       <Stack.Screen options={{ headerShown: false }} />
