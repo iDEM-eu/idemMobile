@@ -1,12 +1,13 @@
+import axios from 'axios';
 export const translate = async (text, languageFrom, languageTo) => {
-    const axios = require("axios");
 
+//7fa845ad3f5e3de535e1bddcc7d1aa339ed44653
     const options = {
     method: 'GET',
     url: 'https://nlp-translation.p.rapidapi.com/v1/translate',
     params: {text: text, to: languageTo, from: languageFrom},
     headers: {
-        'X-RapidAPI-Key': '7fb15711b0mshdcf75f9ebce235ep112814jsne23cb9110ba4',
+        'X-RapidAPI-Key': '7fa845ad3f5e3de535e1bddcc7d1aa339ed44653',
         'X-RapidAPI-Host': 'nlp-translation.p.rapidapi.com'
     }
     };

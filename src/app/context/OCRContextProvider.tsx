@@ -13,8 +13,6 @@ interface OCRContextType
 
 export const OCRContextProvider =  ({ children }: PropsWithChildren) => {
     const camera = useCameraOCR();
-    console.log('OCRContextProvider');
-    
     return (
         <OCRContext.Provider value={camera}>
             {children}
