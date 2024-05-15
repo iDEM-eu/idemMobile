@@ -21,7 +21,7 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "buildNumber": "3"
+      "buildNumber": "4"
     },
     "android": {
       "adaptiveIcon": {
@@ -33,7 +33,7 @@
         "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
       "package": "com.mac.idemMobile",
-      "versionCode": 3 
+      "versionCode": 4 
     },
     "web": {
       "favicon": "./assets/favicon.png",
