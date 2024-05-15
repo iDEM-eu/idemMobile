@@ -158,9 +158,22 @@ const SubscriptionScreen = () => {
   const handleTranslate = async () => {
     setIsLoading(true); // Show loading indicator
     try {
-      const apiUrl = `https://api.mymemory.translated.net/get?q=
-      ${encodeURIComponent(selectedText)}&langpair=${encodeURIComponent(languageFrom)}|en`;
+      /*const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(selectedText)}&langpair=${encodeURIComponent(languageFrom)}|en`;
+      const response = await fetch(apiUrl);
+      const data = await response.json();
+      console.log(data.responseData.translatedText);
+      let decodedText;
+      try {
+        decodedText = decodeURIComponent(data.responseData.translatedText);
+      } catch (e) {
+        console.error('Failed to decode URI component:', e);
+        // Handling the error, fallback or cleanup here
+        decodedText = data.responseData.translatedText;  // Fallback to the encoded text
+      }
 
+      setSelectedText(decodedText);
+      }*/
+      const apiUrl = `https://api.mymemory.translated.net/get?q=${selectedText}&langpair=${encodeURIComponent(languageFrom)}|en`;
       const response = await fetch(apiUrl);
       const data = await response.json();
       setSelectedText(data.responseData.translatedText);
