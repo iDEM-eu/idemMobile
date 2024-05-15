@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback, useMemo, useEffect } from 'react';
-import { View, Image, Text, StyleSheet, Animated, TouchableOpacity, ActivityIndicator, SafeAreaView, ScrollView, RefreshControl, Button } from 'react-native';
+import { View, Image, Text, StyleSheet, Animated, TouchableOpacity, ActivityIndicator, SafeAreaView, ScrollView, RefreshControl, Button, Platform } from 'react-native';
 import { WebView } from 'react-native-webview';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -222,7 +222,7 @@ const handleWebViewMessage = useCallback((event) => {
   } else if (data.type === 'touchmove' || data.type === 'selection-ended') {
     setIsSelectionStarted(false);
     if (data.type === 'selection-ended' && data.text.trim().length > 0) {
-      if (isButtonSelect) {
+      if ((isButtonSelect)|| (Platform.OS === "ios" ) ){
         setIsButtonSelect(false);  // Reset the button select state
         setSelectedText(data.text);
         setIsActive(true); // Update active status
