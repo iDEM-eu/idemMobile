@@ -167,11 +167,11 @@ export default function HomeScreen() {
   
     try {
       const result = await capitoSimplify(text, "en", proficiency);
-      const capitioResonse = result.content;
+      const capitioResponse = result.content;
       const scores = await capitoAssistanceScores(result.content, "en");
 
-       //  const capitioResonse = 'this is a test';
-         //const scores = await capitoAssistanceScores(capitioResonse, "en");
+       //  const capitioResponse = 'this is a test';
+         //const scores = await capitoAssistanceScores(capitioResponse, "en");
          seta1Score(scores.a1.combined);
       seta2Score( scores.a2.combined);
       setb1Score(scores.b1.combined);
@@ -192,7 +192,7 @@ export default function HomeScreen() {
         return {
           ...safePrevData,
           [proficiencyField]: {
-            text: capitioResonse,
+            text: capitioResponse,
             scores: {
               a1score: scores.a1.combined,
               a2score: scores.a2.combined,
@@ -203,7 +203,7 @@ export default function HomeScreen() {
         };
       });
 
-      setText(capitioResonse);
+      setText(capitioResponse);
       setTranslate(true);
     } catch (error) {
       console.error('Error in capitoSimplify:', error);
