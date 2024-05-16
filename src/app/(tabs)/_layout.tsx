@@ -8,7 +8,8 @@ export default function TabLayout() {
   return (
   //  ,tabBarHideOnKeyboard: true
     <FavsContextProvider>
-    <Tabs screenOptions={{ tabBarActiveTintColor: '#48cee1',tabBarActiveBackgroundColor: '#f3f2fa',tabBarInactiveBackgroundColor: '#f3f2fa' }}>
+      
+    <Tabs screenOptions={{ tabBarActiveTintColor: '#48cee1',tabBarActiveBackgroundColor: '#f3f2fa',tabBarInactiveBackgroundColor: '#f3f2fa',tabBarHideOnKeyboard: true }}>
       <Tabs.Screen
         name="index"
         options={{

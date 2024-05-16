@@ -22,6 +22,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+import { Starred } from '@/customTypes/starred';
 
 
 interface OnPageStep {
@@ -37,58 +38,62 @@ export default function FullScreen() {
   
   // Declare an empty array of OnpagingStep objects
   const onpageSteps: OnPageStep[] = [];
+  let Simplify: Starred | null = null;
 
-  console.log("Complete item:", item);
-    // Logs to see what you receive exactly
-    console.log("Received originalText:", item.originalText);
-    console.log("Received easyRead:", item.easyRead);
-    console.log("Received easyLanguage:", item.easyLanguage);
-    console.log("Received simpleLanguage:", item.simpleLanguage);
+  if (typeof item?.simplifyObject === 'string' && item?.simplifyObject.length > 0) {
+
+      console.log(item.simplifyObject);
+      Simplify = JSON.parse(item.simplifyObject);
+  }else{
+    console.log("Object error !!!!");
+  }
+
+ // console.log(JSON.parse(item?.simplifyObject));
  // const { originalText, easyRead, easyLanguage, simpleLanguage } = item;
-   const originalText = JSON.parse(item.originalText).text;
-   const simpleLanguage = JSON.parse(item.simpleLanguage).text;
-   const easyLanguage = JSON.parse(item.easyLanguage).text;
-   const easyRead = JSON.parse(item.easyRead).text;
-   console.log(originalText);
-   console.log(simpleLanguage);
-   console.log(easyLanguage);
-   console.log(easyRead);
-  if (typeof originalText === 'string' && originalText.length > 0) {
-    // Your logic here
-    console.log("original " + item.originalText);
+
+// Use Simplify as Starred
+if (Simplify) {
+  // New condition check
+  if (Simplify.originalText && typeof Simplify.originalText.text === 'string' && Simplify.originalText.text.length > 0) {
     onpageSteps.push({
       title: 'Original Text',
-      description: originalText,
+      description: Simplify.originalText.text,
       color: '#48cee1'
     });
+  } else {
+    console.log('originalText is invalid or text is empty.');
   }
-  if (typeof simpleLanguage === 'string' && simpleLanguage.length > 0) {
-    // Your logic here
-    // console.log("<<<simpleLanguage>>> " +item.simpleLanguage );
+  if (Simplify.simpleLanguage && typeof Simplify.simpleLanguage.text === 'string' && Simplify.simpleLanguage.text.length > 0) {
     onpageSteps.push({
       title: 'Easy',
-      description: simpleLanguage,
+      description: Simplify.simpleLanguage.text ,
       color: '#06c193'
     });
+  } else {
+    console.log('simpleLanguage is invalid or text is empty.');
   }
-  if (typeof easyLanguage === 'string' && easyLanguage.length > 0) {
-    // Your logic here
-    //console.log("easyLanguage " +item.easyLanguage );
+  if (Simplify.easyLanguage && typeof Simplify.easyLanguage.text === 'string' && Simplify.easyLanguage.text.length > 0) {
     onpageSteps.push({
       title: 'Easier',
-      description: easyLanguage,
+      description: Simplify.easyLanguage.text,
       color: '#f8d481'
     });
+  } else {
+    console.log('easyLanguage is invalid or text is empty.');
   }
-  if (typeof easyRead === 'string' && easyRead.length > 0) {
-    //// Your logic here
-    // console.log("easyRead " + item.easyRead );
+  if (Simplify.easyRead && typeof Simplify.easyRead.text === 'string' && Simplify.easyRead.text.length > 0) {
     onpageSteps.push({
       title: 'Very Easy',
-      description: easyRead,
+      description: Simplify.easyRead.text,
       color: '#f9025c'
     });
+  } else {
+    console.log('originalText is invalid or text is empty.');
   }
+} else {
+  console.log('Simplify is null or invalid.');
+}
+
 
 
   console.log(JSON.stringify(onpageSteps));
@@ -129,7 +134,6 @@ export default function FullScreen() {
     Gesture.Fling().direction(Directions.LEFT).onEnd(onContinue),
     Gesture.Fling().direction(Directions.RIGHT).onEnd(onBack)
   );
-
 
   return (
 

@@ -9,7 +9,6 @@ import { LogBox } from 'react-native';
 import { useCapitoService } from "@hooks/useCapitoService";
 import { ApolloClientProvider } from "@components/apollo/ApolloClientProvider";
 import { OCRContextProvider } from '@context/OCRContextProvider';
-import {TranslatorProvider} from 'react-native-translator' // here
 import {
   useFonts,
   Inter_900Black,
@@ -114,7 +113,6 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <RootSiblingParent>
         <Animated.View style={{ flex: 1 }} entering={FadeIn}>
-        <TranslatorProvider> 
           <OCRContextProvider>
             <ApolloClientProvider>
               <I18nContext.Provider value={i18n}>
@@ -124,7 +122,6 @@ export default function RootLayout() {
               </I18nContext.Provider>
             </ApolloClientProvider>
           </OCRContextProvider>
-          </TranslatorProvider>
         </Animated.View>
       </RootSiblingParent>
     </GestureHandlerRootView>
