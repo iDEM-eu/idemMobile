@@ -166,12 +166,12 @@ export default function HomeScreen() {
     }
   
     try {
-     const result = await capitoSimplify(text, "en", proficiency);
+      const result = await capitoSimplify(text, "en", proficiency);
       const capitioResonse = result.content;
-     const scores = await capitoAssistanceScores(result.content, "en");
+      const scores = await capitoAssistanceScores(result.content, "en");
 
-        // const capitioResonse = 'this is a test';
-        // const scores = await capitoAssistanceScores(capitioResonse, "en");
+       //  const capitioResonse = 'this is a test';
+         //const scores = await capitoAssistanceScores(capitioResonse, "en");
          seta1Score(scores.a1.combined);
       seta2Score( scores.a2.combined);
       setb1Score(scores.b1.combined);
