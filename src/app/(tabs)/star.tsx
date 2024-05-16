@@ -108,6 +108,8 @@ export default function StarScreen() {
   const { favs, setFavs, deleteFav, addFav, numberOfFavs } = useFavs();
   const [userInput, setUserInput] = useState("");
   const [filteredData, setFilteredData] = useState<Starred[]>([]);
+
+  console.log(JSON.stringify(favs));
   let favsSorted = sortByDate(favs);
 
   //Refreshing functions
@@ -146,10 +148,10 @@ export default function StarScreen() {
       filteredList = filteredList.filter(item => {
         // Combine all text fields into a single string
         const allText = [
-          item.originalText,
-          item.simpleLanguage,
-          item.easyLanguage,
-          item.easyRead
+          item.originalText.text,
+          item.simpleLanguage.text,
+          item.easyLanguage.text,
+          item.easyRead.text
         ].join(' ').toLowerCase();
   
         // Check if the combined text contains the user input
@@ -241,10 +243,7 @@ export default function StarScreen() {
 
     const handlePressNav = (item: Starred) => {
       navigation.navigate('pages/FullScreen', {
-        originalText: item?.originalText,
-        simpleLanguage: item?.simpleLanguage,
-        easyLanguage: item?.easyLanguage,
-        easyRead: item?.easyRead,
+        simplifyObject: JSON.stringify(item)
 
       });
     };
@@ -311,88 +310,80 @@ export default function StarScreen() {
             {  /* ----------------------------------------- Favourites List ----------------------------------------- */ }
 
             <View style={{ height: 620 }}>
-              <FlatList
-                data={filteredData}
-                renderItem={({ item, index }) => (
+            <FlatList
+  data={filteredData}
+  renderItem={({ item, index }) => (
+    <View style={styleFavs.favsContainer}>
 
-                  
-                  <View style={styleFavs.favsContainer}>
+      {(index === 0 || formattedDate(new Date(item.date)) !== formattedDate(new Date(filteredData[index - 1].date))) && (
+        <Text style={styleFavs.dateStyle}>{formattedDate(new Date(item.date))}</Text>
+      )}
 
-                    {(index === 0 || formattedDate(new Date(item.date)) !== formattedDate(new Date(filteredData[index-1].date))) && (
-                        <Text style={styleFavs.dateStyle}>{formattedDate(new Date(item.date))}</Text>
-                    )}
+      <View style={[{ backgroundColor: '#E76262' }, { borderRadius: 20 }]}>
+        <Swipeable
+          renderRightActions={() => renderRightView(item.id)}
+          overshootRight={false}
+          friction={1}
+          leftThreshold={30}
+        >
 
-                      <View style={[{backgroundColor: '#E76262'},{borderRadius:20}]}>
-                        <Swipeable
-                          renderRightActions={() => renderRightView(item.id)}
-                          overshootRight={false}
-                          friction={1}
-                          leftThreshold={30}
-                        >
+          {/* ----------------------------------------- Favourites Card ----------------------------------------- */}
+          <Pressable
+            style={styleFavs.favsCard}
+            onLongPress={() => {
+              console.log('Long Press')
+            }}
+            onPress={() => {
+              handlePressNav(item)
+            }}
+            key={item.id.toString()}
+          >
 
-                        {/* ----------------------------------------- Favourites Card ----------------------------------------- */}
-                        <Pressable 
-                          style={styleFavs.favsCard}
-                          onLongPress={() => {
-                          console.log('Long Press')
-                          }}
-                          onPress={
-                            () => {
-                              handlePressNav(item)
-                            }
-                          }
-                          key={item.id.toString()}
-                        >
-                        
-                          
-                          
-                          {/* ----------------------------------------- Original Text ----------------------------------------- */}
-                          <View style={styleFavs.ogText}>
-                            <Image
-                              source={ogImage}
-                              style={{ width: 20, height: 20}}
-                            />
-                            <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, {fontWeight: '600'}]}>
-                              {item.originalText}
-                            </Text>
-                          </View>
-
-                          <Divider/>
-                          
-                          {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
-
-                          {['simpleLanguage', 'easyLanguage', 'easyRead'].filter(key => item[key as keyof Starred]).map(key => (
-                            <View style={styleFavs.ogText} key={key}>
-                              <Image
-                                source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
-                                style={{ width: 25, height: 25 }}
-                              />
-                              <Text numberOfLines={1} ellipsizeMode="tail" style={[styleFavs.favsText]}>
-                                {item[key as keyof Starred]}
-                              </Text>
-                            </View>
-                          ))}
-
-                          {/* ----------------------------------------- Arrow Icon ----------------------------------------- */}
-                          <Image
-                            source={arrowImage}
-                            style={ styleFavs.arrow }
-                          />
-
-                          {/* End of Favs Card */}
-                        </Pressable>
-                      </Swipeable>
-                    </View>
-                  </View>
-
-
-                )}
-                //inverted={true}
-                keyExtractor={(item) => item.id.toString()}
-                refreshing={isRefreshing}
-                onRefresh={handleRefresh}
-                ListEmptyComponent={<Text style={styleFavs.emptyListText}>No favourites</Text>} // A display message if there isn't any favourites on the list
+            {/* ----------------------------------------- Original Text ----------------------------------------- */}
+            <View style={styleFavs.ogText}>
+              <Image
+                source={ogImage}
+                style={{ width: 20, height: 20 }}
               />
+              <Text numberOfLines={3} ellipsizeMode="tail" style={[styleFavs.favsText, { fontWeight: '600' }]}>
+                {item.originalText.text}
+              </Text>
+            </View>
+
+            <Divider />
+
+            {/* ----------------------------------------- Simplified Text ----------------------------------------- */}
+
+            {['simpleLanguage', 'easyLanguage', 'easyRead'].filter(key => item[key as keyof Starred]?.text).map(key => (
+              <View style={styleFavs.ogText} key={key}>
+                <Image
+                  source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
+                  style={{ width: 25, height: 25 }}
+                />
+                <Text numberOfLines={1} ellipsizeMode="tail" style={[styleFavs.favsText]}>
+                  {item[key as keyof Starred]?.text}
+                </Text>
+              </View>
+            ))}
+
+            {/* ----------------------------------------- Arrow Icon ----------------------------------------- */}
+            <Image
+              source={arrowImage}
+              style={styleFavs.arrow}
+            />
+
+            {/* End of Favs Card */}
+          </Pressable>
+        </Swipeable>
+      </View>
+    </View>
+  )}
+  keyExtractor={(item) => item.id.toString()}
+  refreshing={isRefreshing}
+  onRefresh={handleRefresh}
+  ListEmptyComponent={<Text style={styleFavs.emptyListText}>No favourites</Text>}
+/>
+
             </View>
             
 

@@ -23,7 +23,7 @@ import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useCamera } from '@context/OCRContextProvider';
 import { useFavs } from '@context/FavsContextProvider';
-import { Starred } from '@customTypes/index';
+import { Starred } from '@customTypes/starred';
 import uuid from 'react-native-uuid';
 import { Audio } from "expo-av";
 import Constants from "expo-constants";
@@ -57,7 +57,7 @@ export default function HomeScreen() {
   const [b1Score, setb1Score] = useState(0);
   const [ttlScore, setttlScore] = useState(0);
 
-
+  
 
   const toggleCamera = () => {
     resetImageSource();
@@ -103,6 +103,10 @@ export default function HomeScreen() {
 
   const inputRef = useRef<TextInput>(null);
 
+
+  useEffect(() => {
+
+     }, [mySimplify]);
   //Share button
   const onShare = async () => {
     try {
@@ -162,10 +166,12 @@ export default function HomeScreen() {
     }
   
     try {
-      const result = await capitoSimplify(text, "en", proficiency);
-      const scores = await capitoAssistanceScores(result.content, "en");
+     const result = await capitoSimplify(text, "en", proficiency);
+      const capitioResonse = result.content;
+     const scores = await capitoAssistanceScores(result.content, "en");
 
- 
+        // const capitioResonse = 'this is a test';
+        // const scores = await capitoAssistanceScores(capitioResonse, "en");
          seta1Score(scores.a1.combined);
       seta2Score( scores.a2.combined);
       setb1Score(scores.b1.combined);
@@ -186,7 +192,7 @@ export default function HomeScreen() {
         return {
           ...safePrevData,
           [proficiencyField]: {
-            text: result.content,
+            text: capitioResonse,
             scores: {
               a1score: scores.a1.combined,
               a2score: scores.a2.combined,
@@ -196,8 +202,8 @@ export default function HomeScreen() {
           }
         };
       });
-  
-      setText(result.content);
+
+      setText(capitioResonse);
       setTranslate(true);
     } catch (error) {
       console.error('Error in capitoSimplify:', error);
@@ -308,12 +314,10 @@ export default function HomeScreen() {
        easyLanguage: mySimplify?.easyLanguage,
        simpleLanguage: mySimplify?.simpleLanguage
      }*/
+
     router.push({
       pathname: "/pages/FullScreen", params: {
-        originalText: mySimplify?.originalText,
-        easyRead: mySimplify?.easyRead,
-        easyLanguage: mySimplify?.easyLanguage,
-        simpleLanguage: mySimplify?.simpleLanguage
+          simplifyObject:JSON.stringify(mySimplify)
       }
     });
   }
@@ -417,11 +421,18 @@ export default function HomeScreen() {
         </DismissKeyboard>
         <DismissKeyboard>
           <View style={styles.header}>
+            
             <Text style={styles.title}>{i18n?.translate('aitextsimplify')}</Text>
+            
           </View>
 
         </DismissKeyboard>
-
+        { (text.length > 0) && (
+        <AnimatedProgressBar
+   percentage={ttlScore}
+   colors={['#72e88b', '#F6C658', '#E76262']}
+   duration={500}
+/>)}
         {/* No need for an extra wrapping <View> here since DismissKeyboard should already return a single child */}
         <View style={styles.containerInput}>
           {overlayVisible && (
@@ -535,10 +546,7 @@ export default function HomeScreen() {
                     pathname: "/pages/FullScreen",
                     // /* 1. Navigate to the details route with query params */
                     params: {
-                      originalText: JSON.stringify(mySimplify?.originalText),
-                      easyRead: JSON.stringify(mySimplify?.easyRead),
-                      easyLanguage: JSON.stringify(mySimplify?.easyLanguage),
-                      simpleLanguage: JSON.stringify(mySimplify?.simpleLanguage)
+                      simplifyObject: JSON.stringify(mySimplify)
                     },
                   }}
                 >
@@ -589,12 +597,7 @@ export default function HomeScreen() {
           )}
 
         </View>
-        { (text.length > 0) && (
-        <AnimatedProgressBar
-   percentage={ttlScore}
-   colors={['#72e88b', '#F6C658', '#E76262']}
-   duration={500}
-/>)}
+
         {text === null || (text.length === 0 || hideControls === false || Platform.OS === 'ios') && (
           <DismissKeyboard>
 
@@ -733,12 +736,13 @@ const styles = StyleSheet.create({
     fontSize: 30,
     fontFamily: 'InterSemi',
     letterSpacing: 3.0,
-    paddingTop: 5
+    paddingTop: 5,
+    paddingBottom:0
   },
   header: {
     backgroundColor: 'transparent',
     marginTop: 5,
-    marginBottom: 5,
+    marginBottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
 
