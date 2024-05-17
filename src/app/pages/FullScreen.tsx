@@ -22,7 +22,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
-
+import {useThemeContext} from '@context/ThemeContextProvider';
 
 interface OnPageStep {
   title: string;
@@ -30,6 +30,7 @@ interface OnPageStep {
   color: string;
 }
 export default function FullScreen() {
+  const theme = useThemeContext();
   const navigation = useNavigation();
   const router = useRouter();
   const item = useLocalSearchParams();
@@ -122,7 +123,7 @@ export default function FullScreen() {
 
     <SafeAreaView style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style="dark" />
+      <StatusBar style={theme === 'light'?  "dark" : "light"} />
 
       <View style={styles.stepIndicatorContainer}>
         {onpageSteps.map((step, index) => (

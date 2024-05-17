@@ -46,6 +46,7 @@
     "react-native-date-picker": "^5.0.2",
     "react-native-floating-action": "^1.22.0",
     "react-native-gesture-handler": "~2.14.0",
+    "react-native-paper": "^5.12.3",
     "react-native-reanimated": "~3.6.2",
     "react-native-root-toast": "^3.5.1",
     "react-native-safe-area-context": "4.8.2",
@@ -55,6 +56,7 @@
     "react-native-uuid": "^2.0.2",
     "react-native-vision-camera": "^3.9.2",
     "react-native-web": "^0.19.11",
+    "rn-multi-progress-bar": "^1.1.2",
     "typescript": "^5.4.5",
     "uuidv4": "^6.2.13"
   },

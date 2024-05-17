@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 import { useDecidimData } from '@hooks/useDecidimData'; // Adjust the path as needed
 import { StatusBar } from 'expo-status-bar';
 import { Stack } from 'expo-router';
+import {useThemeContext} from '@context/ThemeContextProvider'
 
 const SubscriptionScreen: React.FC = () => {
+  const theme = useThemeContext();
   const { loading, error, data } = useDecidimData();
 
   if (loading) return <ActivityIndicator size="large" />;
@@ -69,7 +71,7 @@ const SubscriptionScreen: React.FC = () => {
           </ScrollView>
         </View>
       </View>
-      <StatusBar style="auto" />
+      <StatusBar style={theme === 'light'?  "dark" : "light"} />
     </View>
   );
 };

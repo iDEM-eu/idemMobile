@@ -4,40 +4,46 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import FavsContextProvider from '@context/FavsContextProvider';
 import { KeyboardAvoidingView, Platform } from 'react-native';
+import { colorTheme } from '@styles/ColorTheme';
+
 export default function TabLayout() {
   return (
   //  ,tabBarHideOnKeyboard: true
-    <FavsContextProvider>
-    <Tabs screenOptions={{ tabBarActiveTintColor: '#48cee1',tabBarActiveBackgroundColor: '#f3f2fa',tabBarInactiveBackgroundColor: '#f3f2fa' }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <FontAwesome size={28} name="home" color={color} />,
-        }}
-      />
-      < Tabs.Screen
-        name="star"
-        options={{
-          title: 'Favourites',
-          tabBarIcon: ({ color }) => <FontAwesome size={28} name="star" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: 'Settings',
-          tabBarIcon: ({ color }) => <FontAwesome size={28} name="cog" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="subscriptions"
-        options={{
-          title: 'Participate',
-          tabBarIcon: ({ color }) =>< FontAwesome name="paper-plane" size={28} color={color} />,
-        }}
-      />
-    </Tabs>
-    </FavsContextProvider>
+      <Tabs screenOptions=
+        {{ 
+          tabBarActiveTintColor: colorTheme().tabBarColor, 
+          tabBarActiveBackgroundColor: colorTheme().tabBarActive,
+          tabBarInactiveBackgroundColor: colorTheme().tabBar,
+          tabBarStyle: { borderTopWidth: 0 } 
+        }}>
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: 'Home',
+            tabBarIcon: ({ color }) => <FontAwesome size={28} name="home" color={color} />,
+          }}
+        />
+        < Tabs.Screen
+          name="star"
+          options={{
+            title: 'Favourites',
+            tabBarIcon: ({ color }) => <FontAwesome size={28} name="star" color={color} />,
+          }}
+        />
+        <Tabs.Screen
+          name="settings"
+          options={{
+            title: 'Settings',
+            tabBarIcon: ({ color }) => <FontAwesome size={28} name="cog" color={color} />,
+          }}
+        />
+        <Tabs.Screen
+          name="subscriptions"
+          options={{
+            title: 'Participate',
+            tabBarIcon: ({ color }) =>< FontAwesome name="paper-plane" size={28} color={color} />,
+          }}
+        />
+      </Tabs>
   );
 }
