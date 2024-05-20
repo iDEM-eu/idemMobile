@@ -1,5 +1,5 @@
-import { Stack } from 'expo-router';
-import { useEffect, useState, createContext } from 'react';
+import { Slot, Stack } from 'expo-router';
+import React, { useEffect, useState, createContext } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { getLocales } from 'expo-localization';
 import { RootSiblingParent } from 'react-native-root-siblings';
@@ -20,10 +20,13 @@ import {
   AmaticSC_400Regular,
   AmaticSC_700Bold,
 } from '@expo-google-fonts/amatic-sc';
-
 import * as SplashScreen from 'expo-splash-screen';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import AnimatedSplashScreen from '@/components/screen/AnimatedSplashScreen';
+import * as SecureStore from "expo-secure-store";
+import { ClerkProvider } from "@clerk/clerk-expo";
+
+const CLERK_PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
 interface I18nType {
   translate: (key: string) => string;
@@ -109,6 +112,24 @@ export default function RootLayout() {
     );
   }
 
+  // Cache the Clerk JWT
+const tokenCache = {
+  async getToken(key: string) {
+    try {
+      return SecureStore.getItemAsync(key);
+    } catch (err) {
+      return null;
+    }
+  },
+  async saveToken(key: string, value: string) {
+    try {
+      return SecureStore.setItemAsync(key, value);
+    } catch (err) {
+      return;
+    }
+  },
+};
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <RootSiblingParent>
@@ -116,6 +137,9 @@ export default function RootLayout() {
           <OCRContextProvider>
             <ApolloClientProvider>
               <I18nContext.Provider value={i18n}>
+                <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY!} tokenCache={tokenCache}>
+                  <Slot/>
+                </ClerkProvider>
                 <Stack>
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 </Stack>
