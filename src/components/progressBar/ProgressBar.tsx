@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Animated, View, StyleSheet, Text } from 'react-native';
 
 interface ProgressBarProps {
@@ -12,15 +12,15 @@ const AnimatedProgressBar: React.FC<ProgressBarProps> = ({
   colors,
   duration = 1000,
 }) => {
-  const [animatedValue, setAnimatedValue] = useState(new Animated.Value(0));
+  const animatedValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.timing(animatedValue, {
-      toValue: percentage / 100, // Normalizar el valor al rango 0-1
+      toValue: percentage / 100, // Normalize the value to range 0-1
       duration,
-      useNativeDriver: true,
+      useNativeDriver: false,
     }).start();
-  }, [percentage, duration]);
+  }, [percentage, duration, animatedValue]);
 
   const getBackgroundColor = (): string => {
     const index = Math.min(Math.floor(percentage / 33), colors.length - 1);
@@ -29,22 +29,22 @@ const AnimatedProgressBar: React.FC<ProgressBarProps> = ({
 
   return (
     <View style={styles.progressBarContainer}>
-      <View style={styles.textContainer}>
-        <Text style={styles.text}> Text Difficulty {`${percentage}%`}</Text>
-      </View>
       <View style={styles.progressBarBackground}>
         <Animated.View
           style={[
             styles.progressBarFill,
             {
               backgroundColor: getBackgroundColor(),
-              transform: [{ translateX: animatedValue.interpolate({
+              width: animatedValue.interpolate({
                 inputRange: [0, 1],
-                outputRange: [-365, 0],
-              }) }],
+                outputRange: ['0%', '100%'],
+              }),
             },
           ]}
         />
+      </View>
+      <View style={styles.textContainer}>
+        <Text style={styles.text}>Text Difficulty {`${percentage}%`}</Text>
       </View>
     </View>
   );
@@ -52,28 +52,26 @@ const AnimatedProgressBar: React.FC<ProgressBarProps> = ({
 
 const styles = StyleSheet.create({
   progressBarContainer: {
-    //width: '100%',
+    width: '90%',
     height: 20,
-    alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#F0F0F0',
     borderRadius: 20,
     overflow: 'hidden',
-    margin: 10,
+    marginVertical: 10,
+    position: 'relative', // Ensure the container is positioned relative
   },
   progressBarBackground: {
     width: '100%',
     height: '100%',
     overflow: 'hidden',
   },
-
   progressBarFill: {
     height: '100%',
   },
-
   textContainer: {
     position: 'absolute',
-    zIndex: 1,
+    zIndex: 1, // Ensure the text container has a higher zIndex
     justifyContent: 'center',
     alignItems: 'center',
     width: '100%',

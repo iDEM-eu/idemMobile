@@ -68,6 +68,7 @@ export const useCameraOCR = () => {
     }, [imageSource]); // Dependency array, ensures effect runs when imageSource changes
 
     const resetImageSource = async () => {
+        setRecognisedText('');
         setImageSource('');
     };
     const resetPhotoPath = async () => {
