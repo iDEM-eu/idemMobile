@@ -83,7 +83,7 @@ export const indexStyles = () => {
 
             toolbar: {
             // Styles for your Pressable components, if needed
-                backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                backgroundColor: colorTheme().card,
                 borderRadius: 55,
                 marginBottom: 10
             },
@@ -107,13 +107,13 @@ export const indexStyles = () => {
 
             containerInput: {
                 position: 'relative', // Needed for absolute positioning of children
-                backgroundColor: '#fff',
+                backgroundColor: colorTheme().card,
                 flexDirection: 'row',
                 borderRadius: 10,
                 marginLeft: 10,
                 marginRight: 10,
-        
             },
+
             overlay: {
                 position: 'absolute',
                 width: '100%',
@@ -132,9 +132,8 @@ export const indexStyles = () => {
                 paddingTop: 50,
                 paddingBottom: 30,
                 borderRadius: 10,
-                backgroundColor: "white",
+                backgroundColor: colorTheme().card,
                 color: "grey"
-        
             },
 
             textInputOverEmpty: {
@@ -144,8 +143,8 @@ export const indexStyles = () => {
                 paddingTop: 10,
                 paddingBottom: 0,
                 borderRadius: 10,
-                backgroundColor: "white",
-                color: "grey"
+                backgroundColor: colorTheme().card,
+                color: Colors.grey,
         
             },
 
@@ -156,16 +155,15 @@ export const indexStyles = () => {
                 paddingTop: 35,
                 paddingBottom: 20,
                 borderRadius: 10,
-                backgroundColor: "white",
-                color: "grey"
-        
+                backgroundColor: colorTheme().card,
+                color: colorTheme().text,
             },
 
             rightColumn: {
                 position: 'absolute',
                 right: 0, // Adjust as needed
                 bottom: 0, // Adjust to make room for the row of buttons
-                backgroundColor: 'rgba(255, 255, 255, 0.5)', // Semi-transparent background
+                //backgroundColor: 'rgba(255, 255, 255, 0.5)', // Semi-transparent background
                 // Style the column
             },
 
@@ -199,7 +197,7 @@ export const indexStyles = () => {
                 bottom: 0, // Positioned at the bottom of the container
                 left: 0,
                 right: 0,
-                backgroundColor: '#d8e0e5', // Optional: Semi-transparent background for the button row
+                backgroundColor: colorTheme().background, // Optional: Semi-transparent background for the button row
                 paddingTop: 10, // Padding around buttons for aesthetics
                 borderRadius: 20,
             },
@@ -217,7 +215,7 @@ export const indexStyles = () => {
             },
 
             iconTextai: {
-                color: '#fff', // Text color contrast with button background
+                color: colorTheme().text, // Text color contrast with button background
                 marginTop: 8, // Space between image and text
                 fontSize: 12, // Ensure text is readable and fits within the button
                 fontFamily: 'InterSemi',
@@ -233,7 +231,7 @@ export const indexStyles = () => {
             },
         
             iconText: {
-                color: '#48cee1', // Text color
+                color: Colors.lightBlue, // Text color
                 marginTop: 4, // Space between icon and text
                 fontSize: 13,
                 fontFamily: 'InterSemi',

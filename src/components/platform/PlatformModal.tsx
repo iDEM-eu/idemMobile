@@ -1,0 +1,76 @@
+import React from 'react';
+import { View, TouchableOpacity, Text } from 'react-native';
+import { Formik } from 'formik';
+import * as Yup from 'yup';
+import Modal from 'react-native-modal';
+import CustomTextInput from '@components/platform/CustomTextInput';
+import { platformScreenStyles } from '@styles/SettingsStyles';
+import { Ionicons } from '@expo/vector-icons';
+import Colors from '@styles/Colors';
+
+interface PlatformModalProps {
+  isVisible: boolean;
+  onClose: () => void;
+  onSubmit: (values: { label: string; url: string }) => void;
+}
+
+const PlatformModal: React.FC<PlatformModalProps> = ({ isVisible, onClose, onSubmit }) => {
+  const styles = platformScreenStyles();
+
+  return (
+    <Modal isVisible={isVisible}>
+      <View style={styles.modalContainer}>
+        <Formik
+          initialValues={{ label: '', url: '' }}
+          validationSchema={Yup.object({
+            label: Yup.string().required('Label is required'),
+            url: Yup.string().matches(/(https?:\/\/[^\s]+)/g, 'Invalid URL: it must contain https:// or http://').required('URL is required')
+          })}
+          onSubmit={(values, { resetForm }) => {
+            onSubmit(values);
+            resetForm();
+          }}
+        >
+          {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+            <View style={styles.textInputContainer}>
+              <Text style={styles.headerText}>Create a new platform {'\n'}</Text>
+              <CustomTextInput
+                label='Label'
+                value={values.label}
+                onChangeText={handleChange('label')}
+                onBlur={handleBlur('label')}
+                iconName={'pricetag'}
+                errorMessage={touched.label && errors.label ? errors.label : ''}
+              />
+              <CustomTextInput
+                label='URL'
+                value={values.url}
+                onChangeText={handleChange('url')}
+                onBlur={handleBlur('url')}
+                iconName={'link'}
+                errorMessage={touched.url && errors.url ? errors.url : ''}
+              />
+              <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                  style={[styles.icons, { backgroundColor: Colors.red }]}
+                  onPress={onClose}
+                >
+                  <Ionicons name='close-outline' color={Colors.white} size={30} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.icons, { backgroundColor: values.label && values.url && !errors.label && !errors.url ? Colors.green : Colors.grey }]}
+                  onPress={handleSubmit as any}
+                  disabled={!values.label || !values.url || !!errors.label || !!errors.url}
+                >
+                  <Ionicons name='checkmark-outline' color={Colors.white} size={30} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+        </Formik>
+      </View>
+    </Modal>
+  );
+};
+
+export default PlatformModal;

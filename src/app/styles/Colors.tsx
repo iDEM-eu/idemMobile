@@ -11,7 +11,6 @@ const colors = {
     lightGreen: '#72e88b',
     green: '#32c759',
     blueGreen: '#06C193',
-    lighterBlue:'#B8DEF9',
     lightBlue: '#48cee1',
     darkBlue: '#007afe',
     greyBlue: '#414d63',
@@ -24,6 +23,11 @@ const colors = {
     bgColorAppDark: '#2d2d2e',
     lightBlack: '#171717',
     black: '#000',
+    tGrey: '#C6C6C650',
+    tWhite: '#ffffff70',
+    tGreen: '#72e88b90',
+    tRed: '#f5535390',
+    tLightBlue: '#48cee170',
 }
 
 export default colors;

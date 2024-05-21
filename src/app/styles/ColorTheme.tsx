@@ -11,8 +11,10 @@ const darkTheme = {
     tabBarColor: Colors.white,
     stackScreen: Colors.lightBlack,
     bgDatePicker: Colors.darkGrey,
-    langButton: Colors.darkGrey,
-    langButtonPress: Colors.grey,
+    lvlButton: Colors.darkGrey,
+    lvlButtonPress: Colors.grey,
+    addButtonPress: Colors.tGrey,
+    textInput: Colors.darkGrey,
 }
 
 const lightTheme = {
@@ -25,8 +27,10 @@ const lightTheme = {
     tabBarColor: Colors.lightBlue,
     stackScreen: Colors.bgColorRow,
     bgDatePicker: Colors.white,
-    langButton: Colors.white,
-    langButtonPress: Colors.lighterBlue,
+    lvlButton: Colors.white,
+    lvlButtonPress: Colors.lightGrey,
+    addButtonPress: Colors.tWhite,
+    textInput: Colors.white,
 }
 
 

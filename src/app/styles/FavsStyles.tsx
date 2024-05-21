@@ -143,13 +143,13 @@ export const bottomSheetStyles = () => {
             languageButtons: {
               borderWidth: 0.5,
               borderColor: colorTheme().border,
-              backgroundColor: colorTheme().langButton,
+              backgroundColor: colorTheme().lvlButton,
               borderRadius: 35,
               padding: 10,
             },
         
             languageButtonsPressed: {
-              backgroundColor: colorTheme().langButtonPress,
+              backgroundColor: colorTheme().lvlButtonPress,
             },
         
             datePickerContainer: {

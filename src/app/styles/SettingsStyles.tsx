@@ -287,7 +287,7 @@ export const languageItemStyles = () => {
     )
 };
 
-// --------------------------------- Platform Screen Styles ---------------------------------
+// --------------------------------- Platform Screen Styles - Custom TextInput---------------------------------
 export const platformScreenStyles = () => { 
     return(
         StyleSheet.create({
@@ -340,10 +340,102 @@ export const platformScreenStyles = () => {
                 width: 25,
                 height: 25,
                 margin: 10,
+            },
+
+            addIcon:{
+                alignItems: 'flex-end',
+                alignSelf: 'flex-end',
+            },
+
+            icons:{
+                padding: 5,
+                borderRadius: 20,
+                backgroundColor: colorTheme().addButtonPress,
+                color: colorTheme().text,
+            },
+
+            headerContainer: {
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                margin: 5
+            },
+
+            /* MODAL STYLES */
+            modalContainer:{
+                backgroundColor: colorTheme().card,
+                borderRadius: 20, 
+                margin: 10, 
+                padding: 20
+            },
+
+            buttonContainer: {
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                marginTop: 20,
+            },
+
+            modalLabel: {
+                fontSize: 16,
+                fontWeight: '600',
+                color: colorTheme().text,
+                margin:5,
+                textAlign: 'center',
+            },
+
+            textInputContainer:{
+                padding: 5,
+                margin:10,
+            },
+
+            textInput:{
+                borderWidth: 0.5,
+                borderColor: colorTheme().border,
+                borderRadius: 40,
+                padding: 15,
+                backgroundColor: colorTheme().textInput,
+                color: colorTheme().text,
             }
+
+
         })
 
     )
 };
+
+export const customTextInputStyles = () => { 
+    return(
+        StyleSheet.create({
+            container: {
+                marginVertical: 12,
+                marginTop: 20,
+              },
+              animatedContainer: {
+                flexDirection: 'row',
+                alignItems: 'center',
+                borderRadius: 10,
+                borderWidth: 1,
+                padding: 10,
+                position: 'relative',
+                backgroundColor: colorTheme().textInput,
+              },
+              icon: {
+                marginRight: 8,
+              },
+              textInput: {
+                flex: 1,
+                fontSize: 16,
+                color: colorTheme().text,
+                height: 40,
+              },
+              errorText: {
+                color: Colors.red,
+                margin: 5,
+                fontSize: 12,
+              },
+        })
+
+    )
+};
+
 
 

@@ -32,11 +32,12 @@ const SearchBar = forwardRef<Ref, SearchBarProps>((props, ref) => {
   return (
     <View style={styles.header}>
       <View style={styles.searchBar}>
-        {/* Icono de búsqueda */}
+        {/* Search Icon */}
         <Pressable>
           <Ionicons name="search-outline" size={30} color={Colors.lightBlue} />
         </Pressable>
-        {/* Entrada de texto */}
+
+        {/* User Input */}
         <TextInput
           placeholder='Search'
           placeholderTextColor={Colors.grey}
@@ -44,7 +45,8 @@ const SearchBar = forwardRef<Ref, SearchBarProps>((props, ref) => {
           onChangeText={(text) => setUserInput(text)}
           style={styles.input}
         />
-        {/* Filtros */}
+
+        {/* Delete User Input */}
         <Pressable
           onPress={() => setUserInput('')}
           style={{ display: userInput !== '' ? 'flex' : 'none' }}
@@ -52,7 +54,8 @@ const SearchBar = forwardRef<Ref, SearchBarProps>((props, ref) => {
           <Ionicons name="close-circle" size={25} color={Colors.lightBlue} />
         </Pressable>
       </View>
-      {/* Icono de filtros */}
+
+      {/* Filters Icon */}
       <Pressable
         onPress={handleOpenPress}
         style={styles.filtersButton}

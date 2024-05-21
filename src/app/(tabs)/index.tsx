@@ -367,8 +367,6 @@ export default function HomeScreen()
         console.log("Animation DONE set focus ");
 
         //  inputRef.current.focus();
-
-
       });
     }
   }, [hideControls, slideAnim]);

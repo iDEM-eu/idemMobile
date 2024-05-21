@@ -22,6 +22,8 @@ import { useThemeContext } from '@context/ThemeContextProvider';
 /* Custom Types */
 import { Starred } from '@/customTypes/starred';
 import { favsStyles } from '@styles/FavsStyles';
+import { Stack } from 'expo-router';
+import { colorTheme } from '../styles/ColorTheme';
 
 export default function StarScreen() {
 
@@ -48,6 +50,16 @@ export default function StarScreen() {
           { /* ----------------------------------------- Favourites List ----------------------------------------- */ }
 
           <View style={{ height: 620 }}>
+              <Stack.Screen
+                options={{
+                  title: 'Favourites',
+                  headerStyle: { backgroundColor: colorTheme().stackScreen},
+                  headerTitleStyle: {
+                    fontWeight: 'bold',
+                    color: colorTheme().text,
+                  },
+                }}
+              />
             <FlatList
               data={filteredData}
               renderItem={({ item, index }: { item: Starred, index: number }) => (
