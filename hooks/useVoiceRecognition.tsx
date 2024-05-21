@@ -10,6 +10,7 @@ export const useVoiceRecognition = () => {
     const stopInitiated = useRef(false); // Tracks if stop was manually initiated
 
     const onSpeechStart = useCallback(() => {
+        console.log("onSpeechStart");
         setVoiceState(prevState => ({ ...prevState, isRecording: true }));
         stopInitiated.current = false; // Reset on new speech start
     }, []);
@@ -22,8 +23,12 @@ export const useVoiceRecognition = () => {
     }, []);
 
     const onSpeechEnd = useCallback(() => {
-        if (!stopInitiated.current) {
+        console.log("onSpeechEnd");
+        if (stopInitiated.current) {
+            console.log("we have intiated a stop");
             setVoiceState(prevState => ({ ...prevState, isRecording: false }));
+        }else{
+            console.log("!stopInitiated.current "  + stopInitiated.current);
         }
     }, []);
 
@@ -57,6 +62,7 @@ export const useVoiceRecognition = () => {
 
     const startRecognizing = useCallback(async () => {
         stopInitiated.current = false; // Ensure flag is reset when starting
+        console.log("startRecognizing");
         try {
             await Voice.start("en-US");
         } catch (e) {
@@ -66,6 +72,7 @@ export const useVoiceRecognition = () => {
 
     const stopRecognizing = useCallback(async () => {
         stopInitiated.current = true; // Set flag on manual stop
+        console.log("stopRecognizing " + stopInitiated.current);
         try {
             await Voice.stop();
         } catch (e) {
