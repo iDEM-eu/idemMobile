@@ -7,9 +7,10 @@ import { colorTheme } from '@styles/ColorTheme';
 
 interface HeaderProps {
   onAdd: () => void;
+  isDeleteMode: boolean;
 }
 
-const Header: React.FC<HeaderProps> = ({ onAdd }) => {
+const Header: React.FC<HeaderProps> = ({ onAdd, isDeleteMode }) => {
   const navigation = useNavigation();
   const styles = platformScreenStyles();
 
@@ -22,7 +23,11 @@ const Header: React.FC<HeaderProps> = ({ onAdd }) => {
       <View style={styles.headerContainer}>
         <Text style={styles.headerText}> Choose a platform</Text>
         <TouchableOpacity style={[styles.addIcon, styles.icons]} onPress={onAdd}>
-          <Ionicons name='add-outline' color={styles.icons.color} size={30} />
+          <Ionicons 
+            name={isDeleteMode ? 'trash-outline' : 'add-outline'} 
+            color={styles.icons.color} 
+            size={30} 
+          />
         </TouchableOpacity>
       </View>
     </View>

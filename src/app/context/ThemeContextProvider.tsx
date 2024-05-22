@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from "react";
+import React, { createContext, useState, useContext } from "react";
 import { useColorScheme } from "react-native";
 
 type Theme = "light" | "dark";
@@ -22,8 +22,6 @@ export const ThemeProvider = ({ children }: any) => {
     // Use a callback to ensure userColorScheme is available
     return userColorScheme || "light";
   });
-
-  console.log('ThemeContextProvider:'+theme);
 
   const toggleTheme: ToggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));

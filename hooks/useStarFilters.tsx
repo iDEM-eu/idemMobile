@@ -3,7 +3,7 @@ import React from 'react';
 import { PropsWithChildren, createContext, useContext } from 'react';
 import { useFavs } from '@/app/context/FavsContextProvider';
 import { useState, useEffect } from 'react';
-import { Starred } from '@/customTypes/starred';
+import { Starred } from '@customTypes/starred';
 
 type StarFiltersContextType = {
   pressedButtons: string[];

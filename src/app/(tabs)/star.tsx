@@ -27,7 +27,7 @@ import { colorTheme } from '../styles/ColorTheme';
 
 export default function StarScreen() {
 
-  const { filteredData, filterData, setFilteredData, userInput, isRefreshing, handleRefresh, refreshFavsScreen, pressedButtons, hasSelectedDate } = useStarFilters();
+  const { filteredData } = useStarFilters();
 
   console.log('FROM STAR SCREEN: ' + filteredData.length);
 

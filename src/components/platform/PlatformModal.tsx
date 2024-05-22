@@ -7,14 +7,16 @@ import CustomTextInput from '@components/platform/CustomTextInput';
 import { platformScreenStyles } from '@styles/SettingsStyles';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@styles/Colors';
+import Platform from '@customTypes/platform';
 
 interface PlatformModalProps {
   isVisible: boolean;
   onClose: () => void;
   onSubmit: (values: { label: string; url: string }) => void;
+  platforms: Platform[]; // Nuevas props para verificar duplicados
 }
 
-const PlatformModal: React.FC<PlatformModalProps> = ({ isVisible, onClose, onSubmit }) => {
+const PlatformModal: React.FC<PlatformModalProps> = ({ isVisible, onClose, onSubmit, platforms }) => {
   const styles = platformScreenStyles();
 
   return (
@@ -23,8 +25,14 @@ const PlatformModal: React.FC<PlatformModalProps> = ({ isVisible, onClose, onSub
         <Formik
           initialValues={{ label: '', url: '' }}
           validationSchema={Yup.object({
-            label: Yup.string().required('Label is required'),
-            url: Yup.string().matches(/(https?:\/\/[^\s]+)/g, 'Invalid URL: it must contain https:// or http://').required('URL is required')
+            label: Yup.string().required('Label is required').test('unique-label', 'Label already exists', function (value) {
+              // Verificar si el label ya existe en la lista de plataformas
+              return !platforms.some(platform => platform.label === value);
+            }),
+            url: Yup.string().matches(/(https?:\/\/[^\s]+)/g, 'Invalid URL: it must contain https:// or http://').required('URL is required').test('unique-url', 'URL already exists', function (value) {
+              // Verificar si la URL ya existe en la lista de plataformas
+              return !platforms.some(platform => platform.url === value);
+            })
           })}
           onSubmit={(values, { resetForm }) => {
             onSubmit(values);

@@ -360,6 +360,27 @@ export const platformScreenStyles = () => {
                 margin: 5
             },
 
+            emptyArrayText: {
+                color: colorTheme().text,
+                alignSelf: 'center',
+                fontWeight: '400',
+            },
+
+            flatListContainer:{
+                padding: 10,
+                margin:5,
+                backgroundColor: colorTheme().card,
+                borderRadius: 30,
+            },
+
+            radioChecked : {
+                color: Colors.lightBlue,
+            },
+
+            radioUnchecked:{
+                color: colorTheme().text,
+            },
+
             /* MODAL STYLES */
             modalContainer:{
                 backgroundColor: colorTheme().card,
