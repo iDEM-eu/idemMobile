@@ -11,22 +11,22 @@ import { colorTheme } from '@/app/styles/ColorTheme';
 
 interface PlatformListProps {
   platforms: Platform[];
-  selectedPlatform: string;
-  onSelectPlatform: (id: string) => void;
+  onSelectPlatform: (platform: Platform) => void;
   onLongPress: (id: string) => void;
   onSelectForDelete: (id: string) => void;
   selectedForDelete: string[];
   isDeleteMode: boolean;
+  selectedPlatform: Platform | null; // Add selectedPlatform prop
 }
 
 const PlatformList: React.FC<PlatformListProps> = ({
   platforms,
-  selectedPlatform,
   onSelectPlatform,
   onLongPress,
   onSelectForDelete,
   selectedForDelete,
-  isDeleteMode
+  isDeleteMode,
+  selectedPlatform // Add selectedPlatform to destructured props
 }) => {
   const styles = platformScreenStyles();
 
@@ -45,7 +45,7 @@ const PlatformList: React.FC<PlatformListProps> = ({
     <View style={styles.flatListContainer}>
       <TouchableOpacity
         style={styles.radioButton}
-        onPress={() => isDeleteMode ? onSelectForDelete(item.id) : onSelectPlatform(item.id)}
+        onPress={() => isDeleteMode ? onSelectForDelete(item.id) : onSelectPlatform(item)}
         onLongPress={() => onLongPress(item.id)}
       >
         {isDeleteMode ? (
@@ -58,8 +58,8 @@ const PlatformList: React.FC<PlatformListProps> = ({
         ) : (
           <RadioButton
             value={item.id}
-            status={selectedPlatform === item.id ? 'checked' : 'unchecked'}
-            onPress={() => onSelectPlatform(item.id)}
+            status={selectedPlatform && selectedPlatform.id === item.id ? 'checked' : 'unchecked'} // Check if the platform is selected
+            onPress={() => onSelectPlatform(item)}
             color={styles.radioChecked.color}
             uncheckedColor={styles.radioUnchecked.color}
           />
@@ -71,14 +71,12 @@ const PlatformList: React.FC<PlatformListProps> = ({
   );
 
   return (
-    
-        <FlatList
-          data={platforms}
-          renderItem={renderItem}
-          keyExtractor={item => item.id}
-          ListEmptyComponent={<Text style={[styles.emptyArrayText, styles.flatListContainer]}>No platforms available</Text>}
-        />
-  
+    <FlatList
+      data={platforms}
+      renderItem={renderItem}
+      keyExtractor={item => item.id}
+      ListEmptyComponent={<Text style={[styles.emptyArrayText, styles.flatListContainer]}>No platforms available</Text>}
+    />
   );
 };
 

@@ -7,9 +7,13 @@ import { I18n } from 'i18n-js';
 import translations from '@utils/i18n';
 import { LogBox } from 'react-native';
 import { useCapitoService } from "@hooks/useCapitoService";
+
 import { ApolloClientProvider } from "@components/apollo/ApolloClientProvider";
 import { OCRContextProvider } from '@context/OCRContextProvider';
 import { ThemeProvider } from '@context/ThemeContextProvider';
+import { PlatformProvider } from '@context/PlatformContextProvider';
+import FavsContextProvider from '@context/FavsContextProvider';
+
 import {
   useFonts,
   Inter_900Black,
@@ -26,6 +30,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import AnimatedSplashScreen from '@/components/screen/AnimatedSplashScreen';
 import React from 'react';
+import StarFiltersContextProvider from '@context/StarFiltersContextProvider';
+
 
 interface I18nType {
   translate: (key: string) => string;
@@ -113,21 +119,27 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <RootSiblingParent>
-          <Animated.View style={{ flex: 1 }} entering={FadeIn}>
-            <OCRContextProvider>
-              <ApolloClientProvider>
-                <I18nContext.Provider value={i18n}>
-                  <Stack>
-                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                  </Stack>
-                </I18nContext.Provider>
-              </ApolloClientProvider>
-            </OCRContextProvider>
-          </Animated.View>
-        </RootSiblingParent>
-      </GestureHandlerRootView>
+      <PlatformProvider>
+        <FavsContextProvider>
+          <StarFiltersContextProvider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <RootSiblingParent>
+                <Animated.View style={{ flex: 1 }} entering={FadeIn}>
+                  <OCRContextProvider>
+                    <ApolloClientProvider>
+                      <I18nContext.Provider value={i18n}>
+                        <Stack>
+                          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                        </Stack>
+                      </I18nContext.Provider>
+                    </ApolloClientProvider>
+                  </OCRContextProvider>
+                </Animated.View>
+              </RootSiblingParent>
+            </GestureHandlerRootView>
+          </StarFiltersContextProvider>
+        </FavsContextProvider>
+      </PlatformProvider>
     </ThemeProvider>
   );
 }

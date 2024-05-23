@@ -4,7 +4,7 @@ import { Starred } from '@customTypes/starred';
 
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from 'expo-router';
-import { useStarFilters } from '@hooks/useStarFilters';
+import { useStarFilters } from "@context/StarFiltersContextProvider";
 
 /* Images */
 import a1Image from '@iconLang/a1.png';
@@ -62,9 +62,9 @@ const FavsCard= ({ fav, index }:FavsCardProps) => {
         <View style={styleFavs.favsContainer}>
 
 
-        {/* {(index === 0 || formattedDate(new Date(fav.date)) !== formattedDate(new Date(filteredData[index-1].date))) && (
+        {(index === 0 || formattedDate(new Date(fav.date)) !== formattedDate(new Date(filteredData[index-1].date))) && (
             <Text style={styleFavs.dateStyle}>{formattedDate(new Date(fav.date))}</Text>
-        )} */}
+        )}
 
           <View style={[{backgroundColor: Colors.red},{borderRadius:20}]}>
             <Swipeable

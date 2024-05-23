@@ -2,7 +2,7 @@ import React, { forwardRef, useEffect } from 'react';
 import { View, TextInput, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@styles/Colors';
-import { useStarFilters } from '@hooks/useStarFilters';
+import { useStarFilters } from "@context/StarFiltersContextProvider";
 import { useBottomSheet } from '@hooks/useBottomSheet';
 import { searchBarStyles } from '@styles/FavsStyles';
 import BottomSheet from '@gorhom/bottom-sheet';

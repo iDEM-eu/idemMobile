@@ -218,6 +218,7 @@ export const favsCardStyles = () => {
           flexDirection: 'row',
           textAlign: 'justify',
           margin: 10,
+          color: colorTheme().text,
         },
         
         ogText: {
@@ -225,6 +226,7 @@ export const favsCardStyles = () => {
           alignItems: 'center',
           justifyContent: 'flex-start',
           width: '100%',
+          color: colorTheme().text,
         },
         
         arrow: {
@@ -237,6 +239,7 @@ export const favsCardStyles = () => {
           margin: 10,
           fontSize: 18,
           fontWeight: '700',
+          color: colorTheme().text,
         },
 
       })

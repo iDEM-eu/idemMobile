@@ -171,7 +171,7 @@ export const indexStyles = () => {
                 position: 'absolute',
                 right: 0, // Adjust as needed
                 top: 0, // Adjust to make room for the row of buttons
-                backgroundColor: 'rgba(255, 255, 255, 0.5)', // Semi-transparent background
+                backgroundColor: colorTheme().background, // Semi-transparent background
                 // Style the column
             },
 
@@ -180,7 +180,7 @@ export const indexStyles = () => {
                 top: 0, // Positioned at the bottom of the container
                 left: 0, // Ensures the view starts from the left edge
                 right: 0, // Ensures the view stretches to the right edge
-                backgroundColor: 'rgba(255, 255, 255, 0.6)', // Semi-transparent background
+                backgroundColor: colorTheme().background, // Semi-transparent background
                 flexDirection: 'row',
                 justifyContent: 'center', // Centers the child items horizontally
                 alignItems: 'center', // Centers the child items vertically, if needed
@@ -246,7 +246,7 @@ export const indexStyles = () => {
 
             disabledButton: {
                 // Example style for the button
-                backgroundColor: '#D3D3D3', // Change the background color to grey
+                backgroundColor: Colors.lightGrey, // Change the background color to grey
             },
 
             activityIndicatorStyle: {
@@ -257,7 +257,7 @@ export const indexStyles = () => {
                 bottom: 0,
                 alignItems: 'center', // Center horizontally
                 justifyContent: 'center', // Center vertically
-                backgroundColor: 'rgba(255,255,255,0.8)', // Optional: Add a semi-transparent overlay
+                backgroundColor: colorTheme().background, // Optional: Add a semi-transparent overlay
             },
 
             container: {
@@ -283,14 +283,6 @@ export const indexStyles = () => {
     )
 };
 
-// --------------------------------- Information Screen Styles ---------------------------------
-export const infoScreenStyles = () => { 
-    return (
-        StyleSheet.create({
-
-        })
-    );
-}
 
 // --------------------------------- Language Screen Styles ---------------------------------
 

@@ -23,6 +23,9 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import {useThemeContext} from '@context/ThemeContextProvider';
+import { fullScreenStyles } from '@styles/FullScreenStyles';
+import Colors from '@styles/Colors';
+import { colorTheme } from '../styles/ColorTheme';
 
 interface OnPageStep {
   title: string;
@@ -30,14 +33,15 @@ interface OnPageStep {
   color: string;
 }
 export default function FullScreen() {
-  const theme = useThemeContext();
-  const navigation = useNavigation();
+  // const theme = useThemeContext();
+  // const navigation = useNavigation();
   const router = useRouter();
   const item = useLocalSearchParams();
   const i18n = useContext(I18nContext);
   // Declare an empty array of OnpagingStep objects
   const onpageSteps: OnPageStep[] = [];
 
+  const styles = fullScreenStyles();
 
   const { originalText, easyRead, easyLanguage, simpleLanguage } = item;
 
@@ -47,7 +51,7 @@ export default function FullScreen() {
     onpageSteps.push({
       title: 'Original Text',
       description: item.originalText,
-      color: '#48cee1'
+      color: Colors.lightBlue
     });
   }
   if (typeof item.simpleLanguage === 'string' && item.simpleLanguage?.length > 0) {
@@ -56,7 +60,7 @@ export default function FullScreen() {
     onpageSteps.push({
       title: 'Easy',
       description: item.simpleLanguage,
-      color: '#06c193'
+      color: Colors.blueGreen
     });
   }
   if (typeof item.easyLanguage === 'string' && item.easyLanguage?.length > 0) {
@@ -65,7 +69,7 @@ export default function FullScreen() {
     onpageSteps.push({
       title: 'Easier',
       description: item.easyLanguage,
-      color: '#f8d481'
+      color: Colors.lightYellow,
     });
   }
   if (typeof item.easyRead === 'string' && item.easyRead?.length > 0) {
@@ -74,7 +78,7 @@ export default function FullScreen() {
     onpageSteps.push({
       title: 'Very Easy',
       description: item.easyRead,
-      color: '#f9025c'
+      color: Colors.brightRed,
     });
   }
 
@@ -123,7 +127,7 @@ export default function FullScreen() {
 
     <SafeAreaView style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style={theme === 'light'?  "dark" : "light"} />
+      {/* <StatusBar style={theme === 'light'?  "dark" : "light"} /> */}
 
       <View style={styles.stepIndicatorContainer}>
         {onpageSteps.map((step, index) => (
@@ -132,7 +136,7 @@ export default function FullScreen() {
             style={[
               styles.stepIndicator,
               {
-                backgroundColor: index === screenIndex ? data.color : 'grey',
+                backgroundColor: index === screenIndex ? data.color : Colors.midGrey,
               },
             ]}
           />
@@ -158,12 +162,12 @@ export default function FullScreen() {
               onStart={() => setIsPlaying(true)}
               onStop={() => setIsPlaying(false)}
               textStyle={styles.description}
-              highlightStyle={{ backgroundColor: '#48cee1', fontFamily: 'InterSemi' }}
+              highlightStyle={{ backgroundColor: Colors.lightBlue, fontFamily: 'InterSemi' }}
               scroll={false}
             />
           </ScrollView>
           <LinearGradient
-            colors={['rgba(216,224,229, 0.7)', 'rgba(72, 206, 225, 0.4)']}  // Gradient colors with opacity
+            colors={[colorTheme().background, 'rgba(72, 206, 225, 0.4)']}  // Gradient colors with opacity
             start={{ x: 0, y: 0 }}  // Gradient starts at the top
             end={{ x: 0, y: 1 }}    // Gradient ends at the bottom
             style={styles.footer}>
@@ -171,13 +175,13 @@ export default function FullScreen() {
               <Pressable onPress={() => {
                 endOnpaging();
               }}>
-                <MaterialCommunityIcons name="message-arrow-left-outline" size={48} color="#48cee1" />
+                <MaterialCommunityIcons name="message-arrow-left-outline" size={48} color={Colors.lightBlue} />
               </Pressable>
               <Pressable onPress={togglePlay}>
                 {isPlaying ? (
-                  <FontAwesome5 name="stop-circle" size={48} color="#48cee1" />
+                  <FontAwesome5 name="stop-circle" size={48} color={Colors.lightBlue} />
                 ) : (
-                  <FontAwesome5 name="play-circle" size={48} color="#48cee1" />
+                  <FontAwesome5 name="play-circle" size={48} color={Colors.lightBlue} />
                 )}
               </Pressable>
             </View>
@@ -190,92 +194,3 @@ export default function FullScreen() {
 //<MaterialCommunityIcons name="text-to-speech" size={24} color="black" />
 //<MaterialCommunityIcons name="message-arrow-left-outline" size={24} color="black" />
 //<FontAwesome5 name="play-circle" size={24} color="black" />
-const styles = StyleSheet.create({
-  page: {
-    // alignItems: 'center',
-    paddingTop: Constants.statusBarHeight + 30,
-    justifyContent: 'center',
-    flex: 1,
-    backgroundColor: '#d8e0e5',
-  },
-  pageContent: {
-    padding: 20,
-    flex: 1,
-  },
-  image: {
-    alignSelf: 'center',
-    margin: 20,
-    marginTop: 70,
-  },
-  title: {
-    color: '#48cee1',
-    fontSize: 30,
-    fontFamily: 'InterBlack',
-    letterSpacing: 1.1,
-    marginVertical: 10,
-    paddingBottom: 10,
-    textAlign: 'center',
-    textDecorationLine: 'underline'  // Adds an underline to the text
-  },
-  description: {
-    color: 'black',
-    letterSpacing: 1.1,
-    fontSize: 20,
-    fontFamily: 'Inter',
-    lineHeight: 28,
-  },
-  footer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-  },
-
-  buttonsRow: {
-    flexDirection: 'row', // Align children in a row
-    justifyContent: 'space-between', // Space out the children evenly
-    alignItems: 'center', // Align items vertically in the center
-    flex: 1, // Take up the full flex container
-  },
-  button: {
-    backgroundColor: '#302E38',
-    borderRadius: 50,
-    alignItems: 'center',
-    justifyContent: 'center', // Center the icon inside the button
-    padding: 10,
-    // Limit the size of the button to not push other elements too far
-    flex: 1, // Allow it to grow
-  },
-  buttonText: {
-    color: 'orange',
-    fontFamily: 'InterSemi',
-    fontSize: 20,
-    padding: 10,
-    paddingHorizontal: 25,
-    flex: 2, // Allow the text to take more space and center properly
-    textAlign: 'center', // Ensure text is centered within its flex space
-  },
-  // steps
-  stepIndicatorContainer: {
-    flexDirection: 'row',
-    gap: 8,
-    marginHorizontal: 15,
-  },
-  stepIndicator: {
-    flex: 1,
-    height: 5,
-    backgroundColor: 'gray',
-    borderRadius: 10,
-  },
-  scrollView: {
-    backgroundColor: 'transparent',
-  },
-  baseText: {
-    fontSize: 16, // Example base font size
-    color: 'black', // Default text color
-  }
-});

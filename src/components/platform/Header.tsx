@@ -7,10 +7,11 @@ import { colorTheme } from '@styles/ColorTheme';
 
 interface HeaderProps {
   onAdd: () => void;
+  onCancel: () => void;
   isDeleteMode: boolean;
 }
 
-const Header: React.FC<HeaderProps> = ({ onAdd, isDeleteMode }) => {
+const Header: React.FC<HeaderProps> = ({ onAdd, onCancel, isDeleteMode }) => {
   const navigation = useNavigation();
   const styles = platformScreenStyles();
 
@@ -21,7 +22,18 @@ const Header: React.FC<HeaderProps> = ({ onAdd, isDeleteMode }) => {
       </TouchableOpacity>
 
       <View style={styles.headerContainer}>
-        <Text style={styles.headerText}> Choose a platform</Text>
+      {isDeleteMode ? (
+        <TouchableOpacity style={[styles.addIcon, styles.icons]} onPress={onCancel}>
+          <Ionicons 
+            name='close'
+            color={styles.icons.color} 
+            size={30} 
+          />
+        </TouchableOpacity>
+      ) : (
+        <Text style={styles.headerText}>Choose a platform</Text>
+      )}
+
         <TouchableOpacity style={[styles.addIcon, styles.icons]} onPress={onAdd}>
           <Ionicons 
             name={isDeleteMode ? 'trash-outline' : 'add-outline'} 

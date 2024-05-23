@@ -1,33 +1,27 @@
 /* React Hooks */
-import React, { useMemo, useCallback, useRef, useState, useEffect, useContext } from 'react';
+import React, { useRef, useEffect } from 'react';
 
 /* React Components */
-import { StyleSheet, View, Text, TextInput, Pressable, SafeAreaView, FlatList, Image, TouchableOpacity, Animated, Dimensions } from 'react-native';
-
-/* Icons */
-import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { View, Text, SafeAreaView, FlatList } from 'react-native';
 
 /* Custom Components */
-import FavsCard from '@/components/favsScreen/FavsCard';
-import CustomButtonSheet from '@/components/favsScreen/CustomBottomSheet';
-import SearchBar from '@/components/favsScreen/SearchBar';
+import FavsCard from '@components/favsScreen/FavsCard';
+import CustomButtonSheet from '@components/favsScreen/CustomBottomSheet';
+import SearchBar from '@components/favsScreen/SearchBar';
 
 /* Custom Hooks */
-import StarFiltersContextProvider, { useStarFilters } from "@hooks/useStarFilters";
+import { useStarFilters } from "@context/StarFiltersContextProvider";
 
-/* Contexts */
-import FavsContextProvider from '@context/FavsContextProvider';
-import { useThemeContext } from '@context/ThemeContextProvider';
 
 /* Custom Types */
-import { Starred } from '@/customTypes/starred';
+import { Starred } from '@customTypes/starred';
 import { favsStyles } from '@styles/FavsStyles';
 import { Stack } from 'expo-router';
-import { colorTheme } from '../styles/ColorTheme';
+import { colorTheme } from '@styles/ColorTheme';
 
 export default function StarScreen() {
 
-  const { filteredData } = useStarFilters();
+  const { filteredData, isRefreshing, handleRefresh, filterData } = useStarFilters();
 
   console.log('FROM STAR SCREEN: ' + filteredData.length);
 
@@ -38,11 +32,11 @@ export default function StarScreen() {
   const styles = favsStyles();
 
   /* -------------------------------------------------------------------------------------------------- */
-
+  useEffect(() => {
+    filterData();
+  }, []);
 
   return (
-    <FavsContextProvider>
-      <StarFiltersContextProvider>
         <SafeAreaView style={styles.container}>
           { /* ----------------------------------------- Search Bar ----------------------------------------- */ }
           <SearchBar ref={sheetRef} />
@@ -66,12 +60,11 @@ export default function StarScreen() {
                 <FavsCard fav={item} index={index} />
               )}
               keyExtractor={(item) => item.id.toString()}
-              // refreshing={isRefreshing}
-              // onRefresh={handleRefresh}
+              refreshing={isRefreshing}
+              onRefresh={handleRefresh}
               ListEmptyComponent={<Text style={styles.emptyListText}>No favourites</Text>} // A display message if there isn't any favourites on the list
             />
           </View>
-
 
           { /* ----------------------------------------- Bottom Sheet ----------------------------------------- */}
 
@@ -79,8 +72,6 @@ export default function StarScreen() {
           { /* ----------------------------------------- Bottom Sheet End ----------------------------------------- */ }
 
         </SafeAreaView>
-      </StarFiltersContextProvider>
-    </FavsContextProvider>
   );
 
 }

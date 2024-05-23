@@ -18,7 +18,7 @@ import Divider from '@components/favsScreen/Divider';
 import CustomDatePicker from '@components/favsScreen/DatePicker';
 
 // Custom Hooks
-import { useStarFilters } from '@hooks/useStarFilters';
+import { useStarFilters } from "@context/StarFiltersContextProvider";
 import { useBottomSheet } from '@hooks/useBottomSheet';
 
 // Images 

@@ -1,30 +1,22 @@
 import React, { useEffect, useState } from 'react';
 
-// React Hooks
-import { forwardRef } from 'react';
-
 // React Native Components
 import { View, Text, Pressable, Image} from 'react-native';
 
-// Icons
-import { Ionicons } from '@expo/vector-icons';
+
 
 // Bottom Sheet Component
 import BottomSheet from "@gorhom/bottom-sheet";
 import DatePicker from 'react-native-date-picker';
 
-// Custom Components
-import Divider from '@/components/favsScreen/Divider';
-
 // Custom Hooks
-import { useStarFilters } from '@hooks/useStarFilters';
+import { useStarFilters } from "@context/StarFiltersContextProvider";
 
 // Context
 import { useThemeContext } from '@context/ThemeContextProvider';
 //Styles
 import { bottomSheetStyles } from '@styles/FavsStyles';
-import Colors from '@styles/Colors';
-import { colorTheme } from '@styles/ColorTheme';
+
 
 // Custom Bottom Sheet Interface
 interface CustomBottomSheetProps {
