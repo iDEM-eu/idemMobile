@@ -27,10 +27,10 @@ export const indexStyles = () => {
                 backgroundColor: colorTheme().background,
             },
 
-            pageContent: {
-                padding: 20,
-                flex: 1,
-            },
+            // pageContent: {
+            //     padding: 20,
+            //     flex: 1,
+            // },
 
             title: {
                 color: colorTheme().text,
@@ -72,14 +72,14 @@ export const indexStyles = () => {
                 backgroundColor: colorTheme().background,
             },
 
-            middleButtonContainer: {
-            // Adjust this if you want to explicitly set the height similar to the middle icon
-            // to ensure other icons align based on this height.
-            },
+            // middleButtonContainer: {
+            // // Adjust this if you want to explicitly set the height similar to the middle icon
+            // // to ensure other icons align based on this height.
+            // },
 
-            iconAlignCenter: {
-            // Additional styling for aligning icons if needed
-            },
+            // iconAlignCenter: {
+            // // Additional styling for aligning icons if needed
+            // },
 
             toolbar: {
             // Styles for your Pressable components, if needed
@@ -88,22 +88,23 @@ export const indexStyles = () => {
                 marginBottom: 10
             },
 
-            toolbarai: {
-                backgroundColor: Colors.lightBlue, // Example color
-                width: 100, // Uniform width for all buttons
-                height: 90, // Height adjusted to accommodate both image and text
-                borderRadius: 800, // Rounded corners
-                justifyContent: 'center', // Centers the content vertically
-                alignItems: 'center', // Centers the content horizontally
-                margin: 5, // Margin around each button to avoid clutter
-            },
-            buttonText: {
-                color: colorTheme().text,
-                fontFamily: 'InterSemi',
-                fontSize: 16,
-                padding: 15,
-                paddingHorizontal: 25,
-            },
+            // toolbarai: {
+            //     backgroundColor: Colors.lightBlue, // Example color
+            //     width: 100, // Uniform width for all buttons
+            //     height: 90, // Height adjusted to accommodate both image and text
+            //     borderRadius: 800, // Rounded corners
+            //     justifyContent: 'center', // Centers the content vertically
+            //     alignItems: 'center', // Centers the content horizontally
+            //     margin: 5, // Margin around each button to avoid clutter
+            // },
+
+            // buttonText: {
+            //     color: colorTheme().text,
+            //     fontFamily: 'InterSemi',
+            //     fontSize: 16,
+            //     padding: 15,
+            //     paddingHorizontal: 25,
+            // },
 
             containerInput: {
                 position: 'relative', // Needed for absolute positioning of children
@@ -133,7 +134,7 @@ export const indexStyles = () => {
                 paddingBottom: 30,
                 borderRadius: 10,
                 backgroundColor: colorTheme().card,
-                color: "grey"
+                color: colorTheme().text,
             },
 
             textInputOverEmpty: {
@@ -145,7 +146,6 @@ export const indexStyles = () => {
                 borderRadius: 10,
                 backgroundColor: colorTheme().card,
                 color: Colors.grey,
-        
             },
 
             textInputOver: {
@@ -180,16 +180,17 @@ export const indexStyles = () => {
                 top: 0, // Positioned at the bottom of the container
                 left: 0, // Ensures the view starts from the left edge
                 right: 0, // Ensures the view stretches to the right edge
-                backgroundColor: colorTheme().background, // Semi-transparent background
+                backgroundColor: colorTheme().card, // Semi-transparent background
                 flexDirection: 'row',
                 justifyContent: 'center', // Centers the child items horizontally
                 alignItems: 'center', // Centers the child items vertically, if needed
                 gap: 20,
+                borderRadius: 10,
             },
 
-            closeIcon: {
-                marginTop: 10, // Space between icons and the close icon
-            },
+            // closeIcon: {
+            //     marginTop: 10, // Space between icons and the close icon
+            // },
 
             buttonsAIRow: {
                 flexDirection: 'row', // Align buttons in a row
@@ -214,40 +215,40 @@ export const indexStyles = () => {
                 color: 'white', // Text color contrast with button background
             },
 
-            iconTextai: {
-                color: colorTheme().text, // Text color contrast with button background
-                marginTop: 8, // Space between image and text
-                fontSize: 12, // Ensure text is readable and fits within the button
-                fontFamily: 'InterSemi',
-                textAlign: 'center', // Center the text horizontally
-                paddingLeft: 5, // Padding on the left
-                paddingRight: 5, // Padding on the right
-            },
+            // iconTextai: {
+            //     color: colorTheme().text, // Text color contrast with button background
+            //     marginTop: 8, // Space between image and text
+            //     fontSize: 12, // Ensure text is readable and fits within the button
+            //     fontFamily: 'InterSemi',
+            //     textAlign: 'center', // Center the text horizontally
+            //     paddingLeft: 5, // Padding on the left
+            //     paddingRight: 5, // Padding on the right
+            // },
         
-            iconAndTextContainer: {
-                alignItems: 'center', // Center align items horizontally in the container
-                flexDirection: 'column', // Stack items vertically
-                flex: 1, // This ensures equal spacing
-            },
+            // iconAndTextContainer: {
+            //     alignItems: 'center', // Center align items horizontally in the container
+            //     flexDirection: 'column', // Stack items vertically
+            //     flex: 1, // This ensures equal spacing
+            // },
         
-            iconText: {
-                color: Colors.lightBlue, // Text color
-                marginTop: 4, // Space between icon and text
-                fontSize: 13,
-                fontFamily: 'InterSemi',
+            // iconText: {
+            //     color: Colors.lightBlue, // Text color
+            //     marginTop: 4, // Space between icon and text
+            //     fontSize: 13,
+            //     fontFamily: 'InterSemi',
             
-                // Any additional text styling (font size, etc.)
-            },
+            //     // Any additional text styling (font size, etc.)
+            // },
             
-            disabledContainer: {
-                // Example style for the container
-                opacity: 0.5, // Make the container semi-transparent
-            },
+            // disabledContainer: {
+            //     // Example style for the container
+            //     opacity: 0.5, // Make the container semi-transparent
+            // },
 
-            disabledButton: {
-                // Example style for the button
-                backgroundColor: Colors.lightGrey, // Change the background color to grey
-            },
+            // disabledButton: {
+            //     // Example style for the button
+            //     backgroundColor: Colors.lightGrey, // Change the background color to grey
+            // },
 
             activityIndicatorStyle: {
                 position: 'absolute', // Use absolute positioning to overlay on the screen content
@@ -257,62 +258,31 @@ export const indexStyles = () => {
                 bottom: 0,
                 alignItems: 'center', // Center horizontally
                 justifyContent: 'center', // Center vertically
-                backgroundColor: colorTheme().background, // Optional: Add a semi-transparent overlay
+                backgroundColor: colorTheme().actIndicator, // Optional: Add a semi-transparent overlay
             },
 
             container: {
                 flex: 1, // Make sure this view takes up the full screen
             },
 
-            inputWrapper: {
-                backgroundColor: "red",
-                flex: 1
-            },
+            // inputWrapper: {
+            //     backgroundColor: "red",
+            //     flex: 1
+            // },
 
-            instructions: {
-                fontSize: 18,
-                marginBottom: 20,
-            },
+            // instructions: {
+            //     fontSize: 18,
+            //     marginBottom: 20,
+            // },
 
-            button: {
-                backgroundColor: Colors.lightBlue,
-                padding: 10,
-                borderRadius: 5,
-            },
+            // button: {
+            //     backgroundColor: Colors.lightBlue,
+            //     padding: 10,
+            //     borderRadius: 5,
+            // },
         })
     )
 };
 
-
-// --------------------------------- Language Screen Styles ---------------------------------
-
-export const languageScreenStyles = () => { 
-    return (
-        StyleSheet.create({
-  
-        })
-    )
-};
-
-// --------------------------------- Language Item Styles ---------------------------------
-
-export const languageItemStyles = () => { 
-    return(
-        StyleSheet.create({
-
-        })
-
-    )
-};
-
-// --------------------------------- Platform Screen Styles ---------------------------------
-export const platformScreenStyles = () => { 
-    return(
-        StyleSheet.create({
-
-        })
-
-    )
-};
 
 

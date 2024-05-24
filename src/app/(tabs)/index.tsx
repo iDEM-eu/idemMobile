@@ -594,7 +594,7 @@ export default function HomeScreen()
               <View style={styles.buttonToolbar}>
 
               <AnimatedProgressBar
-                percentage={90}
+                percentage={50}
                 colors={[Colors.lightRed, Colors.yellow, Colors.lightGreen]}
                 duration={500}
               />
@@ -655,13 +655,13 @@ export default function HomeScreen()
           >
             {/* Icon and Text Container 1 */}
             <View style={styles.buttonContainer}>
-                <Pressable onPress={() => {openGallery();}} style={styles.iconAlignCenter}>
+                <Pressable onPress={() => {openGallery();}} /*style={styles.iconAlignCenter}*/ >
                   <Ionicons name="images" size={40} color={Colors.lightBlue} />
                 </Pressable>
             </View>
 
             {/* Icon and Text Container 2 (Middle and Larger) */}
-            <View style={[styles.buttonContainer, styles.middleButtonContainer]}>
+            <View style={[styles.buttonContainer, /*styles.middleButtonContainer*/]} >
               <Pressable
                 style={styles.toolbar}
                 onPress={() => {
@@ -683,7 +683,7 @@ export default function HomeScreen()
             
             {/* Icon and Text Container 3 */}
             <View style={styles.buttonContainer}>
-              <Pressable onPress={() => {toggleCamera();}} style={styles.iconAlignCenter}>
+              <Pressable onPress={() => {toggleCamera();}} /*style={styles.iconAlignCenter}*/ >
                   <Ionicons name="camera" size={48} color={Colors.lightBlue} />
               </Pressable>
             </View>

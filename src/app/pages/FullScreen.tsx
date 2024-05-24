@@ -1,7 +1,6 @@
-import { Link, Stack, router, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, StyleSheet, SafeAreaView, Pressable, ScrollView, TextStyle } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useContext, useState } from 'react';
+import { Text, View, SafeAreaView, Pressable, ScrollView, TextStyle } from 'react-native';
 import { FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import HighlightSpeech from '@/components/speech/HighlightSpeech';
@@ -13,16 +12,9 @@ import {
 } from 'react-native-gesture-handler';
 
 import Animated, {
-  FadeIn,
-  FadeOut,
-  BounceInRight,
   SlideOutLeft,
-  BounceOutLeft,
   SlideInRight,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Constants from 'expo-constants';
-import {useThemeContext} from '@context/ThemeContextProvider';
 import { fullScreenStyles } from '@styles/FullScreenStyles';
 import Colors from '@styles/Colors';
 import { colorTheme } from '../styles/ColorTheme';
@@ -167,7 +159,7 @@ export default function FullScreen() {
             />
           </ScrollView>
           <LinearGradient
-            colors={[colorTheme().background, 'rgba(72, 206, 225, 0.4)']}  // Gradient colors with opacity
+            colors={[colorTheme().background, Colors.tLightBlue2]}  // Gradient colors with opacity
             start={{ x: 0, y: 0 }}  // Gradient starts at the top
             end={{ x: 0, y: 1 }}    // Gradient ends at the bottom
             style={styles.footer}>

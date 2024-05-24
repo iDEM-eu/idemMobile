@@ -15,6 +15,8 @@ const darkTheme = {
     lvlButtonPress: Colors.grey,
     addButtonPress: Colors.tGrey,
     textInput: Colors.darkGrey,
+    actIndicator: Colors.tGrey,
+    progressBar: Colors.white,
 }
 
 const lightTheme = {
@@ -31,6 +33,8 @@ const lightTheme = {
     lvlButtonPress: Colors.lightGrey,
     addButtonPress: Colors.tWhite,
     textInput: Colors.white,
+    actIndicator: Colors.tWhite,
+    progressBar: Colors.midGrey,
 }
 
 

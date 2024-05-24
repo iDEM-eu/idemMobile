@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Animated, View, StyleSheet, Text } from 'react-native';
+import { Animated, View, Text } from 'react-native';
+import { progressBarStyles } from '@styles/ProgressBarStyles';
 
 interface ProgressBarProps {
   percentage: number;
@@ -22,6 +23,8 @@ const AnimatedProgressBar: React.FC<ProgressBarProps> = ({ percentage, colors,du
     const index = Math.min(Math.floor(percentage / 25), colors.length - 1);
     return colors[index];
   };
+
+  const styles = progressBarStyles();
 
   return (
     <View style={styles.progressBarContainer}>
@@ -46,40 +49,5 @@ const AnimatedProgressBar: React.FC<ProgressBarProps> = ({ percentage, colors,du
   );
 };
 
-const styles = StyleSheet.create({
-  progressBarContainer: {
-    //width: '100%',
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F0F0F0',
-    borderRadius: 20,
-    overflow: 'hidden',
-    margin: 10,
-  },
-  progressBarBackground: {
-    width: '100%',
-    height: '100%',
-    overflow: 'hidden',
-  },
-
-  progressBarFill: {
-    height: '100%',
-  },
-
-  textContainer: {
-    position: 'absolute',
-    zIndex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: '100%',
-    height: '100%',
-  },
-  text: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#424242',
-  },
-});
 
 export default AnimatedProgressBar;

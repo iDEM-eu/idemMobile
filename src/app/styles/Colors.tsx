@@ -29,6 +29,7 @@ const colors = {
     tGreen: '#72e88b90',
     tRed: '#f5535390',
     tLightBlue: '#48cee170',
+    tLightBlue2: '#48cee140',
 }
 
 export default colors;
