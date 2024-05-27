@@ -1,216 +1,134 @@
-import React, {useMemo, useCallback, useRef, useState } from 'react';
-import { StyleSheet, View, Text, Pressable, Image} from 'react-native';
+import React from 'react';
 
-/* Images */
+// React Hooks
+import { forwardRef } from 'react';
+
+// React Native Components
+import { View, Text, Pressable, Image } from 'react-native';
+
+// Icons
+import { Ionicons } from '@expo/vector-icons';
+
+// Bottom Sheet Component
+import BottomSheet from "@gorhom/bottom-sheet";
+import DatePicker from 'react-native-date-picker';
+
+// Custom Components
+import Divider from '@components/favsScreen/Divider';
+import CustomDatePicker from '@components/favsScreen/DatePicker';
+
+// Custom Hooks
+import { useStarFilters } from "@context/StarFiltersContextProvider";
+import { useBottomSheet } from '@hooks/useBottomSheet';
+
+// Images 
 import a1Image from '@iconLang/a1.png';
 import a2Image from '@iconLang/a2.png'; 
 import b1Image from '@iconLang/b1.png';
 
-/* Icons */
-import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
+// Context
+import { useThemeContext } from '@context/ThemeContextProvider';
 
-/* Bottom Sheet */
-import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
-import DatePicker from 'react-native-date-picker';
-
-/* Divider Component */
-import Divider from '@/components/favsScreen/Divider';
+//Styles
+import { bottomSheetStyles } from '@styles/FavsStyles';
+import Colors from '@styles/Colors';
 
 
+// Custom Bottom Sheet Interface
+interface CustomBottomSheetProps {
+  title: string;
+}
 
-const CustomBottomSheet = () => {
-    /* ----------------------------------------- Bottom Sheet variables ----------------------------------------- */
-    const sheetRef = useRef<BottomSheet>(null);
-    const [isOpen, setIsOpen] = useState(false);
-
-    const snapPoints = useMemo(() => ['85%'], []); //enable pan down to close
-
-    // Handle the state of the Bottom Sheet
-    const handleOpenPress = () => sheetRef.current?.expand();
-
-    const handleClosePress = () => sheetRef.current?.close();
-
-    const renderBackdrop = useCallback(
-            (props: any) => <BottomSheetBackdrop appearsOnIndex={0} disappearsOnIndex={-1} {...props} />,
-            []
-        );
-
-    /* ----------------------------------------- Buttons variables ----------------------------------------- */
-    /* Buttons -> Pressed */
-    const [pressedButtons, setPressedButtons] = useState<string[]>([]);
-
-    /* Add or Delete name button */
-    const handleButtonPress = (buttonName: string) => {
-        if (pressedButtons.includes(buttonName)) {
-        setPressedButtons(pressedButtons.filter(name => name !== buttonName));
-        } else {
-        setPressedButtons([...pressedButtons, buttonName]);
-        }
-    };
-
-    /* ----------------------------------------- Date variables ----------------------------------------- */
-
-    // Variables to handle the date
-    const [date, setDate] = useState(new Date());
-    // A flag to track if the user has interacted with the DatePicker
-    const [hasSelectedDate, setHasSelectedDate] = useState(false);
-
-    const handleDateChange = (newDate: Date) => {
-        setDate(newDate);
-        setHasSelectedDate(true); // Set the flag when the user interacts with the DatePicker
-    };
+export type Ref = BottomSheet;
 
 
-    // Variables to determine the date range
-    const [minDate, setMinDate] = useState(new Date()); // Default DATE
-  
-    return (
-        <BottomSheet
-            index={-1}
-            ref={sheetRef}
-            snapPoints={snapPoints}
-            enablePanDownToClose={true}
-            onClose={() => setIsOpen(false)}
-            backdropComponent={renderBackdrop}
-            style={styles.bottomSheet}
-        >
-            {/* Headline Text */}
-            <Text style={styles.bottomSheetHeadline}>Filters</Text>
+const CustomBottomSheet = forwardRef<Ref | null, CustomBottomSheetProps>((props, ref) => {
+    // Screen Width for diferent phone sizes
+  /* ----------------------------------------- Styles ----------------------------------------- */
+  const styles = bottomSheetStyles();
+  /* ----------------------------------------- Bottom Sheet variables ----------------------------------------- */
+  const { setIsOpen, snapPoints, handleClosePress, renderBackdrop } = useBottomSheet(ref);
 
-            {/* Close Bottom Sheet Icon */}
-            <Pressable
-            onPress={() => handleClosePress()}
-            style={styles.closeButton}
-            >
-            <Ionicons name="close-circle-outline" size={35} color="#424242"/>
-            </Pressable>
-    
-            <Divider/>
+  /* ----------------------------------------- Star Screen Filters ----------------------------------------- */
+  const { handleButtonPress, pressedButtons, date, handleDateChange, filterData, resetData } = useStarFilters();
 
-            {  /* ----------------------------------------- Type of Language Section ----------------------------------------- */}
+  /* -------------------------------------------------------------------------------------------------- */
+  const theme = useThemeContext();
+  console.log(theme);
 
-            <Text style={styles.bottomSheetText}>{'\n'}Type of language</Text>
-
-            <View style={styles.languageContainer}>
-            {['easyRead', 'easyLanguage', 'simpleLanguage'].map(key => (
-                <Pressable
-                    onPress={() => handleButtonPress(key)}
-                    style={({ pressed }) => [styles.languageButtons, pressedButtons.includes(key) && styles.languageButtonsPressed]}
-                >
-                    <Image
-                    source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
-                    style={{ width: 45, height: 45 }}
-                    />
-                </Pressable>
-            ))}
-
-            </View>
-
-            {  /* ----------------------------------------- Date Section ----------------------------------------- */}
-
-            <Text style={styles.bottomSheetText}>{'\n'}Date</Text>
-
-            <DatePicker 
-            date={date}
-            mode="date"
-            onDateChange={handleDateChange} 
-            // minimumDate={minDate}
-            // maximumDate={new Date()}
-            style={styles.datePicker} 
-            />
-
-            <Divider/>
-
-            {  /* ----------------------------------------- Filter Buttons Section ----------------------------------------- */}
-            <View style={styles.buttonsForm}>
-                <Pressable onPress={resetData} style={[styles.buttonFormat, {backgroundColor: '#f55353'}]}>
-                    <Text style={styles.buttonsText}>Reset</Text>
-                </Pressable>
-
-                <Pressable onPress={() => {filterData(), handleClosePress()}} style={[styles.buttonFormat, {backgroundColor: '#72e88b'}]}>
-                    <Text style={styles.buttonsText}>Apply</Text>
-                </Pressable>
-            </View>
-
-      </BottomSheet>
-    );
+  const customStyles = {
+    // Style properties for various DatePicker elements
+    datePickerCon: { backgroundColor: '#eee' }, // Container background
+    dateInput: { borderWidth: 1, borderColor: '#ccc' }, // Input border
+    dateText: { color: '#333', fontSize: 16 }, // Text color and size
+    // ... add more styles for other elements as needed
   };
-
   
-  export default CustomBottomSheet;
+  return (
+    <BottomSheet
+      index={-1}
+      ref={ref}
+      snapPoints={snapPoints}
+      enablePanDownToClose={true}
+      onClose={() => setIsOpen(false)}
+      backdropComponent={renderBackdrop}
+      style={styles.bottomSheet}
+      backgroundStyle={styles.bottomSheet}
+      handleIndicatorStyle={styles.indicator}
+    >
+      {/* Headline Text */}
+      <Text style={styles.bottomSheetHeadline}>{props.title}</Text>
 
-  const styles = StyleSheet.create({
-    bottomSheet: {
-      borderWidth: 0.5,
-      borderColor: '#424242',
-      borderRadius: 15,
-      padding: 10,
-    },
-
-    closeButton: {
-      position: 'absolute',
-      left: 350,
-    },
-
-    bottomSheetHeadline: {
-      fontSize: 24,
-      fontWeight: '600',
-      padding: 20,
-      textAlign: 'center',
-    },
-
-    bottomSheetText: {
-      fontSize: 16,
-      fontWeight: '700',
-      paddingLeft: 10,
-    },
-
-    languageContainer: {
-      flexDirection: 'row',
-      padding: 20,
-      alignSelf: 'center',
-      gap: 55,
-    },
-
-    languageButtons: {
-      borderWidth: 0.5,
-      borderColor: '#b0adac',
-      borderRadius: 10,
-      padding: 5,
-    },
-
-    languageButtonsPressed: {
-      backgroundColor: '#48cee1',
-    },
-
-    datePicker: {
-      alignSelf: 'center',
-      backgroundColor: '#b0adac',
-      borderRadius: 10,
-      padding: 10,
-      margin: 10,
-    },
-
-    buttonsForm: {
-      flexDirection: 'row',
-      alignItems: 'flex-end',
-      justifyContent: 'space-between',
-      padding: 30
-    },
-
-    buttonFormat: {
-      borderWidth: 0.5,
-      borderColor:'#b0adac',
-      borderRadius: 30,
-    },
-
-    buttonsText: {
-      fontWeight: '700',
-      fontSize: 16,
-      padding: 15,
-      paddingLeft: 20,
-      paddingRight: 20,
-      color: '#fff',
-    }
+      {/* Close Bottom Sheet Icon */}
+      <Pressable
+        onPress={handleClosePress}
+        style={styles.closeButton}
+      >
+        <Ionicons name="close-circle-outline" size={35} color={styles.closeButton.color} />
+      </Pressable>
   
-  });
+      <Divider/>
+
+      {  /* ----------------------------------------- Type of Language Section ----------------------------------------- */}
+
+      <Text style={styles.bottomSheetText}>{'\n'}Type of language</Text>
+
+      <View style={styles.languageContainer}>
+        {['easyRead', 'easyLanguage', 'simpleLanguage'].map(key => (
+          <Pressable
+            onPress={() => handleButtonPress(key)}
+            style={() => [styles.languageButtons, pressedButtons.includes(key) && styles.languageButtonsPressed]}
+            key={key}
+          >
+            <Image
+              source={key === 'easyRead' ? a1Image : key === 'easyLanguage' ? a2Image : b1Image}
+              style={{ width: 45, height: 45 }}
+            />
+          </Pressable>
+        ))}
+      </View>
+
+      {  /* ----------------------------------------- Date Section ----------------------------------------- */}
+
+      <Text style={styles.bottomSheetText}>{'\n'}Date</Text>
+
+      <CustomDatePicker/>
+
+      <Divider/>
+
+      {  /* ----------------------------------------- Filter Buttons Section ----------------------------------------- */}
+      <View style={styles.buttonsForm}>
+        <Pressable onPress={resetData} style={[styles.buttonFormat, {backgroundColor: Colors.red}]}>
+          <Text style={styles.buttonsText}>Reset</Text>
+        </Pressable>
+
+        <Pressable onPress={() => {filterData(), handleClosePress()}} style={[styles.buttonFormat, {backgroundColor: Colors.lightGreen}]}>
+          <Text style={styles.buttonsText}>Apply</Text>
+        </Pressable>
+      </View>
+    </BottomSheet>
+  );
+});
+
+
+export default CustomBottomSheet;
