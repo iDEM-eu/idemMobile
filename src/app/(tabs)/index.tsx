@@ -30,6 +30,9 @@ import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import AnimatedProgressBar from '@/components/progressBar/ProgressBar';
 import Constants from 'expo-constants';
+import { useThemeContext, useThemeUpdate } from '@context/ThemeContextProvider';
+import { indexStyles } from '@styles/IndexStyles';
+import Colors from '../styles/Colors';
 
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
@@ -39,13 +42,15 @@ Audio.setAudioModeAsync({
   playThroughEarpieceAndroid: false,
 });
 
-export default function HomeScreen() {
+export default function HomeScreen() 
+{
+  const styles = indexStyles();
   const screenWidth = Dimensions.get('window').width;
   const inputAccessoryViewID = 'uniqueID';
   const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
   const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
   const { capitostate, capitoSimplify, capitoAssistanceScores } = useCapitoService();
-  const { addFav, numberOfFavs } = useFavs();
+  const { addFav,numberOfFavs } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
   const [a1Score, seta1Score] = useState(0);
   const [a2Score, seta2Score] = useState(0);
@@ -267,13 +272,14 @@ export default function HomeScreen() {
       return () => { };
     }, [recognisedText])
   );
-
+  //Dark Mode Context
+  const theme = useThemeContext();
   return (
 <>
 <SafeAreaView style={styles.page}>
 
 <Stack.Screen options={{ headerShown: false }} />
-<StatusBar style="dark" />
+  <StatusBar style={theme === 'light'?  "dark" : "light"} />
           <View style={styles.banner}>
             <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
           </View>
@@ -281,10 +287,10 @@ export default function HomeScreen() {
             <Text style={styles.title}>{i18n?.translate('aitextsimplify')}</Text>
             {text.length > 0 && (
           <AnimatedProgressBar
-            percentage={ttlScore}
-            colors={['#72e88b', '#F6C658', '#E76262']}
-            duration={500}
-          />
+          percentage={ttlScore}
+          colors={[Colors.lightGreen, Colors.yellow, Colors.lightRed]}
+          duration={500}
+        />
         )}  
           </View>
 
@@ -340,6 +346,7 @@ export default function HomeScreen() {
 
         {!hideControls && (
           <View style={styles.buttonToolbar}>
+
             <View style={styles.buttonsAIRow}>
               <View style={styles.buttonTextContainer}>
                 <CustomButtonComponent
@@ -423,163 +430,3 @@ export default function HomeScreen() {
   </>
   );
 }
-
-const styles = StyleSheet.create({
-  page: {
-    paddingTop: Constants.statusBarHeight,
-    flex: 1,
-    backgroundColor: '#d8e0e5',
-  },
-  buttonToolbar: {
-    paddingTop: 0,
-    minHeight: 1000,
-    flex: 1,
-    backgroundColor: '#d8e0e5',
-  },
-  title: {
-    color: '#000',
-    fontSize: 30,
-    fontFamily: 'InterSemi',
-    letterSpacing: 3.0,
-    paddingTop: 5,
-    paddingBottom: 0
-  },
-  header: {
-    backgroundColor: 'transparent',
-    marginTop: 5,
-    marginBottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 10,
-  },
-  buttonsRow: {
-    marginTop: 'auto',
-    flexDirection: 'row',
-    backgroundColor: '#d8e0e5',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 10,
-  },
-  buttonContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#d8e0e5'
-  },
-  middleButtonContainer: {},
-  iconAlignCenter: {},
-  toolbar: {
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 55,
-    marginBottom: 10
-  },
-  buttonText: {
-    color: '#FDFDFD',
-    fontFamily: 'InterSemi',
-    fontSize: 16,
-    padding: 15,
-    paddingHorizontal: 25,
-  },
-  containerInput: {
-    position: 'relative',
-    backgroundColor: '#fff',
-    flexDirection: 'row',
-    borderRadius: 10,
-    marginLeft: 10,
-    marginRight: 10,
-  },
-  textInput: {
-    flex: 1,
-    paddingLeft: 10,
-    fontSize: 15,
-    fontFamily: 'InterSemi',
-    minHeight: 100,
-    maxHeight: 310,
-    paddingTop: 50,
-    paddingBottom: 30,
-    borderRadius: 10,
-    backgroundColor: "white",
-    color: "grey"
-  },
-  rightColumn: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-  },
-  rightTopColumn: {
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-  },
-  bottomColumn: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.6)',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 20,
-  },
-  buttonsAIRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: '#d8e0e5',
-    paddingTop: 10,
-    borderRadius: 20,
-  },
-  buttonTextContainer: {
-    alignItems: 'center',
-  },
-  buttonAIText: {
-    fontSize: 14,
-    paddingTop: 0,
-    fontFamily: 'InterSemi',
-    textAlign: 'center',
-    color: 'white',
-  },
-  activityIndicatorStyle: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.8)',
-  },
-  doneButton: {
-    backgroundColor: '#48cee1',
-    padding: 10,
-    borderRadius: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    margin: 5,
-  },
-  doneButtonText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  keyboardAccessory: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'white',
-    padding: 10,
-    borderTopWidth: 1,
-    borderTopColor: '#ddd',
-  },
-});

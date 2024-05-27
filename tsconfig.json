@@ -10,6 +10,7 @@
         "@iconLang/*": ["assets/iconLanguages/*"],
         "@utils/*":["src/components/utils/*"],
         "@app/*":["src/app/*"],
+        "@styles/*":["src/app/styles/*"],
         "@hooks/*":["hooks/*"],
         "@context/*":["src/app/context/*"],
         "@customTypes/*":["src/customTypes/*"],
