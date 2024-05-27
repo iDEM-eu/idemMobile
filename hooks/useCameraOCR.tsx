@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Camera, useCameraDevices, useCameraPermission } from 'react-native-vision-camera';
 // OCR
 import TextRecognition from '@react-native-ml-kit/text-recognition';
+
 export const useCameraOCR = () => {
     type FlashMode = 'off' | 'on' | 'auto' | undefined;
     const cameraRef = useRef<Camera | null>(null);

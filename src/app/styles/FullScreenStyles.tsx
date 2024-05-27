@@ -65,25 +65,25 @@ export const fullScreenStyles = () => {
                 flex: 1, // Take up the full flex container
             },
 
-            button: {
-                backgroundColor: 'white',
-                borderRadius: 50,
-                alignItems: 'center',
-                justifyContent: 'center', // Center the icon inside the button
-                padding: 10,
-                // Limit the size of the button to not push other elements too far
-                flex: 1, // Allow it to grow
-            },
+            // button: {
+            //     backgroundColor: 'white',
+            //     borderRadius: 50,
+            //     alignItems: 'center',
+            //     justifyContent: 'center', // Center the icon inside the button
+            //     padding: 10,
+            //     // Limit the size of the button to not push other elements too far
+            //     flex: 1, // Allow it to grow
+            // },
 
-            buttonText: {
-                color: 'orange',
-                fontFamily: 'InterSemi',
-                fontSize: 20,
-                padding: 10,
-                paddingHorizontal: 25,
-                flex: 2, // Allow the text to take more space and center properly
-                textAlign: 'center', // Ensure text is centered within its flex space
-            },
+            // buttonText: {
+            //     color: 'orange',
+            //     fontFamily: 'InterSemi',
+            //     fontSize: 20,
+            //     padding: 10,
+            //     paddingHorizontal: 25,
+            //     flex: 2, // Allow the text to take more space and center properly
+            //     textAlign: 'center', // Ensure text is centered within its flex space
+            // },
 
             // steps
             stepIndicatorContainer: {
@@ -95,7 +95,7 @@ export const fullScreenStyles = () => {
             stepIndicator: {
                 flex: 1,
                 height: 5,
-                backgroundColor: 'white',
+                backgroundColor: Colors.white,
                 borderRadius: 10,
             },
 
@@ -105,7 +105,7 @@ export const fullScreenStyles = () => {
 
             baseText: {
                 fontSize: 16, // Example base font size
-                color: 'black', // Default text color
+                color: Colors.black, // Default text color
             }
         })
     );

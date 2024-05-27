@@ -6,6 +6,7 @@ const colors = {
     red: '#f55353',
     brightRed: '#F9025B',
     lightYellow: '#f8d481',
+    flashYellow: 'rgba(249, 201, 20, 1)',
     yellow: '#F6C658',
     darkYellow: '#F2A904',
     orange: '#fe9400',

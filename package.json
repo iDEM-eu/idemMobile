@@ -17,7 +17,6 @@
     "@react-native-async-storage/async-storage": "^1.21.0",
     "@react-native-ml-kit/text-recognition": "^1.5.1",
     "@react-native-voice/voice": "^3.2.4",
-    "@types/react": "^18.2.79",
     "axios": "^1.6.8",
     "check": "^1.0.0",
     "expo": "^50.0.17",
@@ -68,7 +67,10 @@
   },
   "devDependencies": {
     "@babel/core": "^7.24.5",
-    "@types/react-native": "^0.73.0"
+    "@types/expo__vector-icons": "^10.0.0",
+    "@types/react": "^18.3.3",
+    "@types/react-native": "^0.73.0",
+    "@types/react-navigation": "^3.4.0"
   },
   "private": true
 }

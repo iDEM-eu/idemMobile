@@ -13,6 +13,8 @@ import { Camera } from 'react-native-vision-camera';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useCamera } from '@context/OCRContextProvider';
+import Colors from '@styles/Colors';
+import { photoOpStyles, cameraCompStyles } from '@styles/CameraStyles';
 
 interface CameraComponentProps 
 {
@@ -58,6 +60,9 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
     console.log("Camera " + photoSource + "show " + showCamera);
   }, [showCamera,photoSource]); // Dependency array, ensures effect runs when imageSource changes
 
+  const cameraStyles = cameraCompStyles();
+  const photoOptionStyles = photoOpStyles();
+
   // Camera View
   return (
     <View style={cameraStyles.container}>
@@ -97,9 +102,9 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
             {/* Flash button to the right */}
             <Ionicons
               name={flashMode === 'off' ? "flash-off-outline" : "flash"}
-              onPress={() => setFlashMode((curValue) => curValue === 'off' ? 'on' : 'off')}
+              onPress={() => setFlashMode((curValue:string) => curValue === 'off' ? 'on' : 'off')}
               size={30}
-              color={flashMode === 'off' ? "#f1f1f1" : "rgba(249, 201, 20, 1)"}
+              color={flashMode === 'off' ? Colors.white : Colors.flashYellow}
               style={cameraStyles.flashIcon}
             />
           </View>
@@ -133,17 +138,17 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
               />
               <View style={photoOptionStyles.buttonOptionsContainer}>
                 <Pressable onPress={() => { resetPhotoPath(), setEnableCamera(true); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                  <Ionicons name="reload" size={20} color="white" />
+                  <Ionicons name="reload" size={20} color={Colors.white} />
                   <Text style={photoOptionStyles.iconText}>Re-take</Text>
                 </Pressable>
                   
                 <Pressable onPress={() => { usePhoto(); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                  <Ionicons name="bookmark" size={20} color="white" />
+                  <Ionicons name="bookmark" size={20} color={Colors.white} />
                   <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
                 </Pressable>
                   
                 <Pressable onPress={() => { savePictureToGallery(), setEnableCamera(true), resetPhotoPath(); } } style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
-                  <Ionicons name="images" size={20} color="white" />
+                  <Ionicons name="images" size={20} color={Colors.white} />
                   <Text style={photoOptionStyles.iconText}>Save to Gallery</Text>
                 </Pressable>
               </View>
@@ -154,124 +159,5 @@ const CameraComponent: React.FC<CameraComponentProps> = ({  }) =>
     </View>
   );
 }
-
-const cameraStyles = StyleSheet.create({
-    container: {
-      flex:1,
-      justifyContent: 'center', // This centers the camera view in the container vertically
-      alignItems: 'center',
-      backgroundColor: 'black',
-    },
-  
-    cameraButtonsContainer: {
-      backgroundColor: 'rgba(0, 0, 0, 1)',  // Red for visibility, adjust as needed
-      position: 'absolute',
-      bottom: 0,  // Positioned at the bottom
-      width: '100%',  // Full width of the screen
-      height: 100,  // Adjust based on your design preference
-      flexDirection: 'row',  // Align children in a row
-      justifyContent: 'space-between',  // Distribute children evenly
-      alignItems: 'center',  // Center items vertically
-      paddingHorizontal: 50,  // Padding on the sides
-      borderColor: 'white',
-      borderTopWidth: 3,
-    }, 
-    gallery:
-    {
-      position: 'absolute',
-      bottom: -86,
-      left: 45,
-      padding: 10, 
-      borderRadius: 50, 
-      zIndex: 1
-    },
-    camButton: {
-      height: 70, 
-      width: 70, 
-      borderRadius: 35, 
-      backgroundColor: 'black',
-      borderWidth: 3,
-      borderColor: 'white',
-    },
-    
-    // Make sure gallery and flash icons do not have positioning styles that conflict with the container
-    galleryIcon: {
-      padding: 10,
-      borderRadius: 50,
-    },
-    
-    flashIcon: {
-      padding: 10,
-      borderRadius: 50,
-    },
-    
-    backToMainMenu:
-    {
-      position: 'absolute',
-      top: 35,
-      left: 10,
-      paddingTop: 10, 
-      borderRadius: 50, 
-      backgroundColor:'transparent',
-      zIndex: 1
-    },
-  
-    flash: 
-    {
-      position: 'absolute',
-      bottom: -86, 
-      right: 50, 
-      padding: 10, 
-      borderRadius: 50, 
-      zIndex: 1
-    },
-  
-    image: 
-    {
-      width: '100%',
-      height: '100%',
-      aspectRatio: 9 / 16,
-    },
-  });
-  
-  
-  const photoOptionStyles = StyleSheet.create({
-    buttonOptionsContainer: 
-    {
-      backgroundColor: 'rgba(0, 0, 0, 1)',
-      position: 'absolute',
-      width: '100%',
-      height: '17%',
-      bottom: 0,
-      paddingBottom: 10,
-      paddingTop: 2,
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      borderColor: 'white',
-      borderTopWidth: 3,
-    },
-  
-    iconContainer: 
-    {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginVertical: '2%', 
-    },
-  
-    iconText: 
-    {
-      color: 'white',
-      marginLeft: '4%',
-    },
-
-    galleryIconContainer:
-    {
-      flexDirection: 'row',
-      alignItems: 'center', 
-      marginTop: '4%', 
-      marginBottom: '3%', 
-    }
-  });
 
 export default CameraComponent;
