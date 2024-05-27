@@ -1,0 +1,126 @@
+import { useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import uuid from 'react-native-uuid';
+import Platform from '@customTypes/platform';
+
+const defaultPlatforms: Platform[] = [
+  { id: uuid.v4().toString(), label: 'Decide Madrid', url: 'https://decide.madrid.es' },
+  { id: uuid.v4().toString(), label: 'Decidim Barcelona', url: 'https://www.decidim.barcelona' }
+];
+
+export const usePlatform = () => {
+  const [platforms, setPlatforms] = useState<Platform[]>(defaultPlatforms);
+  const [selectedForDelete, setSelectedForDelete] = useState<string[]>([]);
+  const [isDeleteMode, setIsDeleteMode] = useState(false);
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [selectedPlatform, setSelectedPlatform] = useState<Platform | null>(null);
+
+  useEffect(() => {
+    const loadPlatforms = async () => {
+      try {
+        const storedPlatforms = await AsyncStorage.getItem('platforms');
+        if (storedPlatforms) {
+          setPlatforms(JSON.parse(storedPlatforms));
+        } else {
+          setPlatforms(defaultPlatforms); // If no stored platforms, use defaults
+        }
+      } catch (error) {
+        console.error('Failed to load platforms from storage', error);
+      }
+    };
+
+    const loadSelectedPlatform = async () => {
+      try {
+        const storedSelectedPlatform = await AsyncStorage.getItem('selectedPlatform');
+        if (storedSelectedPlatform) {
+          setSelectedPlatform(JSON.parse(storedSelectedPlatform));
+        }
+      } catch (error) {
+        console.error('Failed to load selected platform from storage', error);
+      }
+    };
+
+    loadPlatforms();
+    loadSelectedPlatform();
+  }, []);
+
+  const savePlatforms = async (newPlatforms: Platform[]) => {
+    try {
+      await AsyncStorage.setItem('platforms', JSON.stringify(newPlatforms));
+    } catch (error) {
+      console.error('Failed to save platforms to storage', error);
+    }
+  };
+
+  const saveSelectedPlatform = async (platform: Platform) => {
+    try {
+      await AsyncStorage.setItem('selectedPlatform', JSON.stringify(platform));
+    } catch (error) {
+      console.error('Failed to save selected platform to storage', error);
+    }
+  };
+
+  const toggleModal = () => {
+    setModalVisible(!isModalVisible);
+  };
+
+  const addPlatform = (values: { label: string; url: string }) => {
+    const newPlatform: Platform = {
+      id: uuid.v4().toString(), // Generate a unique ID for the new platform
+      label: values.label,
+      url: values.url,
+    };
+    const updatedPlatforms = [...platforms, newPlatform];
+    setPlatforms(updatedPlatforms);
+    savePlatforms(updatedPlatforms);
+    toggleModal();
+  };
+
+  const handleLongPress = (platformId: string) => {
+    setIsDeleteMode(true);
+    setSelectedForDelete([platformId]);
+  };
+
+  const handleSelectForDelete = (platformId: string) => {
+    setSelectedForDelete(prev => {
+      if (prev.includes(platformId)) {
+        return prev.filter(id => id !== platformId);
+      } else {
+        return [...prev, platformId];
+      }
+    });
+  };
+
+  const deleteSelectedPlatforms = () => {
+    const updatedPlatforms = platforms.filter(platform => !selectedForDelete.includes(platform.id));
+    setPlatforms(updatedPlatforms);
+    savePlatforms(updatedPlatforms);
+    setIsDeleteMode(false);
+    setSelectedForDelete([]);
+  };
+
+  const cancelDeleteMode = () => {
+    setIsDeleteMode(false);
+    setSelectedForDelete([]);
+  };
+
+  const handleSelectPlatform = (platform: Platform) => {
+    setSelectedPlatform(platform);
+    saveSelectedPlatform(platform);
+  };
+
+  return {
+    platforms,
+    selectedForDelete,
+    isDeleteMode,
+    isModalVisible,
+    selectedPlatform,
+    toggleModal,
+    addPlatform,
+    handleLongPress,
+    handleSelectForDelete,
+    deleteSelectedPlatforms,
+    cancelDeleteMode,
+    handleSelectPlatform // Pass the handleSelectPlatform function
+  };
+};

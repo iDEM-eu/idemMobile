@@ -20,7 +20,8 @@ import { useCamera } from '@context/OCRContextProvider';
 import axios from 'axios';
 import AnimatedProgressBar from '@/components/progressBar/ProgressBar';
 const SubscriptionScreen = () => {
-  const webRef = useRef(null);
+
+  const webRefer = useRef(null);
   const slideAnim = useRef(new Animated.Value(-150)).current;  // Initial position off-screen
   useEffect(() => {
     Animated.spring(slideAnim, {
@@ -57,6 +58,7 @@ const SubscriptionScreen = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [focusedInputName, setFocusedInputName] = useState('');
+  const [focusedInputIndex, setFocusedInputIndex] = useState(-1);
 
   const [a1Score, seta1Score] = useState(0);
   const [a2Score, seta2Score] = useState(0);
@@ -65,47 +67,81 @@ const SubscriptionScreen = () => {
   const screenHeight = Dimensions.get('window').height;
   const modalHeight = screenHeight * 0.7;
   const injectedJavaScript = `
-  var timeoutId = null;
+  // Function to handle CKEditor instances
+  function setupCKEditorListeners() {
+    for (var instance in CKEDITOR.instances) {
+      CKEDITOR.instances[instance].on('focus', function() {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ckeditor-focused', inputName: this.name, inputValue: this.getData(), elementIndex: Array.from(document.getElementsByName(this.name)).indexOf(document.getElementsByName(this.name)[0]) }));
+      });
+      CKEDITOR.instances[instance].on('blur', function() {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ckeditor-blurred', inputName: this.name }));
+      });
+    }
+  }
 
+  // Initial setup for CKEditor instances
+  window.addEventListener('load', function() {
+    setupCKEditorListeners();
+  });
+
+  // Observe DOM changes to dynamically detect CKEditor instances
+  var observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(mutation) {
+      if (mutation.addedNodes.length > 0 || mutation.removedNodes.length > 0) {
+        setupCKEditorListeners();
+        console.log('DOM mutation detected, setting up CKEditor listeners');
+      }
+    });
+  });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+
+  // Detect focus on input or textarea elements
   document.addEventListener('focusin', (event) => {
     if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') {
-      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'input-focused', inputName: event.target.name, inputValue: event.target.value }));
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'input-focused', inputName: event.target.name || event.target.id, inputValue: event.target.value, elementIndex: Array.from(document.getElementsByName(event.target.name || event.target.id)).indexOf(event.target) }));
     }
   });
 
-   
-   document.addEventListener('touchstart', function() {
-     console.log('Touch start detected');
-
-     const text = window.getSelection().toString();
-    // if (text) {
-       window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'selection-started', text }));
-
-    // }
-
-   });
-   document.addEventListener('touchmove', function() {
+  // Handle touch events for text selection
+  document.addEventListener('touchstart', function() {
     const text = window.getSelection().toString();
-    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'touchmove', text }));
- 
+    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'selection-started', text }));
   });
 
-  
-   document.addEventListener('touchend', function(event) {
-       const text = window.getSelection().toString();
-     if (text) {
-      event.preventDefault(); // Prevent default to avoid native UI
-      clearTimeout(timeoutId); // Clear the timeout as actual touch end is detected
- 
-       console.log('Touch end detected with text');
-       window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'selection-ended', text }));
-       window.getSelection().removeAllRanges();
-     }
-   }, { passive: false });
- `;
+  document.addEventListener('touchmove', function() {
+    const text = window.getSelection().toString();
+    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'touchmove', text }));
+  });
+
+  document.addEventListener('touchend', function(event) {
+    const text = window.getSelection().toString();
+    if (text) {
+      event.preventDefault();
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'selection-ended', text }));
+      window.getSelection().removeAllRanges();
+    }
+  }, { passive: false });
+`;
+
+
+
+
+
+
+
+
+
+
+
+
+
  useEffect(() => {
-  console.log('Recording ' +
-  voicestate.isRecording );
+ // console.log('Recording ' +
+ // voicestate.isRecording );
 },[voicestate.isRecording]); 
   const getButtonStyle = (isDisabled) => ({
     shadowColor: 'grey',
@@ -143,7 +179,7 @@ const SubscriptionScreen = () => {
 
   // Inject the script to simulate the touchend
   console.log('-=======================>');
-  webRef.current?.injectJavaScript(touchEndScript);
+  webRefer.current?.injectJavaScript(touchEndScript);
   };
   const clearSelection = () => {
     const clearTextSelectionScript = `
@@ -157,7 +193,7 @@ const SubscriptionScreen = () => {
         document.selection.empty();
       }
     `;
-    webRef.current?.injectJavaScript(clearTextSelectionScript);
+    //webRefer.current?.injectJavaScript(clearTextSelectionScript);
   };
   const handleCloseStart = useCallback(() => {
     //console.log('Bottom Sheet is starting to close');
@@ -225,15 +261,23 @@ const SubscriptionScreen = () => {
     }
   };
 
-  const simplifyText = async (proficiency) => {
+  const simplifyText = async (input,text,proficiency) => {
     setIsLoading(true); // Show loading indicator
     console.log('Load ' + isLoading);
-    detectLanguage(selectedText);
-    console.log("Language " + languageFrom);
+    detectLanguage(text);
+    console.log("Language " + languageFrom + " prof " +proficiency + " text " + text);
+    if(languageFrom == 'und'){
+      setLanguageFrom('en');
+    }
 
     try {
       const result = await capitoSimplify(selectedText, languageFrom, proficiency);
-      setSelectedText(result.content);
+      if(input == false){
+        setSelectedText(result.content);
+      }else{
+        setInputValue(result.content);
+      }
+
     } catch (error) {
       console.error('Error simplifying text:', error);
     } finally {
@@ -247,6 +291,7 @@ const SubscriptionScreen = () => {
   }, [selectedText]);
 
 
+  
   const checkTextSelectionScript = `
   if (window.getSelection().toString().trim().length > 0) {
     const selectedText = window.getSelection().toString();
@@ -257,15 +302,35 @@ const SubscriptionScreen = () => {
 `;
 const handleWebViewMessage = useCallback((event) => {
   const data = JSON.parse(event.nativeEvent.data);
-  console.log(data.type + '---' + data.text?.trim());
+  console.log(`${data.type} --- ${data.inputType} --- ${data.inputName} --- ${data.inputValue} --- ${data.elementIndex}`);
 
-  if (data.type === 'input-focused') {
+  if ((data.type === 'input-focused') || (data.type === 'ckeditor-focused')) {
     if (selectionTimer) {
+      console.log('INPUT - FOCUS');
       clearTimeout(selectionTimer);
       setSelectionTimer(null);
-      setFocusedInputName(data.inputName);
-      setInputValue(data.inputValue); // Set the current value of the input field
-      setModalVisible(true);
+      if ((data.inputType !== 'submit') && (data.inputType !== 'password') && (data.inputType !== 'email') && (data.inputName !== 'login') && (data.inputName !== 'name') && (!data.inputName.includes('pass')) && (!data.inputName.includes('button'))) {
+        setFocusedInputName(data.inputName);
+        setFocusedInputIndex(data.elementIndex);
+        setInputValue(stripHtmlTags(data.inputValue)); // Set the current value of the input field, stripped of HTML
+        hideKeyBoard();
+        setTimeout(() => {
+          setModalVisible(true);
+        }, 100);
+        
+      }
+    }
+    else {
+      if( data.type === 'ckeditor-focused') {
+        console.log('ckeditor-focused');
+        setFocusedInputName(data.inputName);
+        setFocusedInputIndex(data.elementIndex);
+        setInputValue(stripHtmlTags(data.inputValue)); // Set the current value of the input field, stripped of HTML
+        hideKeyBoard();
+        setTimeout(() => {
+          setModalVisible(true);
+        }, 100);
+      }
     }
   } else {
     console.log(data.type + '---' + data.text?.trim());
@@ -276,22 +341,22 @@ const handleWebViewMessage = useCallback((event) => {
     if (data.type === 'selection-started') {
       setIsActive(false);
       const timer = setTimeout(() => {
-        webRef.current?.injectJavaScript(checkTextSelectionScript);
+        webRefer.current?.injectJavaScript(checkTextSelectionScript);
       }, 1500);
       setSelectionTimer(timer);
     } else if (data.type === 'touchmove' || data.type === 'selection-ended') {
       setIsSelectionStarted(false);
-      if (data.type === 'selection-ended' && data.text.trim().length > 0) {
+      if (data.type === 'selection-ended' && data.text && data.text.trim().length > 0) {
         if ((isButtonSelect) || (Platform.OS === "ios")) {
           setIsButtonSelect(false);
-          setSelectedText(data.text);
+          setSelectedText(stripHtmlTags(data.text)); // Set the selected text, stripped of HTML
           setIsActive(true);
           setIsBottomSheetExpanded(true);
           bottomSheetRef.current?.expand();
         }
       }
     } else if (data.type === 'confirm-selection') {
-      if (data.text.trim().length > 0) {
+      if (data.text && data.text.trim().length > 0) {
         setIsSelectionStarted(true);
         console.log('Selection confirmed');
       } else {
@@ -300,9 +365,22 @@ const handleWebViewMessage = useCallback((event) => {
     }
   }
 }, [isButtonSelect, selectionTimer]);
-  // Effect to handle setting text when results change
+
+const stripHtmlTags = (input) => {
+  return input.replace(/<\/?[^>]+(>|$)/g, "");
+};
+
+
+
+
+
+
+
+
+
+
   useEffect(() => {
-    console.log("state " + voicestate.isRecording);
+   // console.log("state " + voicestate.isRecording);
 
     if (voicestate.results.length > 0) {
       console.log(inputValue + " " + voicestate.results[0]);
@@ -339,35 +417,153 @@ const handleWebViewMessage = useCallback((event) => {
                                         .replace(/\n/g, '\\n')
                                         .replace(/\r/g, '\\r');
   
+    // Log the focused input name, value, and index
+    console.log('Input Name: ' + focusedInputName + ' Value: ' + escapedInputValue + ' Index: ' + focusedInputIndex);
+  
     const script = `
       (function() {
-        const inputElement = document.getElementsByName('${focusedInputName}')[0];
-        inputElement.value = '${escapedInputValue}';
-        inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+        // Capture the current scroll position
+        var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        var scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
   
-        // Create a hidden input element to force focus change
-        const hiddenInput = document.createElement('input');
-        hiddenInput.style.position = 'absolute';
-        hiddenInput.style.opacity = 0;
-        hiddenInput.style.height = 0;
-        hiddenInput.style.width = 0;
-        document.body.appendChild(hiddenInput);
-        hiddenInput.focus();
-        setTimeout(() => {
-          document.body.removeChild(hiddenInput);
-        }, 10);
+        if (CKEDITOR.instances['${focusedInputName}']) {
+          CKEDITOR.instances['${focusedInputName}'].setData('${escapedInputValue}');
+          
+          // Create a hidden input element to force focus change
+          const hiddenInput = document.createElement('input');
+          hiddenInput.style.position = 'absolute';
+          hiddenInput.style.opacity = 0;
+          hiddenInput.style.height = 0;
+          hiddenInput.style.width = 0;
+          document.body.appendChild(hiddenInput);
+          hiddenInput.focus();
+          setTimeout(() => {
+            document.body.removeChild(hiddenInput);
+            // Force re-rendering by blurring and focusing the CKEditor instance
+            CKEDITOR.instances['${focusedInputName}'].focusManager.blur(true);
+          }, 3000); // Increased timeout to ensure focus change is registered
+            
+        } else {
+          const inputElements = document.getElementsByName('${focusedInputName}');
+          if (inputElements && inputElements[${focusedInputIndex}]) {
+            const inputElement = inputElements[${focusedInputIndex}];
+            inputElement.value = '${escapedInputValue}';
+            inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+            inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+  
+            // Trigger form validation manually
+            const formElement = inputElement.form;
+            if (formElement) {
+              formElement.reportValidity();
+            }
+            
+            // Blurring and focusing to force re-rendering
+            inputElement.blur();
+            
+            // Create a hidden input element to force focus change
+            const hiddenInput = document.createElement('input');
+            hiddenInput.style.position = 'absolute';
+            hiddenInput.style.opacity = 0;
+            hiddenInput.style.height = 0;
+            hiddenInput.style.width = 0;
+            document.body.appendChild(hiddenInput);
+            hiddenInput.focus();
+            setTimeout(() => {
+              document.body.removeChild(hiddenInput);
+            }, 10);
+            
+            inputElement.focus();
+            
+            // Scroll back to the original position after all operations
+            window.scrollTo({ top: scrollTop, left: scrollLeft, behavior: 'instant' });
+          }
+        }
         return true;
       })();
     `;
-    webRef.current.injectJavaScript(script);
+    webRefer.current.injectJavaScript(script);
     setModalVisible(false);
     setInputValue('');
   };
   
+  const hideKeyBoard = async () => {
+    console.log('keyboard dismiss')
+    Keyboard.dismiss();
+  };
+  const handleCancel = () => {
+   
+    // Log the focused input name, value, and index
+    console.log('Input Name: ' + focusedInputName  + ' Index: ' + focusedInputIndex);
+  
+    const script = `
+      (function() {
+        // Capture the current scroll position
+        var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        var scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+  
+        if (CKEDITOR.instances['${focusedInputName}']) {
+              
+          // Create a hidden input element to force focus change
+          const hiddenInput = document.createElement('input');
+          hiddenInput.style.position = 'absolute';
+          hiddenInput.style.opacity = 0;
+          hiddenInput.style.height = 0;
+          hiddenInput.style.width = 0;
+          document.body.appendChild(hiddenInput);
+          hiddenInput.focus();
+          setTimeout(() => {
+            document.body.removeChild(hiddenInput);
+            // Force re-rendering by blurring and focusing the CKEditor instance
+            CKEDITOR.instances['${focusedInputName}'].focusManager.blur(true);
+          }, 1000); // Increased timeout to ensure focus change is registered
+            
+        } else {
+          const inputElements = document.getElementsByName('${focusedInputName}');
+          if (inputElements && inputElements[${focusedInputIndex}]) {
+            const inputElement = inputElements[${focusedInputIndex}];
+            inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+            inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+  
+            // Trigger form validation manually
+            const formElement = inputElement.form;
+            if (formElement) {
+              formElement.reportValidity();
+            }
+            
+            // Blurring and focusing to force re-rendering
+            inputElement.blur();
+            
+            // Create a hidden input element to force focus change
+            const hiddenInput = document.createElement('input');
+            hiddenInput.style.position = 'absolute';
+            hiddenInput.style.opacity = 0;
+            hiddenInput.style.height = 0;
+            hiddenInput.style.width = 0;
+            document.body.appendChild(hiddenInput);
+            hiddenInput.focus();
+            setTimeout(() => {
+              document.body.removeChild(hiddenInput);
+            }, 10);
+            
+            inputElement.focus();
+            
+            // Scroll back to the original position after all operations
+            window.scrollTo({ top: scrollTop, left: scrollLeft, behavior: 'instant' });
+          }
+        }
+        return true;
+      })();
+    `;
+    webRefer.current.injectJavaScript(script);
+    setModalVisible(false);
+    setInputValue('');
+  };
+  
+  
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    webRef.current?.reload(); // Reload the current page in the WebView
+    //webRef.current?.reload(); // Reload the current page in the WebView
     setRefreshing(false); // You might want to do this on some confirmation from the WebView that the page has reloaded
   }, []);
   const onNavigationStateChange = (navState) => {
@@ -422,8 +618,8 @@ const handleWebViewMessage = useCallback((event) => {
   }, []);
   
   const goBack = () => {
-    if (webRef.current) {
-      webRef.current.goBack();
+    if (webRefer.current) {
+      webRefer.current.goBack();
     }
   };
 
@@ -453,23 +649,23 @@ const handleWebViewMessage = useCallback((event) => {
   }, [selectedText, languageFrom]); // Make sure to include all dependencies used in the callback
   useEffect(() => {
     let isActive = true;
-    console.log('Use Effect Text')
+   // console.log('Use Effect Text')
     const fetchScores = async () => {
       try {
 
         if (inputValue.length > 0) {
-          console.log('1');
+          //console.log('1');
 
-            console.log('2');
+            //console.log('2');
             const score = await capitoAssistanceScores(inputValue, "en");
-            console.log('3');
+            //console.log('3');
            if (isActive) {
-            console.log('4');
+            //console.log('4');
               seta1Score(score.a1.combined);
               seta2Score(score.a2.combined);
               setb1Score(score.b1.combined);
               setttlScore(100 - Math.ceil((score.a1.combined + score.a2.combined + score.b1.combined) / 3));
-             console.log('ttlscore ' + ttlScore)
+          //   console.log('ttlscore ' + ttlScore)
               }
 
           
@@ -500,19 +696,19 @@ const handleWebViewMessage = useCallback((event) => {
   <View style={styles.spacer} />
 </View>
 
-        <WebView
-          ref={webRef}
-          source={{ uri: url }}
-          style={{ flex: 1 }}
-          javaScriptEnabled={true}
-          injectedJavaScript={injectedJavaScript}
-            onNavigationStateChange={onNavigationStateChange}
-            onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
-          onMessage={handleWebViewMessage}
-          onError={handleError}
-          startInLoadingState
-          renderLoading={() => <ActivityIndicator size="large" color="#48cee1" />}
-        />
+<WebView
+ source={{ uri: url }}
+ style={{ flex: 1 }}
+        ref={webRefer}
+        javaScriptEnabled={true}
+        injectedJavaScript={injectedJavaScript}
+        onMessage={handleWebViewMessage}
+        onNavigationStateChange={onNavigationStateChange}
+        onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+        onError={handleError}
+        startInLoadingState
+        renderLoading={() => <ActivityIndicator size="large" color="#48cee1" />}
+      />
                   {isLoading && (
     <View style={styles.loadingOverlay}>
       <ActivityIndicator size="large" color="#48cee1" />
@@ -548,15 +744,15 @@ const handleWebViewMessage = useCallback((event) => {
               <View style={styles.buttonGroup}>
                 <CustomButtonComponent
                   iconUri={b1ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText('b1')}
+                  onPress={() => languageFrom !== 'ca' && simplifyText(false,selectedText,'b1')}
                 />
                 <CustomButtonComponent
                   iconUri={a2ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText('a2')}
+                  onPress={() => languageFrom !== 'ca' && simplifyText(false,selectedText,'a2')}
                 />
                 <CustomButtonComponent
                   iconUri={a1ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText('a1')}
+                  onPress={() => languageFrom !== 'ca' && simplifyText(false,selectedText,'a1')}
                 />
 
                 {languageFrom === 'ca' && (
@@ -581,7 +777,7 @@ const handleWebViewMessage = useCallback((event) => {
           </View>
         </BottomSheet>
         <Modal
-  animationType="slide"
+          animationType = {"fade"}  
   transparent={true}
   visible={modalVisible}
   onRequestClose={() => setModalVisible(false)}
@@ -618,15 +814,15 @@ const handleWebViewMessage = useCallback((event) => {
               <View style={styles.buttonGroup}>
                 <CustomButtonComponent
                   iconUri={b1ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText('b1')}
+                  onPress={() => languageFrom !== 'ca' && simplifyText(true,inputValue,'b1')}
                 />
                 <CustomButtonComponent
                   iconUri={a2ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText('a2')}
+                  onPress={() => languageFrom !== 'ca' && simplifyText(true,inputValue,'a2')}
                 />
                 <CustomButtonComponent
                   iconUri={a1ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText('a1')}
+                  onPress={() => languageFrom !== 'ca' && simplifyText(true,inputValue,'a1')}
                 />
 
                 {languageFrom === 'ca' && (
@@ -676,7 +872,7 @@ const handleWebViewMessage = useCallback((event) => {
           </View>
         </View>
         <View style={styles.modalFooter}>
-          <TouchableOpacity style={styles.footerButton} onPress={() =>{setInputValue('');handleSubmit();}}>
+          <TouchableOpacity style={styles.footerButton} onPress={() =>{setInputValue('');handleCancel();}}>
             <Text style={styles.cancelButtonText}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.footerButton} onPress={handleSubmit}>
@@ -950,3 +1146,4 @@ const styles = StyleSheet.create({
 
 
 export default SubscriptionScreen;
+
