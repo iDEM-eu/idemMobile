@@ -63,6 +63,7 @@ export const subsciptionStyles = () => {
         flexDirection: 'row',
         justifyContent: 'space-evenly',
         width: '100%',
+        paddingTop: 10,
         paddingBottom: 10,
         backgroundColor: 'white',
       },
