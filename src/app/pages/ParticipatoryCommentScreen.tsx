@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, FlatList, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { subsciptionStyles } from '@styles/SubscriptionStyles';
+import { participatoryCommentStyles } from '@styles/ParticipatoryCommentStyles';
 
 const ParticipatoryCommentScreen = () => {
   const { proposal: proposalJson } = useLocalSearchParams();
@@ -39,6 +39,6 @@ const ParticipatoryCommentScreen = () => {
   );
 };
 
-const styles = subsciptionStyles();
+const styles = participatoryCommentStyles();
 
 export default ParticipatoryCommentScreen;
