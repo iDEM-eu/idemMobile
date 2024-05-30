@@ -80,13 +80,13 @@ const GET_PARTICIPATORY_PROCESS_COMPONENTS = gql`
 const translateText = async (text, languageFrom) => {
   try {
     // Uncomment the translation service when you have an account
-    // const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(languageFrom)}|en`;
-    // const response = await fetch(apiUrl);
-    // const data = await response.json();
-    // const translatedText = decodeURIComponent(data.responseData.translatedText); // Decode the translated text
+     const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(languageFrom)}|en`;
+     const response = await fetch(apiUrl);
+     const data = await response.json();
+     const translatedText = decodeURIComponent(data.responseData.translatedText); // Decode the translated text
     // console.log(`Translated "${text}" from ${languageFrom} to "${translatedText}"`);
-    // return translatedText;
-    return text;
+     return translatedText;
+   // return text;
   } catch (error) {
     console.error('Translation error:', error);
     return text; // Fallback to original text if translation fails
