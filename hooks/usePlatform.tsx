@@ -4,8 +4,9 @@ import uuid from 'react-native-uuid';
 import Platform from '@customTypes/platform';
 
 const defaultPlatforms: Platform[] = [
-  { id: uuid.v4().toString(), label: 'Decide Madrid', url: 'https://decide.madrid.es', webview: false },
-  { id: uuid.v4().toString(), label: 'Decidim Barcelona', url: 'https://www.decidim.barcelona', webview: false }
+  { id: uuid.v4().toString(), label: 'Decide Madrid', url: 'https://decide.madrid.es', webview: true },
+  { id: uuid.v4().toString(), label: 'Decidim Barcelona', url: 'https://www.decidim.barcelona', webview: true },
+  { id: uuid.v4().toString(), label: 'Limerick City', url: 'https://www.limerick.ie/', webview: true }
 ];
 
 export const usePlatform = () => {
