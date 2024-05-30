@@ -1,28 +1,49 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, Modal, TextInput, Button } from 'react-native';
-import { useLocalSearchParams, useNavigation } from 'expo-router';
+import React, { useEffect, useState, useRef } from 'react';
+import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, Modal, TextInput, Image, Button, SafeAreaView, StatusBar } from 'react-native';
+import { Stack, useLocalSearchParams, useNavigation } from 'expo-router';
 import useDecidimData from '@hooks/useDecidimData';
-import { subsciptionStyles } from '@styles/SubscriptionStyles';
+import { participatoryItemStyles } from '@styles/ParticipatoryItemStyles';
+import FeatherIcon from '@expo/vector-icons/Feather';
+import { MaterialIcons } from '@expo/vector-icons';
+import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import a1Image from '@assets/iconLanguages/a1.png';
+import a2Image from '@assets/iconLanguages/a2.png';
+import b1Image from '@assets/iconLanguages/b1.png';
 import uuid from 'react-native-uuid';
+import { franc } from 'franc';
+import * as Speech from 'expo-speech';
 
 const ParticipatoryItemScreen = () => {
   const navigation = useNavigation<any>();
   const { id } = useLocalSearchParams();
-
   const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
   const [modalVisible, setModalVisible] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [selectedNode, setSelectedNode] = useState(null);
   const [localComponents, setLocalComponents] = useState([]);
+  const [translatedItems, setTranslatedItems] = useState({});
+  const [simplifiedItems, setSimplifiedItems] = useState({});
+  const [isMounted, setIsMounted] = useState(false);
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [isSimplifying, setIsSimplifying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTextToSpeak, setCurrentTextToSpeak] = useState('');
+  const scrollViewRef = useRef(null);
+  const scrollToEndRef = useRef(false);
+  const [currentPosition, setCurrentPosition] = useState(0);
+
+  const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
+  const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
+  const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
 
   console.log('ParticipatoryItemScreen ID:', id);
 
   useEffect(() => {
-    if (id) {
+    if (id && isMounted) {
       console.log('Fetching participatory process components for ID:', id);
       getParticipatoryProcessComponents(id);
     }
-  }, [id]);
+  }, [id, isMounted]);
 
   useEffect(() => {
     if (components.length > 0) {
@@ -31,9 +52,109 @@ const ParticipatoryItemScreen = () => {
     }
   }, [components]);
 
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const removeHtmlTags = (text) => {
     return text.replace(/<\/?[^>]+(>|$)/g, "");
   };
+
+  const translateText = async (text, languageFrom) => {
+    try {
+      text = removeHtmlTags(text);
+      console.log('Translating text:', text, 'Language:', languageFrom);
+      const apiUrl = `https://api.mymemory.translated.net/get?q=${text}&langpair=${languageFrom}|en`;
+      const response = await fetch(apiUrl);
+      const data = await response.json();
+      const translatedText = data.responseData.translatedText;
+      console.log(`Translated "${text}" from ${languageFrom} to "${translatedText}"`);
+      return translatedText;
+    } catch (error) {
+      console.error('Translation error:', error);
+      return text; // Fallback to original text if translation fails
+    }
+  };
+
+  const handleTranslate = async (id, title, body) => {
+    setIsTranslating(true);
+    const langCodeTitle = franc(title);
+    const langCodeBody = franc(body);
+    console.log("Detected language code for title:", langCodeTitle);
+    console.log("Detected language code for body:", langCodeBody);
+
+    const languageMapping = {
+      'cat': 'ca',
+      'spa': 'es',
+      'eng': 'en'
+      // Add other languages as necessary
+    };
+
+    const detectedLangTitle = languageMapping[langCodeTitle] || 'en';
+    const detectedLangBody = languageMapping[langCodeBody] || 'en';
+
+    try {
+      const translatedTitle = await translateText(title, detectedLangTitle);
+      const translatedBody = await translateText(body, detectedLangBody);
+
+      setTranslatedItems((prev) => ({
+        ...prev,
+        [id]: {
+          translatedTitle,
+          translatedBody
+        }
+      }));
+    } catch (error) {
+      console.error('Translation failed:', error);
+    } finally {
+      setIsTranslating(false);
+    }
+  };
+
+  const handleSimplify = (id, level) => {
+    setIsSimplifying(true);
+    const simplifiedTextMap = {
+      a1: 'Simplified A1 text',
+      a2: 'Simplified A2 text',
+      b1: 'Simplified B1 text',
+    };
+    setSimplifiedItems((prev) => ({
+      ...prev,
+      [id]: {
+        simplifiedTitle: `Simplified ${level} Title`,
+        simplifiedBody: simplifiedTextMap[level] || 'Simplified text',
+      }
+    }));
+    setIsSimplifying(false);
+  };
+
+  const handleSpeechDone = () => {
+    setIsPlaying(false);
+  };
+
+  const handleSpeechError = (error) => {
+    console.error('Speech error:', error);
+    setIsPlaying(false);
+  };
+
+  const handlePlayStop = (textToSpeak) => {
+    setCurrentTextToSpeak(textToSpeak);
+    setIsPlaying(!isPlaying);
+  };
+
+  useEffect(() => {
+    if (isPlaying) {
+      const options = {
+        onDone: handleSpeechDone,
+        onError: handleSpeechError,
+        language: 'en-US'
+      };
+      console.log('Speaking:', currentTextToSpeak);
+      Speech.speak(currentTextToSpeak, options);
+    } else {
+      Speech.stop();
+    }
+  }, [isPlaying, currentTextToSpeak]);
 
   const handlePressComments = (node) => {
     console.log('Navigating to comments for node:', node.id);
@@ -98,15 +219,39 @@ const ParticipatoryItemScreen = () => {
 
   const renderItem = ({ item }) => {
     const node = item.node;
-
-    const title = removeHtmlTags(node?.title?.translations?.[0]?.text) || 'No title available';
-    const description = removeHtmlTags(node?.body?.translations?.[0]?.text) || 'No description available';
+    const translatedItem = translatedItems[node.id] || {};
+    const simplifiedItem = simplifiedItems[node.id] || {};
+    const title = simplifiedItem.simplifiedTitle || translatedItem.translatedTitle || removeHtmlTags(node?.title?.translations?.[0]?.text) || 'No title available';
+    const description = simplifiedItem.simplifiedBody || translatedItem.translatedBody || removeHtmlTags(node?.body?.translations?.[0]?.text) || 'No description available';
     const commentCount = node?.comments?.length || 0;
 
     return (
       <View style={styles.itemContainer}>
         <Text style={styles.itemTitle}>{title}</Text>
         <Text style={styles.itemDescription}>{description}</Text>
+        
+        <View style={styles.buttonRow}>
+          <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslate(node.id, title, description)}>
+            <MaterialIcons name="translate" size={38} color="black" />
+          </TouchableOpacity>
+          <View style={styles.buttonGroup}>
+            <CustomButtonComponent
+              iconUri={b1ImageUri}
+              onPress={() => handleSimplify(node.id, 'b1')}
+            />
+            <CustomButtonComponent
+              iconUri={a2ImageUri}
+              onPress={() => handleSimplify(node.id, 'a2')}
+            />
+            <CustomButtonComponent
+              iconUri={a1ImageUri}
+              onPress={() => handleSimplify(node.id, 'a1')}
+            />
+          </View>
+          <TouchableOpacity style={styles.iconButton} onPress={() => handlePlayStop(`${title}. ${description}`)}>
+            <MaterialIcons name={isPlaying ? "stop-circle" : "play-circle"} size={38} color="black" />
+          </TouchableOpacity>
+        </View>
 
         <View style={styles.divider} />
 
@@ -118,26 +263,39 @@ const ParticipatoryItemScreen = () => {
             <Text style={styles.publishButtonText}>Publish</Text>
           </TouchableOpacity>
         </View>
+        {(isTranslating || isSimplifying) && (
+          <View style={styles.activityIndicatorContainer}>
+            <ActivityIndicator size="small" color="#48cee1" />
+          </View>
+        )}
       </View>
     );
   };
 
-  if (loading) {
-    return <ActivityIndicator size="large" color="#48cee1" />;
-  }
-
-  if (error) {
-    return <Text>Error loading data</Text>;
-  }
-
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={localComponents[0]?.proposals?.edges || []}
-        keyExtractor={(item) => item.node.id}
-        renderItem={renderItem}
-        contentContainerStyle={styles.listContainer}
-      />
+    <SafeAreaView style={styles.container}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <StatusBar style="dark" />
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+          <FeatherIcon name="chevron-left" size={36} color="#000" />
+        </TouchableOpacity>
+        <View style={styles.headerTextContainer}>
+          <Text style={styles.headerTitle}>Let's Participate</Text>
+        </View>
+      </View>
+      {loading ? (
+        <ActivityIndicator size="large" color="#48cee1" />
+      ) : error ? (
+        <Text>Error loading data</Text>
+      ) : (
+        <FlatList
+          data={localComponents[0]?.proposals?.edges || []}
+          keyExtractor={(item) => item.node.id}
+          renderItem={renderItem}
+          contentContainerStyle={styles.listContainer}
+        />
+      )}
 
       <Modal
         animationType="slide"
@@ -160,10 +318,10 @@ const ParticipatoryItemScreen = () => {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 };
 
-const styles = subsciptionStyles();
+const styles = participatoryItemStyles();
 
 export default ParticipatoryItemScreen;
