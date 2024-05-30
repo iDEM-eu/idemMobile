@@ -402,7 +402,15 @@ export const platformScreenStyles = () => {
                 margin:5,
                 textAlign: 'center',
             },
-
+            noWebViewContainer: {
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              },
+              noWebViewText: {
+                fontSize: 18,
+                color: '#333',
+              },
             textInputContainer:{
                 padding: 5,
                 margin:10,
@@ -415,7 +423,42 @@ export const platformScreenStyles = () => {
                 padding: 15,
                 backgroundColor: colorTheme().textInput,
                 color: colorTheme().text,
-            }
+            },
+               /** Row */
+        row: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'flex-start',
+            height: 50,
+            backgroundColor: colorTheme().card,
+            borderRadius: 8,
+            marginBottom: 12,
+            paddingLeft: 12,
+            paddingRight: 12,
+        },
+
+        rowIcon: {
+            width: 32,
+            height: 32,
+            borderRadius: 20,
+            marginRight: 12,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+
+        rowLabel: {
+            fontSize: 17,
+            fontWeight: '400',
+            color: colorTheme().text,
+        },
+
+        rowSpacer: {
+            flexGrow: 1,
+            flexShrink: 1,
+            flexBasis: 0,
+        },
+
 
 
         })

@@ -72,7 +72,7 @@ export default function RootLayout() {
 
 
     // Suppress specific warnings using LogBox
-    LogBox.ignoreLogs(['new NativeEventEmitter']); // Ignore log notification by message
+    LogBox.ignoreLogs(['new NativeEventEmitter','Do not call Hooks inside useEffect(...)']); // Ignore log notification by message
     LogBox.ignoreAllLogs(); //Ignore all log notifications
     (async () => {
       try {

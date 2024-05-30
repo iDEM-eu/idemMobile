@@ -1,101 +1,6 @@
-/*import { useApolloClient, gql } from '@apollo/client';
-
-export const useDecidimData = () => {
-  const client = useApolloClient();
-
-  const getParticipatoryProcesses = async (publishedSince, locale) => {
-    const query = gql`
-      query GetParticipatoryProcesses($publishedSince: String!, $locale: String!) {
-        participatoryProcesses {
-            id
-            title {
-              translations {
-                text
-                locale
-              }
-            }
-          }
-      }
-    `;
-    return await client.query({
-      query,
-      variables: { publishedSince, locale },
-    });
-  };
-
-  const getComponent = async (id, locale) => {
-    const query = gql`
-      query GetComponent($id: ID!, $locale: String!) {
-        component(id: $id) {
-          id
-          name {
-            translation(locale: $locale)
-          }
-          ... on Proposals {
-            proposals(order: {endorsementCount: "desc"}, first: 2) {
-              edges {
-                node {
-                  id
-                  endorsements {
-                    name
-                  }
-                }
-              }
-            }
-          }
-    
-        }
-      }
-    `;
-    return await client.query({
-      query,
-      variables: { id, locale },
-    });
-  };
-
-  const getPosts = async (componentId, locale, first = 10, order = 'DESC') => {
-    const query = gql`
-      query GetPosts($componentId: ID!, $locale: String!, $first: Int!, $order: String!) {
-        component(id: $componentId) {
-          id
-          ... on Blogs {
-            posts(first: $first, order: { createdAt: $order }) {
-              edges {
-                node {
-                  id
-                  title {
-                    translation(locale: $locale)
-                  }
-                  body {
-                    translation(locale: $locale)
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    `;
-    try {
-      const result = await client.query({
-        query,
-        variables: { componentId, locale, first, order },
-      });
-      return result.data.component?.posts?.edges;
-    } catch (error) {
-      console.error('GraphQL Error:', error);
-      throw error;  // Rethrow or handle error as needed
-    }
-  };
-  return {
-    getParticipatoryProcesses,
-    getComponent,
-    getPosts
-  };
-};
-*/
-// src/hooks/useDecidimData.ts
-import { useQuery, gql } from '@apollo/client';
+import { useState, useEffect } from 'react';
+import { gql, useApolloClient } from '@apollo/client';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const GET_PARTICIPATORY_PROCESSES = gql`
   query GetParticipatoryProcesses {
@@ -103,21 +8,180 @@ const GET_PARTICIPATORY_PROCESSES = gql`
       id
       title {
         translations {
+          locale
+          text
+        }
+      }
+      shortDescription {
+        translations {
           text
           locale
+        }
+      }
+      description {
+        translations {
+          text
+          locale
+        }
+      }
+      localArea {
+        translations {
+          text
+          locale
+        }
+      }
+      endDate
+      # Add any additional fields here
+    }
+  }
+`;
+
+const GET_PARTICIPATORY_PROCESS_COMPONENTS = gql`
+  query GetParticipatoryProcessComponents($id: ID!) {
+    participatoryProcess(id: $id) {
+      components(filter: { type: "Proposals" }) {
+        id
+        ... on Proposals {
+          proposals(order: { voteCount: "desc" }) {
+            pageInfo {
+              endCursor
+              startCursor
+              hasPreviousPage
+              hasNextPage
+            }
+            edges {
+              node {
+                title {
+                  translations {
+                    text
+                    locale
+                  }
+                }
+                body {
+                  translations {
+                    text
+                    locale
+                  }
+                }
+                id
+                comments {
+                  body
+                  id
+                  createdAt
+                }
+              }
+            }
+          }
         }
       }
     }
   }
 `;
 
-export const useDecidimData = () => {
-  const { loading, error, data } = useQuery(GET_PARTICIPATORY_PROCESSES);
+const translateText = async (text, languageFrom) => {
+  try {
+   /* const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(languageFrom)}|en`;
+    const response = await fetch(apiUrl);
+    const data = await response.json();
+    const translatedText = decodeURIComponent(data.responseData.translatedText); // Decode the translated text
+    console.log(`Translated "${text}" from ${languageFrom} to "${translatedText}"`);
+    return translatedText;*/
+    return text;
+  } catch (error) {
+    console.error('Translation error:', error);
+    return text; // Fallback to original text if translation fails
+  }
+};
+
+const useDecidimData = () => {
+  const client = useApolloClient();
+  const [processes, setProcesses] = useState([]);
+  const [components, setComponents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const getParticipatoryProcesses = async (locale) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const { data } = await client.query({
+        query: GET_PARTICIPATORY_PROCESSES,
+      });
+
+      const today = new Date().toISOString().split('T')[0];
+      const filteredProcesses = data.participatoryProcesses.filter(process => process.endDate >= today);
+      console.log('Filtered processes:', filteredProcesses);
+
+      const storedProcesses = await AsyncStorage.getItem('translatedProcesses');
+      const parsedStoredProcesses = storedProcesses ? JSON.parse(storedProcesses) : [];
+      console.log('Stored processes:', parsedStoredProcesses);
+
+      const translatedProcesses = await Promise.all(filteredProcesses.map(async (process) => {
+        const existingProcess = parsedStoredProcesses.find(p => p.id === process.id);
+
+        if (existingProcess) {
+          console.log(`Process with ID ${process.id} already exists in storage.`);
+          return existingProcess;
+        }
+
+        console.log(`Translating process with ID ${process.id}`);
+
+        const titleTranslation = process.title.translations.find(t => t.locale === locale);
+        const shortDescriptionTranslation = process.shortDescription.translations.find(t => t.locale === locale);
+
+        const translatedTitle = titleTranslation ? await translateText(titleTranslation.text, locale) : 'No title available';
+        const translatedShortDescription = shortDescriptionTranslation ? await translateText(shortDescriptionTranslation.text, locale) : 'No description available';
+
+        const translatedProcess = {
+          ...process,
+          translatedTitle,
+          translatedShortDescription,
+        };
+
+        console.log(`Adding translated process with ID ${process.id} to storage.`);
+        parsedStoredProcesses.push(translatedProcess);
+        return translatedProcess;
+      }));
+
+      console.log('Updated translated processes:', translatedProcesses);
+      await AsyncStorage.setItem('translatedProcesses', JSON.stringify(parsedStoredProcesses));
+
+      setProcesses(translatedProcesses);
+    } catch (error) {
+      console.error('Error fetching participatory processes:', error);
+      setError(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getParticipatoryProcessComponents = async (id) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const { data } = await client.query({
+        query: GET_PARTICIPATORY_PROCESS_COMPONENTS,
+        variables: { id },
+      });
+      setComponents(data.participatoryProcess.components);
+    } catch (error) {
+      console.error('Error fetching participatory process components:', error);
+      setError(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
+    processes,
+    components,
     loading,
     error,
-    data,
+    getParticipatoryProcesses,
+    getParticipatoryProcessComponents,
   };
 };
 
-
+export default useDecidimData;
