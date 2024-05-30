@@ -4,8 +4,8 @@ import uuid from 'react-native-uuid';
 import Platform from '@customTypes/platform';
 
 const defaultPlatforms: Platform[] = [
-  { id: uuid.v4().toString(), label: 'Decide Madrid', url: 'https://decide.madrid.es' },
-  { id: uuid.v4().toString(), label: 'Decidim Barcelona', url: 'https://www.decidim.barcelona' }
+  { id: uuid.v4().toString(), label: 'Decide Madrid', url: 'https://decide.madrid.es', webview: false },
+  { id: uuid.v4().toString(), label: 'Decidim Barcelona', url: 'https://www.decidim.barcelona', webview: false }
 ];
 
 export const usePlatform = () => {
@@ -20,7 +20,12 @@ export const usePlatform = () => {
       try {
         const storedPlatforms = await AsyncStorage.getItem('platforms');
         if (storedPlatforms) {
-          setPlatforms(JSON.parse(storedPlatforms));
+          const parsedPlatforms = JSON.parse(storedPlatforms);
+          const platformsWithWebview = parsedPlatforms.map((platform: Platform) => ({
+            ...platform,
+            webview: platform.webview ?? false, // Default to false if webview is missing
+          }));
+          setPlatforms(platformsWithWebview);
         } else {
           setPlatforms(defaultPlatforms); // If no stored platforms, use defaults
         }
@@ -33,7 +38,16 @@ export const usePlatform = () => {
       try {
         const storedSelectedPlatform = await AsyncStorage.getItem('selectedPlatform');
         if (storedSelectedPlatform) {
-          setSelectedPlatform(JSON.parse(storedSelectedPlatform));
+          const parsedPlatform = JSON.parse(storedSelectedPlatform);
+          const platformWithWebview = {
+            ...parsedPlatform,
+            webview: parsedPlatform.webview ?? false, // Default to false if webview is missing
+          };
+          setSelectedPlatform(platformWithWebview);
+        } else if (platforms.length > 0) {
+          // Set the first platform as the default selected platform
+          setSelectedPlatform(platforms[0]);
+          saveSelectedPlatform(platforms[0]);
         }
       } catch (error) {
         console.error('Failed to load selected platform from storage', error);
@@ -69,6 +83,7 @@ export const usePlatform = () => {
       id: uuid.v4().toString(), // Generate a unique ID for the new platform
       label: values.label,
       url: values.url,
+      webview: true // Set default value for webview
     };
     const updatedPlatforms = [...platforms, newPlatform];
     setPlatforms(updatedPlatforms);
@@ -105,8 +120,26 @@ export const usePlatform = () => {
   };
 
   const handleSelectPlatform = (platform: Platform) => {
-    setSelectedPlatform(platform);
-    saveSelectedPlatform(platform);
+    const updatedPlatform = {
+      ...platform,
+      webview: platform.webview ?? true, // Ensure webview is set
+    };
+    setSelectedPlatform(updatedPlatform);
+    saveSelectedPlatform(updatedPlatform);
+  };
+
+  const handleWebViewToggle = (newValue: boolean) => {
+    if (selectedPlatform) {
+      const updatedPlatform = { ...selectedPlatform, webview: newValue };
+      setSelectedPlatform(updatedPlatform);
+      saveSelectedPlatform(updatedPlatform);
+
+      const updatedPlatforms = platforms.map(platform =>
+        platform.id === updatedPlatform.id ? updatedPlatform : platform
+      );
+      setPlatforms(updatedPlatforms);
+      savePlatforms(updatedPlatforms);
+    }
   };
 
   return {
@@ -121,6 +154,7 @@ export const usePlatform = () => {
     handleSelectForDelete,
     deleteSelectedPlatforms,
     cancelDeleteMode,
-    handleSelectPlatform // Pass the handleSelectPlatform function
+    handleSelectPlatform,
+    handleWebViewToggle,
   };
 };

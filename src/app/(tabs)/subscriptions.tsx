@@ -1,6 +1,7 @@
 import React, { useRef, useState, useCallback, useMemo, useEffect } from 'react';
-import { View, Image, Text, StyleSheet, Animated, TouchableOpacity, ActivityIndicator, SafeAreaView, ScrollView, RefreshControl, Button, Platform, Modal, TextInput, Dimensions, KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard, Pressable, Alert } from 'react-native';
+import { View, Image, Text, StyleSheet, Animated, TouchableOpacity, ActivityIndicator, SafeAreaView, ScrollView, RefreshControl, Button, Platform, TextInput, Dimensions, KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard, Pressable, Alert, StatusBar } from 'react-native';
 import { WebView } from 'react-native-webview';
+import Modal from 'react-native-modal';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router, useFocusEffect } from 'expo-router';
@@ -12,6 +13,7 @@ import { MaterialIcons } from '@expo/vector-icons';  // Ensure MaterialIcons is 
 import FeatherIcon from '@expo/vector-icons/Feather'; // Make sure to import FeatherIcon correctly
 import { Ionicons } from '@expo/vector-icons';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import ParticipatoryProcessList from '@/components/participate/ParticipatoryProcessList'; // Ensure the correct import
 import { franc } from 'franc';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
@@ -19,8 +21,14 @@ import { useCamera } from '@context/OCRContextProvider';
 //import {translate} from '@utils/translate.js'
 import axios from 'axios';
 import AnimatedProgressBar from '@/components/progressBar/ProgressBar';
-const SubscriptionScreen = () => {
+import {subsciptionStyles } from '@styles/SubscriptionStyles';
+import { colorTheme } from '../styles/ColorTheme';
+import { useThemeContext } from '../context/ThemeContextProvider';
+import { usePlatformContext } from '@context/PlatformContextProvider';
 
+const SubscriptionScreen = () => {
+  const styles = subsciptionStyles();
+  const { selectedPlatform } = usePlatformContext();
   const webRefer = useRef(null);
   const slideAnim = useRef(new Animated.Value(-150)).current;  // Initial position off-screen
   useEffect(() => {
@@ -45,7 +53,7 @@ const SubscriptionScreen = () => {
   const [isBottomSheetExpanded, setIsBottomSheetExpanded] = useState(false);
   const [selectedText, setSelectedText] = useState('');
   const [languageFrom, setLanguageFrom] = useState('');
-  const [url, setUrl] = useState('https://www.limerick.ie/');
+  const [url, setUrl] = useState(selectedPlatform?.url || '');
   const [isActive, setIsActive] = useState(false); // State to track active status of bottom sheet
   const { top } = useSafeAreaInsets();
   const snapPoints = useMemo(() => [ "75%", "90%"], []);
@@ -138,6 +146,13 @@ const SubscriptionScreen = () => {
 
 
 
+useEffect(() => {
+  if (selectedPlatform?.webview) {
+    setUrl(selectedPlatform.url);
+  } else {
+    setUrl(''); // Clear URL if webview is not enabled
+  }
+}, [selectedPlatform]);
 
  useEffect(() => {
  // console.log('Recording ' +
@@ -205,18 +220,16 @@ const SubscriptionScreen = () => {
     console.log(text);
     const langCode = franc(text);
     console.log("Detected language code:", langCode);
-
+  
     // Convert franc's ISO 639-3 code to ISO 639-1 code if needed
-    // Mapping Catalan from ISO 639-3 to ISO 639-1
     const languageMapping = {
       'cat': 'ca',
       'spa': 'es',
       'eng': 'en'
-
       // Add other languages as necessary
     };
-
-    setLanguageFrom(languageMapping[langCode] || 'und');  // 'und' stands for undefined
+  
+    return languageMapping[langCode] || 'und';  // 'und' stands for undefined
   };
   const clearState = () => {
     console.log("CLEAR STATE !!!!");
@@ -264,20 +277,23 @@ const SubscriptionScreen = () => {
   const simplifyText = async (input,text,proficiency) => {
     setIsLoading(true); // Show loading indicator
     console.log('Load ' + isLoading);
-    detectLanguage(text);
-    console.log("Language " + languageFrom + " prof " +proficiency + " text " + text);
-    if(languageFrom == 'und'){
+    
+    const detectedLanguage = detectLanguage(text);
+    console.log("Detected Language: " + detectedLanguage + " prof " + proficiency + " text " + text);
+    
+    if (detectedLanguage === 'und') {
       setLanguageFrom('en');
+    } else {
+      setLanguageFrom(detectedLanguage);
     }
-
+  
     try {
-      const result = await capitoSimplify(selectedText, languageFrom, proficiency);
-      if(input == false){
+      const result = await capitoSimplify(text, detectedLanguage === 'und' ? 'en' : detectedLanguage, proficiency);
+      if (input === false) {
         setSelectedText(result.content);
-      }else{
+      } else {
         setInputValue(result.content);
       }
-
     } catch (error) {
       console.error('Error simplifying text:', error);
     } finally {
@@ -286,8 +302,17 @@ const SubscriptionScreen = () => {
   };
   useEffect(() => {
     // const sampleText = "Hello world, this is a test text.";
-    if (selectedText.length > 0)
-      detectLanguage(selectedText);
+    if (selectedText.length > 0){
+ 
+      const detectedLanguage = detectLanguage(selectedText);
+      
+      if (detectedLanguage === 'und') {
+        setLanguageFrom('en');
+      } else {
+        setLanguageFrom(detectedLanguage);
+      }
+
+    }
   }, [selectedText]);
 
 
@@ -411,6 +436,9 @@ const stripHtmlTags = (input) => {
   
   const handleSubmit = () => {
     // Escape special characters in inputValue
+    console.log('Stop Recognizing');
+   // if(isRecognising)
+      stopRecognizing();
     const escapedInputValue = inputValue.replace(/\\/g, '\\\\')
                                         .replace(/'/g, '\\\'')
                                         .replace(/"/g, '\\"')
@@ -491,7 +519,7 @@ const stripHtmlTags = (input) => {
     Keyboard.dismiss();
   };
   const handleCancel = () => {
-   
+      stopRecognizing();
     // Log the focused input name, value, and index
     console.log('Input Name: ' + focusedInputName  + ' Index: ' + focusedInputIndex);
   
@@ -678,16 +706,16 @@ const stripHtmlTags = (input) => {
     fetchScores();
     return () => { isActive = false; }; // Cleanup function to avoid setting state on unmounted component
   }, [inputValue]); // Dependency on 'text' ensures this effect runs every time 'text' changes
-
+  const theme = useThemeContext();
   return (
-    <SafeAreaView style={{ flex: 1, paddingTop: top }}>
-      <Stack.Screen options={{ headerShown: false }} />
-
+<SafeAreaView style={styles.page}>
+<Stack.Screen options={{ headerShown: false }} />
+  <StatusBar style={theme === 'light'?  "dark" : "light"} />
       <View style={styles.container}>
       <View style={styles.header}>
   {canGoBack && (
     <TouchableOpacity onPress={goBack} style={styles.backButton}>
-      <FeatherIcon name="chevron-left" size={36} color="#000" />
+      <FeatherIcon name="chevron-left" size={36} color={theme === 'light'?  "#000" : "#fff"} />
     </TouchableOpacity>
   )}
   <View style={styles.bannerContainer}>
@@ -695,7 +723,7 @@ const stripHtmlTags = (input) => {
   </View>
   <View style={styles.spacer} />
 </View>
-
+{selectedPlatform?.webview ? (
 <WebView
  source={{ uri: url }}
  style={{ flex: 1 }}
@@ -709,6 +737,11 @@ const stripHtmlTags = (input) => {
         startInLoadingState
         renderLoading={() => <ActivityIndicator size="large" color="#48cee1" />}
       />
+    ) : (
+      <View style={styles.noWebViewContainer}>
+        <ParticipatoryProcessList />
+      </View>
+    )}
                   {isLoading && (
     <View style={styles.loadingOverlay}>
       <ActivityIndicator size="large" color="#48cee1" />
@@ -777,11 +810,11 @@ const stripHtmlTags = (input) => {
           </View>
         </BottomSheet>
         <Modal
-          animationType = {"fade"}  
-  transparent={true}
-  visible={modalVisible}
-  onRequestClose={() => setModalVisible(false)}
+
+isVisible={modalVisible}
+
 >
+
 <KeyboardAvoidingView
     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     style={styles.modalContainer}
@@ -879,270 +912,21 @@ const stripHtmlTags = (input) => {
             <Text style={styles.submitButtonText}>Submit</Text>
           </TouchableOpacity>
         </View>
-     
-    </View>
-
-  </KeyboardAvoidingView>
-</Modal>
-
         {(isLoading) && (
           <View style={styles.activityIndicatorStyle}>
             <ActivityIndicator size="large" color="#48cee1" />
           </View>
         )}
+    </View>
+
+  </KeyboardAvoidingView>
+</Modal>
+
+
       </View>
     </SafeAreaView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#d8e0e5',
-  },
-  bannerModal: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 10,
-  },
-  bottomSheetBackground: {
-    backgroundColor: 'lightgrey',
-    opacity: 0.8
-  },
-  footerButton: {
-    flex: 1,
-    marginHorizontal: 5,
-    backgroundColor: 'blue',
-    paddingVertical: 15,
-    borderRadius: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  handleIndicator: {
-    backgroundColor: 'grey',
-  },
-  contentContainer: {
-    flex: 1,
-    alignItems: 'center',
-    padding: 20,
-  },
-  scrollView: {
-    width: '100%',
-  },
-  textInput: {
-    fontSize: 12,
-    paddingLeft: 15,
-    paddingRight: 15,
-    fontFamily: 'InterSemi',
-    width: '100%',
-    backgroundColor: "white",
-    color: "grey",
-    textAlign: 'justify',
-    paddingBottom: 50
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    width: '100%',
-    paddingBottom: 10,
-    backgroundColor: 'white',
-  },
-  iconButton: {
-    alignItems: 'center',
-    padding: 10,
-  },
-  activityIndicatorStyle: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.8)',
-  },
-  buttonGroup: {
-    flexDirection: 'row',
-    position: 'relative',
-  },
-  cover: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonToolbar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingTop: 50,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    position: 'relative',
-    backgroundColor: '#f3f2fa',
-    height: 45,
-  },
-  backButton: {
-    zIndex: 10,
-    width: 36,
-    marginLeft: 10,
-  },
-  bannerContainer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  banner: {
-    width: 140,
-    height: 45,
-  },
-  spacer: {
-    width: 36,
-  },
-  loadingOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.8)',
-  },
-  buttonContainer: {
-    marginTop: 20,
-  },
-  buttonSimpleContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    padding: 10,
-  },
-  imageButton: {
-    width: 140,
-    height: 45,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'contain',
-  },
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  },
-  modalContent: {
-    width: '95%',
-    backgroundColor: 'white',
-    padding: 20,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'flex-start', // Align content at the top
-    position: 'relative', // Required to make the absolute positioning of footer work
-  },
-  modalInput: {
-    width: '100%',
-    fontSize: 20,
-    fontFamily: 'InterSemi',
-    minHeight: 100, // Starting height of the TextInput
-    maxHeight: 200,
-    color: 'grey',
-    borderColor: 'gray',
-    borderWidth: 1,
-    marginBottom: 20,
-    paddingLeft: 10,
-    borderRadius: 20,
-  },
-  modalFooter: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    backgroundColor: 'white', // Ensures the footer is distinct
-    borderBottomLeftRadius: 10,
-    borderBottomRightRadius: 10,
-  },
-  submitButton: {
-    backgroundColor: 'blue',
-    flex: 1,
-    marginLeft: 10,
-    paddingVertical: 15,
-    borderRadius: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  submitButtonText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  cancelButton: {
-    backgroundColor: 'grey',
-    flex: 1,
-    marginRight: 10,
-    paddingVertical: 15,
-    borderRadius: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cancelButtonText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  buttonsInputRow: {
-
-    flexDirection: 'row',
-    backgroundColor: '#fff', // Set the background color to white
-    alignItems: 'center', // Ensure the items are vertically centered
-    justifyContent: 'space-between',
-    paddingHorizontal: 10, // Adjust as necessary for spacing from screen edges
-    paddingVertical: 10,
-    borderRadius: 10,
-    marginVertical: 10,
-    width: '100%', // Full width of the modal
-  },
-  buttonInputContainer: {
-    flex: 1, // Flex applied to ensure equal spacing
-    alignItems: 'center', // Center horizontally in container
-    justifyContent: 'center', // Center vertically in container
-  },
-  middleButtonContainer: {
-    // Additional styling for the middle button container if needed
-  },
-  iconAlignCenter: {
-    // Additional styling for aligning icons if needed
-  },
-  toolbar: {
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 30,
-    padding: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
 
 
 export default SubscriptionScreen;

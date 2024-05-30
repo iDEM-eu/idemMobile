@@ -1,18 +1,13 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
-import Platform from '@customTypes/platform';
+import React, { createContext, useContext } from 'react';
+import { usePlatform } from '@hooks/usePlatform';
 
-interface PlatformContextProps {
-  selectedPlatform: Platform | null;
-  setSelectedPlatform: (platform: Platform) => void;
-}
+const PlatformContext = createContext();
 
-const PlatformContext = createContext<PlatformContextProps | undefined>(undefined);
-
-export const PlatformProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }) => {
-  const [selectedPlatform, setSelectedPlatform] = useState<Platform | null>(null);
+export const PlatformProvider = ({ children }) => {
+  const platformState = usePlatform();
 
   return (
-    <PlatformContext.Provider value={{ selectedPlatform, setSelectedPlatform }}>
+    <PlatformContext.Provider value={platformState}>
       {children}
     </PlatformContext.Provider>
   );
