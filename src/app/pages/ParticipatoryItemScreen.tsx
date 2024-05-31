@@ -64,17 +64,36 @@ const ParticipatoryItemScreen = () => {
     try {
       text = removeHtmlTags(text);
       console.log('Translating text:', text, 'Language:', languageFrom);
-      const apiUrl = `https://api.mymemory.translated.net/get?q=${text}&langpair=${languageFrom}|en`;
-      const response = await fetch(apiUrl);
-      const data = await response.json();
-      const translatedText = data.responseData.translatedText;
-      console.log(`Translated "${text}" from ${languageFrom} to "${translatedText}"`);
+      
+      const blockSize = 500;
+      const textBlocks = [];
+  
+      // Split the text into blocks of less than 500 characters
+      for (let i = 0; i < text.length; i += blockSize) {
+        textBlocks.push(text.substring(i, i + blockSize));
+      }
+  
+      const translatedBlocks = await Promise.all(
+        textBlocks.map(async (block) => {
+          const apiUrl = `https://api.mymemory.translated.net/get?q=${block}&langpair=${languageFrom}|en`;
+          const response = await fetch(apiUrl);
+          const data = await response.json();
+          const translatedBlock = data.responseData.translatedText;
+          console.log(`Translated block: "${block}" from ${languageFrom} to "${translatedBlock}"`);
+          return translatedBlock;
+        })
+      );
+  
+      const translatedText = translatedBlocks.join(' ');
+      console.log(`Reconstructed translated text: "${translatedText}"`);
       return translatedText;
+  
     } catch (error) {
       console.error('Translation error:', error);
       return text; // Fallback to original text if translation fails
     }
   };
+  
 
   const handleTranslate = async (id, title, body) => {
     setIsTranslating(true);

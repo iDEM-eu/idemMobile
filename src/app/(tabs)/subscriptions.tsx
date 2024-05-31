@@ -5,7 +5,7 @@ import Modal from 'react-native-modal';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router, useFocusEffect } from 'expo-router';
-import bannerImage from '@assets/bannerlogo.png';
+import bannerImage from '@assets/decidimbanner.png';
 import a1Image from '@assets/iconLanguages/a1.png';
 import a2Image from '@assets/iconLanguages/a2.png';
 import b1Image from '@assets/iconLanguages/b1.png';
@@ -719,7 +719,7 @@ const stripHtmlTags = (input) => {
     </TouchableOpacity>
   )}
   <View style={styles.bannerContainer}>
-  <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
+  <Image style={{ width: '60%', height: 45 }} source={{ uri: bannerImageUri }} />
   </View>
   <View style={styles.spacer} />
 </View>
