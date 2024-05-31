@@ -65,7 +65,7 @@ export const subsciptionStyles = () => {
         width: '100%',
         paddingTop: 10,
         paddingBottom: 10,
-        backgroundColor: 'white',
+        backgroundColor: 'transparent',
       },
       iconButton: {
         alignItems: 'center',
@@ -343,6 +343,16 @@ export const subsciptionStyles = () => {
         color: '#888',
         textAlign: 'right',
         marginTop: 5,
+      },
+      activityIndicatorContainer: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: 'rgba(255,255,255,0.8)',
       },
     })
   )

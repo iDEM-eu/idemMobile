@@ -167,7 +167,7 @@ export const participatoryItemStyles = () => {
         width: '100%',
         paddingTop: 10,
         paddingBottom: 10,
-        backgroundColor: 'white',
+        backgroundColor: 'transparent',
       },
       iconButton: {
         alignItems: 'center',
