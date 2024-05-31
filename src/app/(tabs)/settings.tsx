@@ -153,7 +153,7 @@ export default function SettingsScreen() {
 
             </View>
 
-            <View style={styles.section}>
+            {/* <View style={styles.section}>
               <Text style={styles.sectionTitle}>Account</Text>
               <TouchableOpacity
                 onPress={() => {
@@ -165,7 +165,7 @@ export default function SettingsScreen() {
                   <FeatherIcon name="log-out" size={22} color={Colors.white} />
                 </View>
 
-                <Text style={styles.rowLabel}>Log Out</Text>
+                <Text style={styles.rowLabel}>Log Out</Text>hola
 
                 <View style={styles.rowSpacer} />
 
@@ -175,7 +175,7 @@ export default function SettingsScreen() {
                   size={20}
                 />
               </TouchableOpacity>
-            </View>
+            </View> */}
 
           </ScrollView>
         </View>
