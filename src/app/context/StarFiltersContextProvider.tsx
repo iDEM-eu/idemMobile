@@ -1,9 +1,8 @@
-
-import React from 'react';
-import { PropsWithChildren, createContext, useContext } from 'react';
-import { useFavs } from '@/app/context/FavsContextProvider';
-import { useState, useEffect } from 'react';
-import { Starred } from '@customTypes/starred';
+import React from "react";
+import { PropsWithChildren, createContext, useContext } from "react";
+import { useFavs } from "@/app/context/FavsContextProvider";
+import { useState, useEffect } from "react";
+import { Starred } from "@customTypes/starred";
 
 type StarFiltersContextType = {
   pressedButtons: string[];
@@ -18,7 +17,7 @@ type StarFiltersContextType = {
   userInput: string;
   setUserInput: (input: string) => void;
   filteredData: Starred[];
-  setFilteredData: (data: Starred[]) => void,
+  setFilteredData: (data: Starred[]) => void;
   filterData: () => void;
   resetData: () => void;
   isRefreshing: boolean;
@@ -30,29 +29,29 @@ type StarFiltersContextType = {
 
 const StarFiltersContext = createContext<StarFiltersContextType>({
   pressedButtons: [],
-  handleButtonPress: () => { },
+  handleButtonPress: () => {},
   date: new Date(),
-  setDate: () => { },
-  handleDateChange: () => { },
+  setDate: () => {},
+  handleDateChange: () => {},
   hasSelectedDate: false,
-  formattedDate: () => '',
+  formattedDate: () => "",
   minDate: new Date(),
   sortByDate: () => [],
-  userInput: '',
-  setUserInput: () => { },
+  userInput: "",
+  setUserInput: () => {},
   filteredData: [],
-  setFilteredData: () => { },
+  setFilteredData: () => {},
   filterData: () => [],
-  resetData: () => { },
+  resetData: () => {},
   isRefreshing: true,
-  setIsRefreshing: () => { },
-  handleRefresh: () => { },
-  refreshFavsScreen: () => { },
-  onDeleteHandler: () => { },
+  setIsRefreshing: () => {},
+  handleRefresh: () => {},
+  refreshFavsScreen: () => {},
+  onDeleteHandler: () => {},
 });
 
 const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
-  console.log('StarFiltersContextProvider');
+  console.log("StarFiltersContextProvider");
 
   /* ----------------------------------------- Buttons variables ----------------------------------------- */
   /* Buttons -> Pressed */
@@ -61,7 +60,7 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
   /* Add or Delete name button */
   const handleButtonPress = (buttonName: string) => {
     if (pressedButtons.includes(buttonName)) {
-      setPressedButtons(pressedButtons.filter(name => name !== buttonName));
+      setPressedButtons(pressedButtons.filter((name) => name !== buttonName));
     } else {
       setPressedButtons([...pressedButtons, buttonName]);
     }
@@ -77,15 +76,15 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
   const handleDateChange = (newDate: Date) => {
     setHasSelectedDate(true); // Set the flag when the user interacts with the DatePicker
     setDate(newDate);
-    console.log('Handle Date Change: ' + formattedDate(newDate));
+    console.log("Handle Date Change: " + formattedDate(newDate));
   };
 
   // Format to display the date
   const formattedDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
     });
   };
 
@@ -94,14 +93,16 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
 
   // Sort Favs by date
   function sortByDate(items: Starred[]): Starred[] {
-    return items.slice().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return items
+      .slice()
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }
 
   /* ----------------------------------------- Favourites Context Provider Variables ----------------------------------------- */
 
   // -------- Using the CRUD methods --------
   const { favs, deleteFav } = useFavs();
-  const [userInput, setUserInput] = useState('');
+  const [userInput, setUserInput] = useState("");
   let favsSorted = sortByDate(favs); // We use this as the BASE for the filtered data
   const [filteredData, setFilteredData] = useState<Starred[]>(favsSorted);
 
@@ -119,7 +120,7 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
       await favs;
       setFilteredData(sortByDate(favs)); // Update state with refreshed Favs
     } catch (error) {
-      console.error('Error refreshing favourite:', error);
+      console.error("Error refreshing favourite:", error);
     }
   };
 
@@ -127,12 +128,12 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
   const onDeleteHandler = async (id: string) => {
     try {
       await deleteFav(id); // Call the delete function from useFavourites
-      console.log('Deleted fav:', id);
+      console.log("Deleted fav:", id);
       // Filter the data immediately after deletion to update the list
-      const filterListDeletedItem = favs.filter(item => item.id !== id);
+      const filterListDeletedItem = favs.filter((item) => item.id !== id);
       setFilteredData(filterListDeletedItem); // Update state with filtered data
     } catch (error) {
-      console.error('Error deleting favourite:', error);
+      console.error("Error deleting favourite:", error);
     }
   };
 
@@ -141,18 +142,23 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
     refreshFavsScreen();
   }, [favs]);
 
-
-
   /* ----------------------------------------- Favourites Handler Filters ----------------------------------------- */
   const filterData = () => {
     let filteredList = favsSorted;
 
     // a) Filter by the user input at the search bar
 
-    if (userInput != '') {
-      filteredList = filteredList.filter(item => {
+    if (userInput != "") {
+      filteredList = filteredList.filter((item) => {
         // Combine all text fields into a single string
-        const allText = [item.originalText.text, item.easyRead.text, item.easyLanguage.text, item.simpleLanguage.text].join(' ').toLowerCase();
+        const allText = [
+          item.originalText.text,
+          item.easyRead.text,
+          item.easyLanguage.text,
+          item.simpleLanguage.text,
+        ]
+          .join(" ")
+          .toLowerCase();
 
         // Check if the combined text contains the user input
         return allText.includes(userInput.toLowerCase());
@@ -161,23 +167,25 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
 
     // b) Filter by the language level
     if (pressedButtons.length > 0) {
-      filteredList = filteredList.filter(item => {
+      filteredList = filteredList.filter((item) => {
         // Here we obtain the values of the selected attributes (by level -> A1, A2, B1)
-        const selectedValues = pressedButtons.map(button => item[button as keyof Starred]);
+        const selectedValues = pressedButtons.map(
+          (button) => item[button as keyof Starred]
+        );
 
         // Verify if all the selected values are filled with content
-        return selectedValues.every(value => !!value);
+        return selectedValues.every((value) => !!value);
       });
     }
 
     // c) Filter by Date
-    console.log('Has selected date: ' + hasSelectedDate);
+    console.log("Has selected date: " + hasSelectedDate);
 
     if (hasSelectedDate == true) {
-      filteredList = filteredList.filter(item => {
+      filteredList = filteredList.filter((item) => {
         const itemDate = formattedDate(new Date(item.date));
-        console.log('Item Date: ' + itemDate);
-        console.log('Date picker Date: ' + formattedDate(date));
+        console.log("Item Date: " + itemDate);
+        console.log("Date picker Date: " + formattedDate(date));
         return itemDate === formattedDate(date);
       });
     }
@@ -191,7 +199,6 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
     setFilteredData(filteredList);
   };
 
-
   useEffect(() => {
     filterData();
   }, [userInput]);
@@ -200,14 +207,13 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
     filterData();
   }, [userInput, pressedButtons, hasSelectedDate]);
 
-
   // -------- Reset all the filters --------
   const resetData = () => {
     // Reset pressed buttons
     setPressedButtons([]);
 
     // Reset the user input at the search bar
-    setUserInput('');
+    setUserInput("");
 
     // Reset Date to the minimum
     setDate(minDate);
@@ -219,8 +225,7 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
     setFilteredData(favsSorted);
   };
 
-  console.log('FROM STAR FILTERS: ' + filteredData.length);
-
+  console.log("FROM STAR FILTERS: " + filteredData.length);
 
   return (
     <StarFiltersContext.Provider
