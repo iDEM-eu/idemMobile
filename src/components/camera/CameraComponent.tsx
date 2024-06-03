@@ -1,16 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { View, Pressable, Text, Image, ActivityIndicator, StyleSheet, StatusBar, Dimensions } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { Camera } from 'react-native-vision-camera';
-import { Ionicons } from '@expo/vector-icons';
-import { useCamera } from '@context/OCRContextProvider';
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Pressable,
+  Text,
+  Image,
+  ActivityIndicator,
+  StyleSheet,
+  StatusBar,
+  Dimensions,
+} from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { Camera } from "react-native-vision-camera";
+import { Ionicons } from "@expo/vector-icons";
+import { useCamera } from "@context/OCRContextProvider";
 
 const CameraComponent: React.FC = () => {
   const navigation = useNavigation();
-  const { width, height } = Dimensions.get('window');
+  const { width, height } = Dimensions.get("window");
   const cameraHeight = (width * 16) / 9; // for a 16:9 aspect ratio
   const [cameraActive, setCameraActive] = useState(false);
-  const handleCameraError = (e: any) => { console.log('Error ->', e); };
+  const handleCameraError = (e: any) => {
+    console.log("Error ->", e);
+  };
 
   const {
     cameraRef,
@@ -29,7 +40,7 @@ const CameraComponent: React.FC = () => {
     hasMediaLibraryPermission,
     isCameraAvailable,
     flashMode,
-    setFlashMode
+    setFlashMode,
   } = useCamera(); // Access state and functions from context
 
   if (!hasPermission) {
@@ -69,18 +80,25 @@ const CameraComponent: React.FC = () => {
             />
             <Pressable style={cameraStyles.camButton} onPress={takePicture} />
             <Ionicons
-              name={flashMode === 'off' ? "flash-off-outline" : "flash"}
-              onPress={() => setFlashMode((curValue: string) => curValue === 'off' ? 'on' : 'off')}
+              name={flashMode === "off" ? "flash-off-outline" : "flash"}
+              onPress={() =>
+                setFlashMode((curValue: string) =>
+                  curValue === "off" ? "on" : "off"
+                )
+              }
               size={30}
-              color={flashMode === 'off' ? "#f1f1f1" : "rgba(249, 201, 20, 1)"}
+              color={flashMode === "off" ? "#f1f1f1" : "rgba(249, 201, 20, 1)"}
               style={cameraStyles.flashIcon}
             />
           </View>
           <View style={cameraStyles.backToMainMenu}>
-            <Ionicons 
+            <Ionicons
               name="arrow-back-circle-outline"
-              onPress={() => { setEnableCamera(false); navigation.goBack(); }}
-              size={40} 
+              onPress={() => {
+                setEnableCamera(false);
+                navigation.goBack();
+              }}
+              size={40}
               color="white"
             />
           </View>
@@ -88,31 +106,62 @@ const CameraComponent: React.FC = () => {
       ) : (
         <>
           <View style={cameraStyles.backToMainMenu}>
-            <Ionicons 
+            <Ionicons
               name="arrow-back-circle-outline"
-              onPress={() => { setEnableCamera(false); navigation.goBack(); }}
-              size={40} 
+              onPress={() => {
+                setEnableCamera(false);
+                navigation.goBack();
+              }}
+              size={40}
               color="white"
             />
           </View>
-          {photoSource !== '' && (
+          {photoSource !== "" && (
             <>
-              <Image 
-                source={{ uri: photoSource }}
-                style={cameraStyles.image}
-              />
+              <Image source={{ uri: photoSource }} style={cameraStyles.image} />
               <View style={photoOptionStyles.buttonOptionsContainer}>
-                <Pressable onPress={() => { resetPhotoPath(); setEnableCamera(true); }} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                <Pressable
+                  onPress={() => {
+                    resetPhotoPath();
+                    setEnableCamera(true);
+                  }}
+                  style={({ pressed }) => [
+                    photoOptionStyles.iconContainer,
+                    { opacity: pressed ? 0.3 : 1.0 },
+                  ]}
+                >
                   <Ionicons name="reload" size={20} color="white" />
                   <Text style={photoOptionStyles.iconText}>Re-take</Text>
                 </Pressable>
-                <Pressable onPress={() => { usePhoto(); }} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                <Pressable
+                  onPress={() => {
+                    usePhoto();
+                  }}
+                  style={({ pressed }) => [
+                    photoOptionStyles.iconContainer,
+                    { opacity: pressed ? 0.3 : 1.0 },
+                  ]}
+                >
                   <Ionicons name="bookmark" size={20} color="white" />
-                  <Text style={photoOptionStyles.iconText}>Use this Picture</Text>
+                  <Text style={photoOptionStyles.iconText}>
+                    Use this Picture
+                  </Text>
                 </Pressable>
-                <Pressable onPress={() => { savePictureToGallery(); setEnableCamera(true); resetPhotoPath(); }} style={({ pressed }) => [photoOptionStyles.iconContainer, { opacity: pressed ? 0.3 : 1.0 }]}>
+                <Pressable
+                  onPress={() => {
+                    savePictureToGallery();
+                    setEnableCamera(true);
+                    resetPhotoPath();
+                  }}
+                  style={({ pressed }) => [
+                    photoOptionStyles.iconContainer,
+                    { opacity: pressed ? 0.3 : 1.0 },
+                  ]}
+                >
                   <Ionicons name="images" size={20} color="white" />
-                  <Text style={photoOptionStyles.iconText}>Save to Gallery</Text>
+                  <Text style={photoOptionStyles.iconText}>
+                    Save to Gallery
+                  </Text>
                 </Pressable>
               </View>
             </>
@@ -121,35 +170,35 @@ const CameraComponent: React.FC = () => {
       )}
     </View>
   );
-}
+};
 
 const cameraStyles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'black',
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "black",
   },
   cameraButtonsContainer: {
-    backgroundColor: 'rgba(0, 0, 0, 1)',
-    position: 'absolute',
+    backgroundColor: "rgba(0, 0, 0, 1)",
+    position: "absolute",
     bottom: 0,
-    width: '100%',
+    width: "100%",
     height: 100,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 50,
-    borderColor: 'white',
+    borderColor: "white",
     borderTopWidth: 3,
-  }, 
+  },
   camButton: {
-    height: 70, 
-    width: 70, 
-    borderRadius: 35, 
-    backgroundColor: 'black',
+    height: 70,
+    width: 70,
+    borderRadius: 35,
+    backgroundColor: "black",
     borderWidth: 3,
-    borderColor: 'white',
+    borderColor: "white",
   },
   galleryIcon: {
     padding: 10,
@@ -160,44 +209,44 @@ const cameraStyles = StyleSheet.create({
     borderRadius: 50,
   },
   backToMainMenu: {
-    position: 'absolute',
+    position: "absolute",
     top: 35,
     left: 10,
-    paddingTop: 10, 
-    borderRadius: 50, 
-    backgroundColor: 'transparent',
+    paddingTop: 10,
+    borderRadius: 50,
+    backgroundColor: "transparent",
     zIndex: 1,
   },
   image: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
     aspectRatio: 9 / 16,
   },
 });
 
 const photoOptionStyles = StyleSheet.create({
   buttonOptionsContainer: {
-    backgroundColor: 'rgba(0, 0, 0, 1)',
-    position: 'absolute',
-    width: '100%',
-    height: '17%',
+    backgroundColor: "rgba(0, 0, 0, 1)",
+    position: "absolute",
+    width: "100%",
+    height: "17%",
     bottom: 0,
     paddingBottom: 10,
     paddingTop: 2,
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderColor: 'white',
+    flexDirection: "column",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderColor: "white",
     borderTopWidth: 3,
   },
   iconContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: '2%', 
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: "2%",
   },
   iconText: {
-    color: 'white',
-    marginLeft: '4%',
+    color: "white",
+    marginLeft: "4%",
   },
 });
 

@@ -1,11 +1,11 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Switch } from 'react-native';
-import { Feather, Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
-import { platformScreenStyles } from '@styles/SettingsStyles';
-import { colorTheme } from '@styles/ColorTheme';
-import Colors from '@styles/Colors';
-import Platform from '@customTypes/platform';
+import React from "react";
+import { View, Text, TouchableOpacity, Switch } from "react-native";
+import { Feather, Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
+import { platformScreenStyles } from "@styles/SettingsStyles";
+import { colorTheme } from "@styles/ColorTheme";
+import Colors from "@styles/Colors";
+import Platform from "@customTypes/platform";
 
 interface HeaderProps {
   onAdd: () => void;
@@ -15,7 +15,13 @@ interface HeaderProps {
   handleWebViewToggle: (newValue: boolean) => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ onAdd, onCancel, isDeleteMode, selectedPlatform, handleWebViewToggle }) => {
+const Header: React.FC<HeaderProps> = ({
+  onAdd,
+  onCancel,
+  isDeleteMode,
+  selectedPlatform,
+  handleWebViewToggle,
+}) => {
   const navigation = useNavigation();
   const styles = platformScreenStyles();
 
@@ -23,7 +29,10 @@ const Header: React.FC<HeaderProps> = ({ onAdd, onCancel, isDeleteMode, selected
 
   return (
     <View>
-      <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+      <TouchableOpacity
+        onPress={() => navigation.goBack()}
+        style={styles.backButton}
+      >
         <Feather name="chevron-left" size={36} color={colorTheme().border} />
       </TouchableOpacity>
 
@@ -44,14 +53,24 @@ const Header: React.FC<HeaderProps> = ({ onAdd, onCancel, isDeleteMode, selected
       {selectedPlatform?.webview ? (
         <View style={styles.headerContainer}>
           {isDeleteMode ? (
-            <TouchableOpacity style={[styles.addIcon, styles.icons]} onPress={onCancel}>
-              <Ionicons name='close' color={styles.icons.color} size={30} />
+            <TouchableOpacity
+              style={[styles.addIcon, styles.icons]}
+              onPress={onCancel}
+            >
+              <Ionicons name="close" color={styles.icons.color} size={30} />
             </TouchableOpacity>
           ) : (
             <Text style={styles.headerText}>Choose a platform</Text>
           )}
-          <TouchableOpacity style={[styles.addIcon, styles.icons]} onPress={onAdd}>
-            <Ionicons name={isDeleteMode ? 'trash-outline' : 'add-outline'} color={styles.icons.color} size={30} />
+          <TouchableOpacity
+            style={[styles.addIcon, styles.icons]}
+            onPress={onAdd}
+          >
+            <Ionicons
+              name={isDeleteMode ? "trash-outline" : "add-outline"}
+              color={styles.icons.color}
+              size={30}
+            />
           </TouchableOpacity>
         </View>
       ) : null}

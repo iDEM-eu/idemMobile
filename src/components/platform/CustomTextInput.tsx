@@ -1,9 +1,19 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, TextInput, Animated, StyleSheet, TextInputProps, TextStyle, ViewStyle, TouchableWithoutFeedback, Text } from 'react-native';
-import Colors from '@styles/Colors';
-import { colorTheme } from '@styles/ColorTheme';
-import { Ionicons } from '@expo/vector-icons';
-import {customTextInputStyles} from '@styles/SettingsStyles';
+import React, { useState, useEffect, useRef } from "react";
+import {
+  View,
+  TextInput,
+  Animated,
+  StyleSheet,
+  TextInputProps,
+  TextStyle,
+  ViewStyle,
+  TouchableWithoutFeedback,
+  Text,
+} from "react-native";
+import Colors from "@styles/Colors";
+import { colorTheme } from "@styles/ColorTheme";
+import { Ionicons } from "@expo/vector-icons";
+import { customTextInputStyles } from "@styles/SettingsStyles";
 
 // Properties regarding the Custom Text Input
 interface CustomTextInputProps extends TextInputProps {
@@ -28,7 +38,6 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
   errorMessage,
   ...rest
 }) => {
-
   // VARIABLES
   const [isFocused, setIsFocused] = useState(false);
   const animatedIsFocused = useRef(new Animated.Value(value ? 1 : 0)).current;
@@ -39,7 +48,7 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
   // Animation for FOCUS
   useEffect(() => {
     Animated.timing(animatedIsFocused, {
-      toValue: (isFocused || value) ? 1 : 0,
+      toValue: isFocused || value ? 1 : 0,
       duration: 200,
       useNativeDriver: false,
     }).start();
@@ -48,7 +57,7 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
   // Animation for ICON OPACITY
   useEffect(() => {
     Animated.timing(iconOpacity, {
-      toValue: (isFocused || value) ? 1 : 0,
+      toValue: isFocused || value ? 1 : 0,
       duration: 200,
       useNativeDriver: true,
     }).start();
@@ -79,9 +88,9 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
 
   // Styling Animation for LABEL
   const labelStyle = {
-    position: 'absolute' as 'absolute',
+    position: "absolute" as "absolute",
     padding: 2,
-    textAlign: 'center' as 'center',
+    textAlign: "center" as "center",
 
     top: animatedIsFocused.interpolate({
       inputRange: [0, 1],
@@ -100,7 +109,10 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
 
     color: animatedIsFocused.interpolate({
       inputRange: [0, 1],
-      outputRange: [colorTheme().text, errorMessage ? Colors.red : Colors.lightBlue],
+      outputRange: [
+        colorTheme().text,
+        errorMessage ? Colors.red : Colors.lightBlue,
+      ],
     }),
   };
 
@@ -108,7 +120,10 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
   const containerStyleWithBorder = {
     borderColor: animatedIsFocused.interpolate({
       inputRange: [0, 1],
-      outputRange: [colorTheme().border, errorMessage ? Colors.red : Colors.lightBlue],
+      outputRange: [
+        colorTheme().border,
+        errorMessage ? Colors.red : Colors.lightBlue,
+      ],
     }),
 
     borderWidth: animatedIsFocused.interpolate({
@@ -121,19 +136,22 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
 
   return (
     <View style={[styles.container, containerStyle]}>
-
       <TouchableWithoutFeedback onPress={handleContainerPress}>
-
-        <Animated.View style={[styles.animatedContainer, containerStyleWithBorder]}>
+        <Animated.View
+          style={[styles.animatedContainer, containerStyleWithBorder]}
+        >
           <Animated.View style={{ opacity: iconOpacity }}>
             {/* Icons regarding the Label */}
-            <Ionicons name={iconName} size={20} color={errorMessage ? Colors.red : Colors.lightBlue} style={styles.icon} />
+            <Ionicons
+              name={iconName}
+              size={20}
+              color={errorMessage ? Colors.red : Colors.lightBlue}
+              style={styles.icon}
+            />
           </Animated.View>
 
           {/* Label for the Text Input */}
-          <Animated.Text style={labelStyle}>
-            {label}
-          </Animated.Text>
+          <Animated.Text style={labelStyle}>{label}</Animated.Text>
 
           {/* Text Input */}
           <TextInput
@@ -147,15 +165,13 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
             value={value}
             onChangeText={rest.onChangeText}
           />
-
         </Animated.View>
       </TouchableWithoutFeedback>
 
       {/* Error Message if YUP detects an invalid input */}
-      {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : ''}
+      {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : ""}
     </View>
   );
 };
 
 export default CustomTextInput;
-

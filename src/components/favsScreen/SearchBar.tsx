@@ -1,11 +1,11 @@
-import React, { forwardRef, useEffect } from 'react';
-import { View, TextInput, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import Colors from '@styles/Colors';
+import React, { forwardRef, useEffect } from "react";
+import { View, TextInput, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import Colors from "@styles/Colors";
 import { useStarFilters } from "@context/StarFiltersContextProvider";
-import { useBottomSheet } from '@hooks/useBottomSheet';
-import { searchBarStyles } from '@styles/FavsStyles';
-import BottomSheet from '@gorhom/bottom-sheet';
+import { useBottomSheet } from "@hooks/useBottomSheet";
+import { searchBarStyles } from "@styles/FavsStyles";
+import BottomSheet from "@gorhom/bottom-sheet";
 
 interface SearchBarProps {
   //filteredData: Starred,
@@ -39,7 +39,7 @@ const SearchBar = forwardRef<Ref, SearchBarProps>((props, ref) => {
 
         {/* User Input */}
         <TextInput
-          placeholder='Search'
+          placeholder="Search"
           placeholderTextColor={Colors.grey}
           value={userInput}
           onChangeText={(text) => setUserInput(text)}
@@ -48,18 +48,15 @@ const SearchBar = forwardRef<Ref, SearchBarProps>((props, ref) => {
 
         {/* Delete User Input */}
         <Pressable
-          onPress={() => setUserInput('')}
-          style={{ display: userInput !== '' ? 'flex' : 'none' }}
+          onPress={() => setUserInput("")}
+          style={{ display: userInput !== "" ? "flex" : "none" }}
         >
           <Ionicons name="close-circle" size={25} color={Colors.lightBlue} />
         </Pressable>
       </View>
 
       {/* Filters Icon */}
-      <Pressable
-        onPress={handleOpenPress}
-        style={styles.filtersButton}
-      >
+      <Pressable onPress={handleOpenPress} style={styles.filtersButton}>
         <Ionicons name="options-outline" size={30} color={Colors.white} />
       </Pressable>
     </View>

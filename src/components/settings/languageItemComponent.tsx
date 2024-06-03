@@ -1,7 +1,7 @@
-import React from 'react';
-import { View, Text, Image} from 'react-native';
-import { Languages } from '@customTypes/languages';
-import { languageItemStyles } from '@styles/SettingsStyles';
+import React from "react";
+import { View, Text, Image } from "react-native";
+import { Languages } from "@customTypes/languages";
+import { languageItemStyles } from "@styles/SettingsStyles";
 
 interface Props {
   language: Languages;
@@ -17,7 +17,5 @@ const LanguageItem: React.FC<Props> = ({ language }) => {
     </View>
   );
 };
-
-
 
 export default LanguageItem;
