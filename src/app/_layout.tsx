@@ -1,17 +1,17 @@
-import { Stack } from 'expo-router';
-import { useEffect, useState, createContext } from 'react';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { getLocales } from 'expo-localization';
-import { RootSiblingParent } from 'react-native-root-siblings';
-import { I18n } from 'i18n-js';
-import translations from '@utils/i18n';
-import { LogBox } from 'react-native';
+import { Stack } from "expo-router";
+import { useEffect, useState, createContext } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { getLocales } from "expo-localization";
+import { RootSiblingParent } from "react-native-root-siblings";
+import { I18n } from "i18n-js";
+import translations from "@utils/i18n";
+import { LogBox } from "react-native";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { ApolloClientProvider } from "@components/apollo/ApolloClientProvider";
-import { OCRContextProvider } from '@context/OCRContextProvider';
-import { ThemeProvider } from '@context/ThemeContextProvider';
-import { PlatformProvider } from '@context/PlatformContextProvider';
-import FavsContextProvider from '@context/FavsContextProvider';
+import { OCRContextProvider } from "@context/OCRContextProvider";
+import { ThemeProvider } from "@context/ThemeContextProvider";
+import { PlatformProvider } from "@context/PlatformContextProvider";
+import FavsContextProvider from "@context/FavsContextProvider";
 
 import {
   useFonts,
@@ -19,18 +19,17 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
   Inter_400Regular,
-} from '@expo-google-fonts/inter';
+} from "@expo-google-fonts/inter";
 import {
   AmaticSC_400Regular,
   AmaticSC_700Bold,
-} from '@expo-google-fonts/amatic-sc';
+} from "@expo-google-fonts/amatic-sc";
 
-import * as SplashScreen from 'expo-splash-screen';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import AnimatedSplashScreen from '@/components/screen/AnimatedSplashScreen';
-import React from 'react';
-import StarFiltersContextProvider from '@context/StarFiltersContextProvider';
-
+import * as SplashScreen from "expo-splash-screen";
+import Animated, { FadeIn } from "react-native-reanimated";
+import AnimatedSplashScreen from "@/components/screen/AnimatedSplashScreen";
+import React from "react";
+import StarFiltersContextProvider from "@context/StarFiltersContextProvider";
 
 interface I18nType {
   translate: (key: string) => string;
@@ -52,9 +51,9 @@ export default function RootLayout() {
   });
 
   const { capitoAuthentication } = useCapitoService();
-  
+
   useEffect(() => {
-/*
+    /*
 
   @ReactMethod
   public void addListener(String eventName) {
@@ -66,13 +65,13 @@ export default function RootLayout() {
 
   }
   this code needs to be add to node_modules/@react-native-voice/voice/android/src/main/java/com/wenkes/voice/VoiceModule.java
-  */ 
-
-
-
+  */
 
     // Suppress specific warnings using LogBox
-    LogBox.ignoreLogs(['new NativeEventEmitter','Do not call Hooks inside useEffect(...)']); // Ignore log notification by message
+    LogBox.ignoreLogs([
+      "new NativeEventEmitter",
+      "Do not call Hooks inside useEffect(...)",
+    ]); // Ignore log notification by message
     LogBox.ignoreAllLogs(); //Ignore all log notifications
     (async () => {
       try {
@@ -95,7 +94,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     // Set the locale
-    const locale = getLocales()[0]?.languageCode ?? 'en';
+    const locale = getLocales()[0]?.languageCode ?? "en";
     i18n.locale = locale;
     i18n.enableFallback = true;
 
@@ -128,7 +127,10 @@ export default function RootLayout() {
                     <ApolloClientProvider>
                       <I18nContext.Provider value={i18n}>
                         <Stack>
-                          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                          <Stack.Screen
+                            name="(tabs)"
+                            options={{ headerShown: false }}
+                          />
                         </Stack>
                       </I18nContext.Provider>
                     </ApolloClientProvider>
