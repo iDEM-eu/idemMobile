@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { gql, useApolloClient } from '@apollo/client';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useState } from "react";
+import { gql, useApolloClient } from "@apollo/client";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const GET_PARTICIPATORY_PROCESSES = gql`
   query GetParticipatoryProcesses {
@@ -78,9 +78,9 @@ const GET_PARTICIPATORY_PROCESS_COMPONENTS = gql`
   }
 `;
 
-const translateText = async (text, languageFrom) => {
+const translateText = async (text: any, languageFrom: any) => {
   try {
-   /* const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(languageFrom)}|en`;
+    /* const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(languageFrom)}|en`;
     const response = await fetch(apiUrl);
     const data = await response.json();
     const translatedText = decodeURIComponent(data.responseData.translatedText); // Decode the translated text
@@ -88,7 +88,7 @@ const translateText = async (text, languageFrom) => {
     return translatedText;*/
     return text;
   } catch (error) {
-    console.error('Translation error:', error);
+    console.error("Translation error:", error);
     return text; // Fallback to original text if translation fails
   }
 };
@@ -100,7 +100,7 @@ const useDecidimData = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const getParticipatoryProcesses = async (locale) => {
+  const getParticipatoryProcesses = async (locale: any) => {
     setLoading(true);
     setError(null);
 
@@ -109,54 +109,78 @@ const useDecidimData = () => {
         query: GET_PARTICIPATORY_PROCESSES,
       });
 
-      const today = new Date().toISOString().split('T')[0];
-      const filteredProcesses = data.participatoryProcesses.filter(process => process.endDate >= today);
-      console.log('Filtered processes:', filteredProcesses);
+      const today = new Date().toISOString().split("T")[0];
+      const filteredProcesses = data.participatoryProcesses.filter(
+        (process: any) => process.endDate >= today
+      );
+      console.log("Filtered processes:", filteredProcesses);
 
-      const storedProcesses = await AsyncStorage.getItem('translatedProcesses');
-      const parsedStoredProcesses = storedProcesses ? JSON.parse(storedProcesses) : [];
-      console.log('Stored processes:', parsedStoredProcesses);
+      const storedProcesses = await AsyncStorage.getItem("translatedProcesses");
+      const parsedStoredProcesses = storedProcesses
+        ? JSON.parse(storedProcesses)
+        : [];
+      console.log("Stored processes:", parsedStoredProcesses);
 
-      const translatedProcesses = await Promise.all(filteredProcesses.map(async (process) => {
-        const existingProcess = parsedStoredProcesses.find(p => p.id === process.id);
+      const translatedProcesses = await Promise.all(
+        filteredProcesses.map(async (process: any) => {
+          const existingProcess = parsedStoredProcesses.find(
+            (p: any) => p.id === process.id
+          );
 
-        if (existingProcess) {
-          console.log(`Process with ID ${process.id} already exists in storage.`);
-          return existingProcess;
-        }
+          if (existingProcess) {
+            console.log(
+              `Process with ID ${process.id} already exists in storage.`
+            );
+            return existingProcess;
+          }
 
-        console.log(`Translating process with ID ${process.id}`);
+          console.log(`Translating process with ID ${process.id}`);
 
-        const titleTranslation = process.title.translations.find(t => t.locale === locale);
-        const shortDescriptionTranslation = process.shortDescription.translations.find(t => t.locale === locale);
+          const titleTranslation = process.title.translations.find(
+            (t: any) => t.locale === locale
+          );
+          const shortDescriptionTranslation =
+            process.shortDescription.translations.find(
+              (t: any) => t.locale === locale
+            );
 
-        const translatedTitle = titleTranslation ? await translateText(titleTranslation.text, locale) : 'No title available';
-        const translatedShortDescription = shortDescriptionTranslation ? await translateText(shortDescriptionTranslation.text, locale) : 'No description available';
+          const translatedTitle = titleTranslation
+            ? await translateText(titleTranslation.text, locale)
+            : "No title available";
+          const translatedShortDescription = shortDescriptionTranslation
+            ? await translateText(shortDescriptionTranslation.text, locale)
+            : "No description available";
 
-        const translatedProcess = {
-          ...process,
-          translatedTitle,
-          translatedShortDescription,
-        };
+          const translatedProcess = {
+            ...process,
+            translatedTitle,
+            translatedShortDescription,
+          };
 
-        console.log(`Adding translated process with ID ${process.id} to storage.`);
-        parsedStoredProcesses.push(translatedProcess);
-        return translatedProcess;
-      }));
+          console.log(
+            `Adding translated process with ID ${process.id} to storage.`
+          );
+          parsedStoredProcesses.push(translatedProcess);
+          return translatedProcess;
+        })
+      );
 
-      console.log('Updated translated processes:', translatedProcesses);
-      await AsyncStorage.setItem('translatedProcesses', JSON.stringify(parsedStoredProcesses));
+      console.log("Updated translated processes:", translatedProcesses);
+      await AsyncStorage.setItem(
+        "translatedProcesses",
+        JSON.stringify(parsedStoredProcesses)
+      );
 
       setProcesses(translatedProcesses);
     } catch (error) {
-      console.error('Error fetching participatory processes:', error);
+      console.error("Error fetching participatory processes:", error);
       setError(error);
     } finally {
       setLoading(false);
     }
   };
 
-  const getParticipatoryProcessComponents = async (id) => {
+  const getParticipatoryProcessComponents = async (id: any) => {
     setLoading(true);
     setError(null);
 
@@ -167,7 +191,7 @@ const useDecidimData = () => {
       });
       setComponents(data.participatoryProcess.components);
     } catch (error) {
-      console.error('Error fetching participatory process components:', error);
+      console.error("Error fetching participatory process components:", error);
       setError(error);
     } finally {
       setLoading(false);
