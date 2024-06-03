@@ -1,13 +1,13 @@
-import React from 'react';
-import LanguageItem from '@components/settings/languageItemComponent';
-import { View, FlatList, Text, ActivityIndicator } from 'react-native';
-import { Stack } from 'expo-router';
-import { useFonts } from 'expo-font';
-import { languageScreenStyles } from '@/app/styles/SettingsStyles';
-import { colorTheme } from '@styles/ColorTheme';
-import {HeaderBackButton} from '@react-navigation/elements';
-import { useNavigation } from 'expo-router';
-import { Languages } from '@/customTypes/languages';
+import React from "react";
+import LanguageItem from "@components/settings/languageItemComponent";
+import { View, FlatList, Text, ActivityIndicator } from "react-native";
+import { Stack } from "expo-router";
+import { useFonts } from "expo-font";
+import { languageScreenStyles } from "@/app/styles/SettingsStyles";
+import { colorTheme } from "@styles/ColorTheme";
+import { HeaderBackButton } from "@react-navigation/elements";
+import { useNavigation } from "expo-router";
+import { Languages } from "@/customTypes/languages";
 
 const languages: Languages[] = [
   { id: 'en', value: 'en', label: 'English', flag: require('@assets/flags/en.png') },
@@ -18,39 +18,43 @@ const languages: Languages[] = [
 ];
 
 const LanguageScreen = () => {
-
   // Fonts
-    const [loaded] = useFonts({
-      'Archivo-Regular': require('@assets/fonts/Archivo-Regular.ttf')
-    });
+  const [loaded] = useFonts({
+    "Archivo-Regular": require("@assets/fonts/Archivo-Regular.ttf"),
+  });
 
-    // Styles
-    const styles = languageScreenStyles();
+  // Styles
+  const styles = languageScreenStyles();
 
-    // Navigation
-    const navigation = useNavigation<any>();
+  // Navigation
+  const navigation = useNavigation<any>();
 
-    if (!loaded) {return <ActivityIndicator/>;}
-  
+  if (!loaded) {
+    return <ActivityIndicator />;
+  }
+
   return (
     <View style={styles.container}>
       <Stack.Screen
-      options={{
-        title: 'Language Settings',
-        headerStyle: { backgroundColor: colorTheme().stackScreen}, // #fff4e5 -> Blanched Almond
-        headerTitleStyle: {
-          fontWeight: 'bold',
-          color: colorTheme().text,
-        },
-        headerTitleAlign: 'center',
-        headerLeft: (props) => ( // Function to return HeaderBackButton
+        options={{
+          title: "Language Settings",
+          headerStyle: { backgroundColor: colorTheme().stackScreen }, // #fff4e5 -> Blanched Almond
+          headerTitleStyle: {
+            fontWeight: "bold",
+            color: colorTheme().text,
+          },
+          headerTitleAlign: "center",
+          headerLeft: (
+            props // Function to return HeaderBackButton
+          ) => (
             <HeaderBackButton
-                {...props}
-                tintColor={colorTheme().border}
-                onPress={() => navigation.goBack()}            />
-        ),
-       
-      }}/>
+              {...props}
+              tintColor={colorTheme().border}
+              onPress={() => navigation.goBack()}
+            />
+          ),
+        }}
+      />
 
       <Text style={styles.titleDefaultAppLanguage}>Default Language</Text>
       <FlatList
@@ -80,6 +84,5 @@ const LanguageScreen = () => {
     </View>
   );
 };
-
 
 export default LanguageScreen;
