@@ -11,7 +11,7 @@ import a1Image from "@iconLang/a1.png";
 import a2Image from "@iconLang/a2.png";
 import b1Image from "@iconLang/b1.png";
 import ogImage from "@iconLang/origin.png";
-import arrowImage from "@assets/arrow.png";
+import arrowImage from "@assets/images/arrow.png";
 import { Swipeable } from "react-native-gesture-handler";
 
 import Divider from "@components/favsScreen/Divider";

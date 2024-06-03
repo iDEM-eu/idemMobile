@@ -30,7 +30,7 @@ import {
 } from "react-native";
 import Toast from "react-native-root-toast";
 import { StatusBar } from "expo-status-bar";
-import bannerImage from "@assets/bannerlogo.png";
+import bannerImage from "@assets/images/bannerlogo.png";
 import a1Image from "@assets/iconLanguages/a1.png";
 import a2Image from "@assets/iconLanguages/a2.png";
 import b1Image from "@assets/iconLanguages/b1.png";

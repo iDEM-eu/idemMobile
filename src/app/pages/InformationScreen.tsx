@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import FeatherIcon from "@expo/vector-icons/Feather";
 import { useNavigation } from "@react-navigation/native";
-import bannerImage from "@assets/idemlogotrans.png";
+import bannerImage from "@assets/images/idemlogotrans.png";
 import euImage from "@assets/flags/euflag.png";
 import { Stack } from "expo-router";
 import * as Application from "expo-application";

@@ -32,7 +32,7 @@ import Modal from "react-native-modal";
 import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, router, useFocusEffect } from "expo-router";
-import bannerImage from "@assets/decidimbanner.png";
+import bannerImage from "@assets/images/decidimbanner.png";
 import a1Image from "@assets/iconLanguages/a1.png";
 import a2Image from "@assets/iconLanguages/a2.png";
 import b1Image from "@assets/iconLanguages/b1.png";
