@@ -1,5 +1,5 @@
-import React, { createContext, useContext } from 'react';
-import { usePlatform } from '@hooks/usePlatform';
+import React, { createContext, useContext } from "react";
+import { usePlatform } from "@hooks/usePlatform";
 
 const PlatformContext = createContext();
 
@@ -16,7 +16,9 @@ export const PlatformProvider = ({ children }) => {
 export const usePlatformContext = () => {
   const context = useContext(PlatformContext);
   if (!context) {
-    throw new Error('usePlatformContext must be used within a PlatformProvider');
+    throw new Error(
+      "usePlatformContext must be used within a PlatformProvider"
+    );
   }
   return context;
 };

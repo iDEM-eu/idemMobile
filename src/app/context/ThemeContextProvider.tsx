@@ -13,7 +13,7 @@ export const useThemeContext = () => {
 
 export const useThemeUpdate = () => {
   return useContext(ThemeUpdateContext);
-}
+};
 
 export const ThemeProvider = ({ children }: any) => {
   const userColorScheme = useColorScheme();
