@@ -1,22 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 
 // React Native Components
-import { View, Text, Pressable, Image} from 'react-native';
-
-
+import { View, Text, Pressable, Image } from "react-native";
 
 // Bottom Sheet Component
 import BottomSheet from "@gorhom/bottom-sheet";
-import DatePicker from 'react-native-date-picker';
+import DatePicker from "react-native-date-picker";
 
 // Custom Hooks
 import { useStarFilters } from "@context/StarFiltersContextProvider";
 
 // Context
-import { useThemeContext } from '@context/ThemeContextProvider';
+import { useThemeContext } from "@context/ThemeContextProvider";
 //Styles
-import { bottomSheetStyles } from '@styles/FavsStyles';
-
+import { bottomSheetStyles } from "@styles/FavsStyles";
 
 // Custom Bottom Sheet Interface
 interface CustomBottomSheetProps {
@@ -25,42 +22,39 @@ interface CustomBottomSheetProps {
 
 export type Ref = BottomSheet;
 
-
-const CustomDatePicker = (() => {
-    // Screen Width for diferent phone sizes
+const CustomDatePicker = () => {
+  // Screen Width for diferent phone sizes
   /* ----------------------------------------- Styles ----------------------------------------- */
   const styles = bottomSheetStyles();
 
-   /* ----------------------------------------- Star Screen Filters ----------------------------------------- */
-   const { date, handleDateChange } = useStarFilters();
+  /* ----------------------------------------- Star Screen Filters ----------------------------------------- */
+  const { date, handleDateChange } = useStarFilters();
 
-   const theme = useThemeContext();
+  const theme = useThemeContext();
 
-   const [key, setKey] = useState(0);
+  const [key, setKey] = useState(0);
 
-   useEffect(() => {
-     // Forzar la actualización cada vez que el tema cambia
-     setKey(prevKey => prevKey + 1);
-   }, [theme]);
-  
+  useEffect(() => {
+    // Forzar la actualización cada vez que el tema cambia
+    setKey((prevKey) => prevKey + 1);
+  }, [theme]);
+
   /* -------------------------------------------------------------------------------------------------- */
 
-  
   return (
-    <View style={styles.datePickerContainer} >
-        <DatePicker
-            key={key}
-            date={date}
-            mode="date"
-            onDateChange={handleDateChange}
-            //minimumDate={minDate}
-            //maximumDate={new Date()}
-            theme={theme}
-            dividerColor={styles.datePickerLines.backgroundColor}
-        />
+    <View style={styles.datePickerContainer}>
+      <DatePicker
+        key={key}
+        date={date}
+        mode="date"
+        onDateChange={handleDateChange}
+        //minimumDate={minDate}
+        //maximumDate={new Date()}
+        theme={theme}
+        dividerColor={styles.datePickerLines.backgroundColor}
+      />
     </View>
   );
-});
-
+};
 
 export default CustomDatePicker;
