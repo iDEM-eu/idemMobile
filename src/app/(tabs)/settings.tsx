@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
 // React Native
 import {
@@ -9,25 +9,25 @@ import {
   TouchableOpacity,
   Switch,
   Image,
-} from 'react-native';
-import FeatherIcon from '@expo/vector-icons/Feather';
-import { Link, Stack, router } from 'expo-router';
-import RateApp from '@/components/settings/rateAppComponent';
-import EmailSupport from '@/components/settings/emailSupportComponent';
+} from "react-native";
+import FeatherIcon from "@expo/vector-icons/Feather";
+import { Link, Stack, router } from "expo-router";
+import RateApp from "@/components/settings/rateAppComponent";
+import EmailSupport from "@/components/settings/emailSupportComponent";
 
 // Theme Context Provider
-import { useThemeContext, useThemeUpdate } from '@context/ThemeContextProvider';
+import { useThemeContext, useThemeUpdate } from "@context/ThemeContextProvider";
 
 // Styles and dark mode
-import {settingsStyles} from '@styles/SettingsStyles';
-import Colors from '@styles/Colors';
-import { colorTheme } from '@styles/ColorTheme';
+import { settingsStyles } from "@styles/SettingsStyles";
+import Colors from "@styles/Colors";
+import { colorTheme } from "@styles/ColorTheme";
 
 export default function SettingsScreen() {
   const theme = useThemeContext();
   const toggleTheme = useThemeUpdate();
   const [isEnabled, setIsEnabled] = useState(false);
-  const toggleSwitch = () => setIsEnabled(previousState => !previousState);
+  const toggleSwitch = () => setIsEnabled((previousState) => !previousState);
 
   const styles = settingsStyles();
 
@@ -37,123 +37,145 @@ export default function SettingsScreen() {
     pushNotifications: false,
   });
 
-
   return (
-      <SafeAreaView style={{ flex: 1 }}>
-        <View style={styles.container}>
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={styles.container}>
         <Stack.Screen
-        options={{
-          // https://reactnavigation.org/docs/headers#setting-the-header-title
-          title: 'Settings',
-          // https://reactnavigation.org/docs/headers#adjusting-header-styles
-          headerStyle: { backgroundColor: colorTheme().stackScreen},
-          headerTitleStyle: {
-            fontWeight: 'bold',
-            color: colorTheme().text,
-          },
-          // https://reactnavigation.org/docs/headers#replacing-the-title-with-a-custom-component
-        }}
-      />
-          <ScrollView>
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Preferences</Text>
+          options={{
+            // https://reactnavigation.org/docs/headers#setting-the-header-title
+            title: "Settings",
+            // https://reactnavigation.org/docs/headers#adjusting-header-styles
+            headerStyle: { backgroundColor: colorTheme().stackScreen },
+            headerTitleStyle: {
+              fontWeight: "bold",
+              color: colorTheme().text,
+            },
+            // https://reactnavigation.org/docs/headers#replacing-the-title-with-a-custom-component
+          }}
+        />
+        <ScrollView>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Preferences</Text>
 
-              <TouchableOpacity
-                onPress={() => {
-                  // handle onPress
-                  router.push('/pages/LanguageScreen');
-                }}
-                style={styles.row}>
-                <View style={[styles.rowIcon, { backgroundColor: Colors.orange }]}>
-                  <FeatherIcon color={Colors.white} name="globe" size={20} />
-                </View>
-
-                <Text style={styles.rowLabel}>Language</Text>
-
-                <View style={styles.rowSpacer} />
-
-                <FeatherIcon
-                  color= {Colors.lightGrey}
-                  name="chevron-right"
-                  size={20}
-                />
-              </TouchableOpacity>
-
-              <View style={styles.row}>
-                <View style={[styles.rowIcon, { backgroundColor: Colors.darkBlue}]}>
-                  <FeatherIcon color={Colors.white} name="moon" size={20} />
-                </View>
-
-                <Text style={styles.rowLabel}>Dark Mode</Text>
-
-                <View style={styles.rowSpacer} />
-
-                <Switch
-                  //onValueChange={darkMode => setForm({ ...form, darkMode })}
-                  value={theme === 'dark'}
-                  onValueChange={() => {toggleTheme(); toggleSwitch()}}
-                  trackColor={{false: Colors.midGrey, true: Colors.darkBlue}}
-                  thumbColor= {Colors.white}
-                  //value={form.darkMode} 
-                />
+            <TouchableOpacity
+              onPress={() => {
+                // handle onPress
+                router.push("/pages/LanguageScreen");
+              }}
+              style={styles.row}
+            >
+              <View
+                style={[styles.rowIcon, { backgroundColor: Colors.orange }]}
+              >
+                <FeatherIcon color={Colors.white} name="globe" size={20} />
               </View>
 
-              <TouchableOpacity
-                onPress={() => {
-                  router.push('/pages/PlatformScreen'); // Navigate to InformationScreen
+              <Text style={styles.rowLabel}>Language</Text>
+
+              <View style={styles.rowSpacer} />
+
+              <FeatherIcon
+                color={Colors.lightGrey}
+                name="chevron-right"
+                size={20}
+              />
+            </TouchableOpacity>
+
+            <View style={styles.row}>
+              <View
+                style={[styles.rowIcon, { backgroundColor: Colors.darkBlue }]}
+              >
+                <FeatherIcon color={Colors.white} name="moon" size={20} />
+              </View>
+
+              <Text style={styles.rowLabel}>Dark Mode</Text>
+
+              <View style={styles.rowSpacer} />
+
+              <Switch
+                //onValueChange={darkMode => setForm({ ...form, darkMode })}
+                value={theme === "dark"}
+                onValueChange={() => {
+                  toggleTheme();
+                  toggleSwitch();
                 }}
-
-                style={styles.row}>
-
-                <View style={[styles.rowIcon, { backgroundColor: Colors.blueGreen }]}>
-                  <FeatherIcon name="layers" size={20} color={Colors.white} />
-                </View>
-
-                <Text style={styles.rowLabel}>Platform</Text>
-
-                <View style={styles.rowSpacer} />
-
-                <FeatherIcon
-                  color={Colors.lightGrey}
-                  name="chevron-right"
-                  size={20} />
-              </TouchableOpacity>
+                trackColor={{ false: Colors.midGrey, true: Colors.darkBlue }}
+                thumbColor={Colors.white}
+                //value={form.darkMode}
+              />
             </View>
 
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Resources</Text>
-              <TouchableOpacity
-                onPress={() => {
-                  // handle onPress
-                  router.push('/pages/InformationScreen'); // Navigate to InformationScreen
-                }}
-                style={styles.row}>
-                  <View style={[styles.rowIcon, { backgroundColor: Colors.grey }]}>
-                  <FeatherIcon color={Colors.white} name="info" size={20} />
-                </View>
+            <TouchableOpacity
+              onPress={() => {
+                router.push("/pages/PlatformScreen"); // Navigate to InformationScreen
+              }}
+              style={styles.row}
+            >
+              <View
+                style={[styles.rowIcon, { backgroundColor: Colors.blueGreen }]}
+              >
+                <FeatherIcon name="layers" size={20} color={Colors.white} />
+              </View>
 
-                <Text style={styles.rowLabel}>About</Text>
+              <Text style={styles.rowLabel}>Platform</Text>
 
-                <View style={styles.rowSpacer} />
+              <View style={styles.rowSpacer} />
 
-                <FeatherIcon
-                  color={Colors.lightGrey}
-                  name="chevron-right"
-                  size={20} />
-              </TouchableOpacity>
-              
-              {/* Report Bug */}
-              <EmailSupport isBugReport={true} iconName={"flag"} iconColor={Colors.white} backgroundColor={Colors.yellow} colorTheme={colorTheme}/>
+              <FeatherIcon
+                color={Colors.lightGrey}
+                name="chevron-right"
+                size={20}
+              />
+            </TouchableOpacity>
+          </View>
 
-              {/* Contact us */}
-              <EmailSupport isBugReport={false} iconName={"mail"} iconColor={Colors.white} backgroundColor={Colors.lightBlue} colorTheme={colorTheme}/>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Resources</Text>
+            <TouchableOpacity
+              onPress={() => {
+                // handle onPress
+                router.push("/pages/InformationScreen"); // Navigate to InformationScreen
+              }}
+              style={styles.row}
+            >
+              <View style={[styles.rowIcon, { backgroundColor: Colors.grey }]}>
+                <FeatherIcon color={Colors.white} name="info" size={20} />
+              </View>
 
-              {/* Rate App */}
-              <RateApp/>
+              <Text style={styles.rowLabel}>About</Text>
 
-            </View>
+              <View style={styles.rowSpacer} />
 
-            {/* <View style={styles.section}>
+              <FeatherIcon
+                color={Colors.lightGrey}
+                name="chevron-right"
+                size={20}
+              />
+            </TouchableOpacity>
+
+            {/* Report Bug */}
+            <EmailSupport
+              isBugReport={true}
+              iconName={"flag"}
+              iconColor={Colors.white}
+              backgroundColor={Colors.yellow}
+              colorTheme={colorTheme}
+            />
+
+            {/* Contact us */}
+            <EmailSupport
+              isBugReport={false}
+              iconName={"mail"}
+              iconColor={Colors.white}
+              backgroundColor={Colors.lightBlue}
+              colorTheme={colorTheme}
+            />
+
+            {/* Rate App */}
+            <RateApp />
+          </View>
+
+          {/* <View style={styles.section}>
               <Text style={styles.sectionTitle}>Account</Text>
               <TouchableOpacity
                 onPress={() => {
@@ -176,9 +198,8 @@ export default function SettingsScreen() {
                 />
               </TouchableOpacity>
             </View> */}
-
-          </ScrollView>
-        </View>
-      </SafeAreaView>
+        </ScrollView>
+      </View>
+    </SafeAreaView>
   );
 }

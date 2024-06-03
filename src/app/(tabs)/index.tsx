@@ -1,38 +1,57 @@
-import { Link, Stack, useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Link, Stack, useFocusEffect, useRouter } from "expo-router";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
-  Text, View, StyleSheet, SafeAreaView, TouchableWithoutFeedback,
-  Image, TextInput, useWindowDimensions, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Share,
-  TouchableOpacity,InputAccessoryView,
-  Animated, Dimensions,
+  Text,
+  View,
+  StyleSheet,
+  SafeAreaView,
+  TouchableWithoutFeedback,
+  Image,
+  TextInput,
+  useWindowDimensions,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
+  Share,
+  TouchableOpacity,
+  InputAccessoryView,
+  Animated,
+  Dimensions,
   Button,
-  ScrollView
-} from 'react-native';
-import Toast from 'react-native-root-toast';
-import { StatusBar } from 'expo-status-bar';
-import bannerImage from '@assets/bannerlogo.png';
-import a1Image from '@assets/iconLanguages/a1.png';
-import a2Image from '@assets/iconLanguages/a2.png';
-import b1Image from '@assets/iconLanguages/b1.png';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { I18nContext } from '@app/_layout';
+  ScrollView,
+} from "react-native";
+import Toast from "react-native-root-toast";
+import { StatusBar } from "expo-status-bar";
+import bannerImage from "@assets/bannerlogo.png";
+import a1Image from "@assets/iconLanguages/a1.png";
+import a2Image from "@assets/iconLanguages/a2.png";
+import b1Image from "@assets/iconLanguages/b1.png";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { I18nContext } from "@app/_layout";
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
-import { useCamera } from '@context/OCRContextProvider';
-import { useFavs } from '@context/FavsContextProvider';
-import { Starred } from '@customTypes/starred';
-import uuid from 'react-native-uuid';
+import { useCamera } from "@context/OCRContextProvider";
+import { useFavs } from "@context/FavsContextProvider";
+import { Starred } from "@customTypes/starred";
+import uuid from "react-native-uuid";
 import { Audio } from "expo-av";
-import HighlightSpeech from '@/components/speech/HighlightSpeech';
-import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
-import TextRecognition from '@react-native-ml-kit/text-recognition';
-import AnimatedProgressBar from '@/components/progressBar/ProgressBar';
-import Constants from 'expo-constants';
-import { useThemeContext, useThemeUpdate } from '@context/ThemeContextProvider';
-import { indexStyles } from '@styles/IndexStyles';
-import Colors from '../styles/Colors';
+import HighlightSpeech from "@/components/speech/HighlightSpeech";
+import CustomButtonComponent from "@/components/screen/CustomButtonComponent";
+import TextRecognition from "@react-native-ml-kit/text-recognition";
+import AnimatedProgressBar from "@/components/progressBar/ProgressBar";
+import Constants from "expo-constants";
+import { useThemeContext, useThemeUpdate } from "@context/ThemeContextProvider";
+import { indexStyles } from "@styles/IndexStyles";
+import Colors from "../styles/Colors";
 
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
@@ -42,15 +61,24 @@ Audio.setAudioModeAsync({
   playThroughEarpieceAndroid: false,
 });
 
-export default function HomeScreen() 
-{
+export default function HomeScreen() {
   const styles = indexStyles();
-  const screenWidth = Dimensions.get('window').width;
-  const inputAccessoryViewID = 'uniqueID';
-  const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
-  const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
-  const { capitostate, capitoSimplify, capitoAssistanceScores } = useCapitoService();
-  const { addFav,numberOfFavs } = useFavs();
+  const screenWidth = Dimensions.get("window").width;
+  const inputAccessoryViewID = "uniqueID";
+  const { voicestate, startRecognizing, stopRecognizing } =
+    useVoiceRecognition();
+  const {
+    openGallery,
+    resetPhotoPath,
+    resetImageSource,
+    recognisedText,
+    showCamera,
+    setEnableCamera,
+    isRecognising,
+  } = useCamera();
+  const { capitostate, capitoSimplify, capitoAssistanceScores } =
+    useCapitoService();
+  const { addFav, numberOfFavs } = useFavs();
   const [textInputKey, setTextInputKey] = useState(0);
   const [a1Score, seta1Score] = useState(0);
   const [a2Score, seta2Score] = useState(0);
@@ -70,7 +98,7 @@ export default function HomeScreen()
   const { height } = useWindowDimensions();
   const router = useRouter();
 
-  const [text, setText] = useState('');
+  const [text, setText] = useState("");
   const [translate, setTranslate] = useState(false);
 
   const inputRef = useRef<TextInput>(null);
@@ -81,13 +109,13 @@ export default function HomeScreen()
     resetImageSource();
     resetPhotoPath();
     setEnableCamera(!showCamera);
-    router.push('/pages/CameraScreen'); // Navigate to InformationScreen
+    router.push("/pages/CameraScreen"); // Navigate to InformationScreen
   };
 
   const onShare = async () => {
     try {
       await Share.share({
-        message: ('Simplified text from iDEM Mobile: ' + '\n' + text),
+        message: "Simplified text from iDEM Mobile: " + "\n" + text,
       });
     } catch (error: any) {
       console.error(error.message);
@@ -96,7 +124,7 @@ export default function HomeScreen()
 
   const clearState = () => {
     setIsPlaying(false);
-    setText('');
+    setText("");
     setTranslate(false);
     setMySimplify(null);
     seta1Score(0);
@@ -107,19 +135,25 @@ export default function HomeScreen()
 
   const simplifyText = async (proficiency: string) => {
     if (!text.trim()) {
-      Toast.show('Must provide input text.', { duration: Toast.durations.SHORT });
+      Toast.show("Must provide input text.", {
+        duration: Toast.durations.SHORT,
+      });
       return;
     }
 
     setIsSimplify(true);
     const proficiencyMap = {
-      'a1': 'easyRead',
-      'a2': 'easyLanguage',
-      'b1': 'simpleLanguage',
+      a1: "easyRead",
+      a2: "easyLanguage",
+      b1: "simpleLanguage",
     };
-    const proficiencyField = proficiencyMap[proficiency] || 'easyRead';
+    const proficiencyField = proficiencyMap[proficiency] || "easyRead";
 
-    if (mySimplify && mySimplify[proficiencyField] && mySimplify[proficiencyField].text) {
+    if (
+      mySimplify &&
+      mySimplify[proficiencyField] &&
+      mySimplify[proficiencyField].text
+    ) {
       setText(mySimplify[proficiencyField].text);
       seta1Score(mySimplify[proficiencyField].scores.a1score);
       seta2Score(mySimplify[proficiencyField].scores.a2score);
@@ -137,16 +171,38 @@ export default function HomeScreen()
       seta1Score(scores.a1.combined);
       seta2Score(scores.a2.combined);
       setb1Score(scores.b1.combined);
-      setttlScore(100 - Math.ceil((scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3));
+      setttlScore(
+        100 -
+          Math.ceil(
+            (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
+          )
+      );
 
-      setMySimplify(prevData => {
+      setMySimplify((prevData) => {
         const safePrevData = prevData ?? {
           id: uuid.v4() as string,
           date: new Date().toISOString(),
-          originalText: { text: text, scores: { a1score: a1Score, a2score: a2Score, b1score: b1Score, ttlscore: ttlScore } },
-          easyRead: { text: '', scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 } },
-          easyLanguage: { text: '', scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 } },
-          simpleLanguage: { text: '', scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 } }
+          originalText: {
+            text: text,
+            scores: {
+              a1score: a1Score,
+              a2score: a2Score,
+              b1score: b1Score,
+              ttlscore: ttlScore,
+            },
+          },
+          easyRead: {
+            text: "",
+            scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+          },
+          easyLanguage: {
+            text: "",
+            scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+          },
+          simpleLanguage: {
+            text: "",
+            scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+          },
         };
 
         return {
@@ -157,16 +213,19 @@ export default function HomeScreen()
               a1score: scores.a1.combined,
               a2score: scores.a2.combined,
               b1score: scores.b1.combined,
-              ttlscore: Math.ceil((scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3)
-            }
-          }
+              ttlscore: Math.ceil(
+                (scores.a1.combined + scores.a2.combined + scores.b1.combined) /
+                  3
+              ),
+            },
+          },
         };
       });
 
       setText(capitioResponse);
       setTranslate(true);
     } catch (error) {
-      console.error('Error in capitoSimplify:', error);
+      console.error("Error in capitoSimplify:", error);
     } finally {
       setIsSimplify(false);
     }
@@ -184,7 +243,7 @@ export default function HomeScreen()
 
   const saveToFavourites = async () => {
     addFav(mySimplify);
-    Toast.show('Added to favourites.', {
+    Toast.show("Added to favourites.", {
       duration: Toast.durations.LONG,
     });
   };
@@ -194,7 +253,11 @@ export default function HomeScreen()
   };
 
   const DismissKeyboard = ({ children }) => (
-    <TouchableWithoutFeedback onPress={() => { Keyboard.dismiss(); }}>
+    <TouchableWithoutFeedback
+      onPress={() => {
+        Keyboard.dismiss();
+      }}
+    >
       {children}
     </TouchableWithoutFeedback>
   );
@@ -207,7 +270,12 @@ export default function HomeScreen()
           seta1Score(score.a1.combined);
           seta2Score(score.a2.combined);
           setb1Score(score.b1.combined);
-          setttlScore(100 - Math.ceil((score.a1.combined + score.a2.combined + score.b1.combined) / 3));
+          setttlScore(
+            100 -
+              Math.ceil(
+                (score.a1.combined + score.a2.combined + score.b1.combined) / 3
+              )
+          );
         }
       } catch (e) {
         console.error(e);
@@ -217,14 +285,13 @@ export default function HomeScreen()
     fetchScores();
   }, [text, translate]);
 
-
   const navigatetoFullScreen = () => {
     setIsPlaying(false);
     router.push({
       pathname: "/pages/FullScreen",
       params: {
-        simplifyObject: JSON.stringify(mySimplify)
-      }
+        simplifyObject: JSON.stringify(mySimplify),
+      },
     });
   };
 
@@ -238,11 +305,11 @@ export default function HomeScreen()
 
   useFocusEffect(
     useCallback(() => {
-      const keyboardShowSub = Keyboard.addListener('keyboardDidShow', () => {
+      const keyboardShowSub = Keyboard.addListener("keyboardDidShow", () => {
         setHideControls(true);
       });
 
-      const keyboardHideSub = Keyboard.addListener('keyboardDidHide', () => {
+      const keyboardHideSub = Keyboard.addListener("keyboardDidHide", () => {
         hideKeyBoard();
         setHideControls(false);
       });
@@ -269,33 +336,34 @@ export default function HomeScreen()
 
       updateRecognisedText();
 
-      return () => { };
+      return () => {};
     }, [recognisedText])
   );
   //Dark Mode Context
   const theme = useThemeContext();
   return (
-<>
-<SafeAreaView style={styles.page}>
-
-<Stack.Screen options={{ headerShown: false }} />
-  <StatusBar style={theme === 'light'?  "dark" : "light"} />
-          <View style={styles.banner}>
-            <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
-          </View>
-          <View style={styles.header}>
-            <Text style={styles.title}>{i18n?.translate('aitextsimplify')}</Text>
-            {text.length > 0 && (
-          <AnimatedProgressBar
-          percentage={ttlScore}
-          colors={[Colors.lightGreen, Colors.yellow, Colors.lightRed]}
-          duration={500}
-        />
-        )}  
-          </View>
+    <>
+      <SafeAreaView style={styles.page}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <StatusBar style={theme === "light" ? "dark" : "light"} />
+        <View style={styles.banner}>
+          <Image
+            style={{ width: 140, height: 45 }}
+            source={{ uri: bannerImageUri }}
+          />
+        </View>
+        <View style={styles.header}>
+          <Text style={styles.title}>{i18n?.translate("aitextsimplify")}</Text>
+          {text.length > 0 && (
+            <AnimatedProgressBar
+              percentage={ttlScore}
+              colors={[Colors.lightGreen, Colors.yellow, Colors.lightRed]}
+              duration={500}
+            />
+          )}
+        </View>
 
         <View style={styles.containerInput}>
-
           <TextInput
             ref={inputRef}
             editable={true}
@@ -312,7 +380,7 @@ export default function HomeScreen()
                   href={{
                     pathname: "/pages/FullScreen",
                     params: {
-                      simplifyObject: JSON.stringify(mySimplify)
+                      simplifyObject: JSON.stringify(mySimplify),
                     },
                   }}
                 >
@@ -322,14 +390,22 @@ export default function HomeScreen()
                   <Ionicons name="star" size={35} color="#48cee1" />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={onShare}>
-                  <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
+                  <Ionicons
+                    name="share-social-sharp"
+                    size={35}
+                    color="#48cee1"
+                  />
                 </TouchableOpacity>
-
               </View>
               <View style={styles.rightTopColumn}>
-                {(!mySimplify || (mySimplify && mySimplify.originalText.text !== text)) && (
+                {(!mySimplify ||
+                  (mySimplify && mySimplify.originalText.text !== text)) && (
                   <TouchableOpacity onPress={showOriginalText}>
-                    <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
+                    <Ionicons
+                      name="arrow-undo-circle-outline"
+                      size={35}
+                      color="#48cee1"
+                    />
                   </TouchableOpacity>
                 )}
               </View>
@@ -346,36 +422,35 @@ export default function HomeScreen()
 
         {!hideControls && (
           <View style={styles.buttonToolbar}>
-
             <View style={styles.buttonsAIRow}>
               <View style={styles.buttonTextContainer}>
                 <CustomButtonComponent
                   iconUri={b1ImageUri}
                   shadowColor="grey"
-                  onPress={() => simplifyText('b1')}
+                  onPress={() => simplifyText("b1")}
                 />
                 <Text style={styles.buttonAIText}>
-                  {i18n?.translate('simplelanguage') || 'Easiest'}
+                  {i18n?.translate("simplelanguage") || "Easiest"}
                 </Text>
               </View>
               <View style={styles.buttonTextContainer}>
                 <CustomButtonComponent
                   iconUri={a2ImageUri}
                   shadowColor="grey"
-                  onPress={() => simplifyText('a2')}
+                  onPress={() => simplifyText("a2")}
                 />
                 <Text style={styles.buttonAIText}>
-                  {' ' + (i18n?.translate('easylanguage') || 'Easier') + ' '}
+                  {" " + (i18n?.translate("easylanguage") || "Easier") + " "}
                 </Text>
               </View>
               <View style={styles.buttonTextContainer}>
                 <CustomButtonComponent
                   iconUri={a1ImageUri}
                   shadowColor="grey"
-                  onPress={() => simplifyText('a1')}
+                  onPress={() => simplifyText("a1")}
                 />
                 <Text style={styles.buttonAIText}>
-                  {i18n?.translate('easyread') || 'Very Easy'}
+                  {i18n?.translate("easyread") || "Very Easy"}
                 </Text>
               </View>
             </View>
@@ -385,11 +460,19 @@ export default function HomeScreen()
         {!hideControls && (
           <View style={styles.buttonsRow}>
             <View style={styles.buttonContainer}>
-              <TouchableOpacity onPress={() => { clearState(); openGallery(); }} style={styles.iconAlignCenter}>
+              <TouchableOpacity
+                onPress={() => {
+                  clearState();
+                  openGallery();
+                }}
+                style={styles.iconAlignCenter}
+              >
                 <Ionicons name="images" size={40} color="#48cee1" />
               </TouchableOpacity>
             </View>
-            <View style={[styles.buttonContainer, styles.middleButtonContainer]}>
+            <View
+              style={[styles.buttonContainer, styles.middleButtonContainer]}
+            >
               <TouchableOpacity
                 style={styles.toolbar}
                 onPress={() => {
@@ -402,14 +485,24 @@ export default function HomeScreen()
                 }}
               >
                 <Ionicons
-                  name={voicestate.isRecording ? "stop-circle-outline" : "mic-circle-outline"}
+                  name={
+                    voicestate.isRecording
+                      ? "stop-circle-outline"
+                      : "mic-circle-outline"
+                  }
                   size={90}
                   color="#48cee1"
                 />
               </TouchableOpacity>
             </View>
             <View style={styles.buttonContainer}>
-              <TouchableOpacity onPress={() => { clearState(); toggleCamera(); }} style={styles.iconAlignCenter}>
+              <TouchableOpacity
+                onPress={() => {
+                  clearState();
+                  toggleCamera();
+                }}
+                style={styles.iconAlignCenter}
+              >
                 <Ionicons name="camera" size={48} color="#48cee1" />
               </TouchableOpacity>
             </View>
@@ -421,12 +514,12 @@ export default function HomeScreen()
             <ActivityIndicator size="large" color="#48cee1" />
           </View>
         )}
-     </SafeAreaView>
-     {Platform.OS === 'ios' && (
-     <InputAccessoryView nativeID={inputAccessoryViewID}>
-        <Button onPress={() => hideKeyBoard()} title="Done" />
-      </InputAccessoryView>
-       )}
-  </>
+      </SafeAreaView>
+      {Platform.OS === "ios" && (
+        <InputAccessoryView nativeID={inputAccessoryViewID}>
+          <Button onPress={() => hideKeyBoard()} title="Done" />
+        </InputAccessoryView>
+      )}
+    </>
   );
 }

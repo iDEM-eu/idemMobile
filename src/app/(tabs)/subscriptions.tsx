@@ -1,42 +1,69 @@
-import React, { useRef, useState, useCallback, useMemo, useEffect } from 'react';
-import { View, Image, Text, StyleSheet, Animated, TouchableOpacity, ActivityIndicator, SafeAreaView, ScrollView, RefreshControl, Button, Platform, TextInput, Dimensions, KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard, Pressable, Alert, StatusBar } from 'react-native';
-import { WebView } from 'react-native-webview';
-import Modal from 'react-native-modal';
-import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Stack, router, useFocusEffect } from 'expo-router';
-import bannerImage from '@assets/decidimbanner.png';
-import a1Image from '@assets/iconLanguages/a1.png';
-import a2Image from '@assets/iconLanguages/a2.png';
-import b1Image from '@assets/iconLanguages/b1.png';
-import { MaterialIcons } from '@expo/vector-icons';  // Ensure MaterialIcons is imported
-import FeatherIcon from '@expo/vector-icons/Feather'; // Make sure to import FeatherIcon correctly
-import { Ionicons } from '@expo/vector-icons';
-import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
-import ParticipatoryProcessList from '@/components/participate/ParticipatoryProcessList'; // Ensure the correct import
-import { franc } from 'franc';
+import React, {
+  useRef,
+  useState,
+  useCallback,
+  useMemo,
+  useEffect,
+} from "react";
+import {
+  View,
+  Image,
+  Text,
+  StyleSheet,
+  Animated,
+  TouchableOpacity,
+  ActivityIndicator,
+  SafeAreaView,
+  ScrollView,
+  RefreshControl,
+  Button,
+  Platform,
+  TextInput,
+  Dimensions,
+  KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+  Keyboard,
+  Pressable,
+  Alert,
+  StatusBar,
+} from "react-native";
+import { WebView } from "react-native-webview";
+import Modal from "react-native-modal";
+import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Stack, router, useFocusEffect } from "expo-router";
+import bannerImage from "@assets/decidimbanner.png";
+import a1Image from "@assets/iconLanguages/a1.png";
+import a2Image from "@assets/iconLanguages/a2.png";
+import b1Image from "@assets/iconLanguages/b1.png";
+import { MaterialIcons } from "@expo/vector-icons"; // Ensure MaterialIcons is imported
+import FeatherIcon from "@expo/vector-icons/Feather"; // Make sure to import FeatherIcon correctly
+import { Ionicons } from "@expo/vector-icons";
+import CustomButtonComponent from "@/components/screen/CustomButtonComponent";
+import ParticipatoryProcessList from "@/components/participate/ParticipatoryProcessList"; // Ensure the correct import
+import { franc } from "franc";
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
-import { useCamera } from '@context/OCRContextProvider';
+import { useCamera } from "@context/OCRContextProvider";
 //import {translate} from '@utils/translate.js'
-import axios from 'axios';
-import AnimatedProgressBar from '@/components/progressBar/ProgressBar';
-import {subsciptionStyles } from '@styles/SubscriptionStyles';
-import { colorTheme } from '../styles/ColorTheme';
-import { useThemeContext } from '../context/ThemeContextProvider';
-import { usePlatformContext } from '@context/PlatformContextProvider';
+import axios from "axios";
+import AnimatedProgressBar from "@/components/progressBar/ProgressBar";
+import { subsciptionStyles } from "@styles/SubscriptionStyles";
+import { colorTheme } from "../styles/ColorTheme";
+import { useThemeContext } from "../context/ThemeContextProvider";
+import { usePlatformContext } from "@context/PlatformContextProvider";
 
 const SubscriptionScreen = () => {
   const styles = subsciptionStyles();
   const { selectedPlatform } = usePlatformContext();
   const webRefer = useRef(null);
-  const slideAnim = useRef(new Animated.Value(-150)).current;  // Initial position off-screen
+  const slideAnim = useRef(new Animated.Value(-150)).current; // Initial position off-screen
   useEffect(() => {
     Animated.spring(slideAnim, {
       toValue: 0,
       useNativeDriver: true,
-      speed: 4,  // Adjust the speed of the animation
-      bounciness: 8  // Control the bounciness of the spring animation
+      speed: 4, // Adjust the speed of the animation
+      bounciness: 8, // Control the bounciness of the spring animation
     }).start();
   }, [slideAnim]);
 
@@ -47,32 +74,47 @@ const SubscriptionScreen = () => {
   const [isButtonSelect, setIsButtonSelect] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [canGoBack, setCanGoBack] = useState(false);
-  const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
-  const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
-  const { capitostate, capitoSimplify, capitoAssistanceAnalysis, capitoAssistanceLexicon, capitoAssistanceScores, capitoAssistanceTokens } = useCapitoService();
+  const { voicestate, startRecognizing, stopRecognizing } =
+    useVoiceRecognition();
+  const {
+    openGallery,
+    resetPhotoPath,
+    resetImageSource,
+    recognisedText,
+    showCamera,
+    setEnableCamera,
+    isRecognising,
+  } = useCamera();
+  const {
+    capitostate,
+    capitoSimplify,
+    capitoAssistanceAnalysis,
+    capitoAssistanceLexicon,
+    capitoAssistanceScores,
+    capitoAssistanceTokens,
+  } = useCapitoService();
   const [isBottomSheetExpanded, setIsBottomSheetExpanded] = useState(false);
-  const [selectedText, setSelectedText] = useState('');
-  const [languageFrom, setLanguageFrom] = useState('');
-  const [url, setUrl] = useState(selectedPlatform?.url || '');
+  const [selectedText, setSelectedText] = useState("");
+  const [languageFrom, setLanguageFrom] = useState("");
+  const [url, setUrl] = useState(selectedPlatform?.url || "");
   const [isActive, setIsActive] = useState(false); // State to track active status of bottom sheet
   const { top } = useSafeAreaInsets();
-  const snapPoints = useMemo(() => [ "75%", "90%"], []);
+  const snapPoints = useMemo(() => ["75%", "90%"], []);
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
 
-
   const [modalVisible, setModalVisible] = useState(false);
-  const [inputValue, setInputValue] = useState('');
-  const [focusedInputName, setFocusedInputName] = useState('');
+  const [inputValue, setInputValue] = useState("");
+  const [focusedInputName, setFocusedInputName] = useState("");
   const [focusedInputIndex, setFocusedInputIndex] = useState(-1);
 
   const [a1Score, seta1Score] = useState(0);
   const [a2Score, seta2Score] = useState(0);
   const [b1Score, setb1Score] = useState(0);
   const [ttlScore, setttlScore] = useState(0);
-  const screenHeight = Dimensions.get('window').height;
+  const screenHeight = Dimensions.get("window").height;
   const modalHeight = screenHeight * 0.7;
   const injectedJavaScript = `
   // Function to handle CKEditor instances
@@ -135,37 +177,26 @@ const SubscriptionScreen = () => {
   }, { passive: false });
 `;
 
+  useEffect(() => {
+    if (selectedPlatform?.webview) {
+      setUrl(selectedPlatform.url);
+    } else {
+      setUrl(""); // Clear URL if webview is not enabled
+    }
+  }, [selectedPlatform]);
 
-
-
-
-
-
-
-
-
-
-
-useEffect(() => {
-  if (selectedPlatform?.webview) {
-    setUrl(selectedPlatform.url);
-  } else {
-    setUrl(''); // Clear URL if webview is not enabled
-  }
-}, [selectedPlatform]);
-
- useEffect(() => {
- // console.log('Recording ' +
- // voicestate.isRecording );
-},[voicestate.isRecording]); 
-  const getButtonStyle = (isDisabled) => ({
-    shadowColor: 'grey',
-    opacity: isDisabled ? 0.5 : 1
+  useEffect(() => {
+    // console.log('Recording ' +
+    // voicestate.isRecording );
+  }, [voicestate.isRecording]);
+  const getButtonStyle = (isDisabled: any) => ({
+    shadowColor: "grey",
+    opacity: isDisabled ? 0.5 : 1,
   });
 
-   const touchEnd = () => { 
+  const touchEnd = () => {
     setIsButtonSelect(true);
-    console.log('TOUCH END');
+    console.log("TOUCH END");
     const touchEndScript = `
     // Create a new touch point
     var touchPoint = new Touch({
@@ -192,9 +223,9 @@ useEffect(() => {
     document.body.dispatchEvent(touchEvent);
   `;
 
-  // Inject the script to simulate the touchend
-  console.log('-=======================>');
-  webRefer.current?.injectJavaScript(touchEndScript);
+    // Inject the script to simulate the touchend
+    console.log("-=======================>");
+    webRefer.current?.injectJavaScript(touchEndScript);
   };
   const clearSelection = () => {
     const clearTextSelectionScript = `
@@ -213,23 +244,22 @@ useEffect(() => {
   const handleCloseStart = useCallback(() => {
     //console.log('Bottom Sheet is starting to close');
     // You can perform additional actions here if needed
-    clearSelection();  // Clear selection when the bottom sheet is closed
-
+    clearSelection(); // Clear selection when the bottom sheet is closed
   }, []);
-  const detectLanguage = (text) => {
+  const detectLanguage = (text: any) => {
     console.log(text);
     const langCode = franc(text);
     console.log("Detected language code:", langCode);
-  
+
     // Convert franc's ISO 639-3 code to ISO 639-1 code if needed
     const languageMapping = {
-      'cat': 'ca',
-      'spa': 'es',
-      'eng': 'en'
+      cat: "ca",
+      spa: "es",
+      eng: "en",
       // Add other languages as necessary
     };
-  
-    return languageMapping[langCode] || 'und';  // 'und' stands for undefined
+
+    return languageMapping[langCode] || "und"; // 'und' stands for undefined
   };
   const clearState = () => {
     console.log("CLEAR STATE !!!!");
@@ -237,13 +267,13 @@ useEffect(() => {
     seta2Score(0);
     setb1Score(0);
     setttlScore(0);
-  }
+  };
   const toggleCamera = () => {
     resetImageSource();
     resetPhotoPath();
     setEnableCamera(!showCamera);
     setModalVisible(false); // Hide modal when camera is active
-    router.push('/pages/CameraScreen'); // Navigate to InformationScreen
+    router.push("/pages/CameraScreen"); // Navigate to InformationScreen
   };
   const handleTranslate = async () => {
     setIsLoading(true); // Show loading indicator
@@ -263,7 +293,9 @@ useEffect(() => {
 
       setSelectedText(decodedText);
       }*/
-      const apiUrl = `https://api.mymemory.translated.net/get?q=${selectedText}&langpair=${encodeURIComponent(languageFrom)}|en`;
+      const apiUrl = `https://api.mymemory.translated.net/get?q=${selectedText}&langpair=${encodeURIComponent(
+        languageFrom
+      )}|en`;
       const response = await fetch(apiUrl);
       const data = await response.json();
       setSelectedText(data.responseData.translatedText);
@@ -274,49 +306,56 @@ useEffect(() => {
     }
   };
 
-  const simplifyText = async (input,text,proficiency) => {
+  const simplifyText = async (input: any, text: any, proficiency: any) => {
     setIsLoading(true); // Show loading indicator
-    console.log('Load ' + isLoading);
-    
+    console.log("Load " + isLoading);
+
     const detectedLanguage = detectLanguage(text);
-    console.log("Detected Language: " + detectedLanguage + " prof " + proficiency + " text " + text);
-    
-    if (detectedLanguage === 'und') {
-      setLanguageFrom('en');
+    console.log(
+      "Detected Language: " +
+        detectedLanguage +
+        " prof " +
+        proficiency +
+        " text " +
+        text
+    );
+
+    if (detectedLanguage === "und") {
+      setLanguageFrom("en");
     } else {
       setLanguageFrom(detectedLanguage);
     }
-  
+
     try {
-      const result = await capitoSimplify(text, detectedLanguage === 'und' ? 'en' : detectedLanguage, proficiency);
+      const result = await capitoSimplify(
+        text,
+        detectedLanguage === "und" ? "en" : detectedLanguage,
+        proficiency
+      );
       if (input === false) {
         setSelectedText(result.content);
       } else {
         setInputValue(result.content);
       }
     } catch (error) {
-      console.error('Error simplifying text:', error);
+      console.error("Error simplifying text:", error);
     } finally {
       setIsLoading(false); // Hide loading indicator
     }
   };
   useEffect(() => {
     // const sampleText = "Hello world, this is a test text.";
-    if (selectedText.length > 0){
- 
+    if (selectedText.length > 0) {
       const detectedLanguage = detectLanguage(selectedText);
-      
-      if (detectedLanguage === 'und') {
-        setLanguageFrom('en');
+
+      if (detectedLanguage === "und") {
+        setLanguageFrom("en");
       } else {
         setLanguageFrom(detectedLanguage);
       }
-
     }
   }, [selectedText]);
 
-
-  
   const checkTextSelectionScript = `
   if (window.getSelection().toString().trim().length > 0) {
     const selectedText = window.getSelection().toString();
@@ -325,87 +364,96 @@ useEffect(() => {
     window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'confirm-selection', text: '' }));
   }
 `;
-const handleWebViewMessage = useCallback((event) => {
-  const data = JSON.parse(event.nativeEvent.data);
-  console.log(`${data.type} --- ${data.inputType} --- ${data.inputName} --- ${data.inputValue} --- ${data.elementIndex}`);
+  const handleWebViewMessage = useCallback(
+    (event: any) => {
+      const data = JSON.parse(event.nativeEvent.data);
+      console.log(
+        `${data.type} --- ${data.inputType} --- ${data.inputName} --- ${data.inputValue} --- ${data.elementIndex}`
+      );
 
-  if ((data.type === 'input-focused') || (data.type === 'ckeditor-focused')) {
-    if (selectionTimer) {
-      console.log('INPUT - FOCUS');
-      clearTimeout(selectionTimer);
-      setSelectionTimer(null);
-      if ((data.inputType !== 'submit') && (data.inputType !== 'password') && (data.inputType !== 'email') && (data.inputName !== 'login') && (data.inputName !== 'name') && (!data.inputName.includes('pass')) && (!data.inputName.includes('button'))) {
-        setFocusedInputName(data.inputName);
-        setFocusedInputIndex(data.elementIndex);
-        setInputValue(stripHtmlTags(data.inputValue)); // Set the current value of the input field, stripped of HTML
-        hideKeyBoard();
-        setTimeout(() => {
-          setModalVisible(true);
-        }, 100);
-        
-      }
-    }
-    else {
-      if( data.type === 'ckeditor-focused') {
-        console.log('ckeditor-focused');
-        setFocusedInputName(data.inputName);
-        setFocusedInputIndex(data.elementIndex);
-        setInputValue(stripHtmlTags(data.inputValue)); // Set the current value of the input field, stripped of HTML
-        hideKeyBoard();
-        setTimeout(() => {
-          setModalVisible(true);
-        }, 100);
-      }
-    }
-  } else {
-    console.log(data.type + '---' + data.text?.trim());
-    if (selectionTimer) {
-      clearTimeout(selectionTimer);
-      setSelectionTimer(null);
-    }
-    if (data.type === 'selection-started') {
-      setIsActive(false);
-      const timer = setTimeout(() => {
-        webRefer.current?.injectJavaScript(checkTextSelectionScript);
-      }, 1500);
-      setSelectionTimer(timer);
-    } else if (data.type === 'touchmove' || data.type === 'selection-ended') {
-      setIsSelectionStarted(false);
-      if (data.type === 'selection-ended' && data.text && data.text.trim().length > 0) {
-        if ((isButtonSelect) || (Platform.OS === "ios")) {
-          setIsButtonSelect(false);
-          setSelectedText(stripHtmlTags(data.text)); // Set the selected text, stripped of HTML
-          setIsActive(true);
-          setIsBottomSheetExpanded(true);
-          bottomSheetRef.current?.expand();
+      if (data.type === "input-focused" || data.type === "ckeditor-focused") {
+        if (selectionTimer) {
+          console.log("INPUT - FOCUS");
+          clearTimeout(selectionTimer);
+          setSelectionTimer(null);
+          if (
+            data.inputType !== "submit" &&
+            data.inputType !== "password" &&
+            data.inputType !== "email" &&
+            data.inputName !== "login" &&
+            data.inputName !== "name" &&
+            !data.inputName.includes("pass") &&
+            !data.inputName.includes("button")
+          ) {
+            setFocusedInputName(data.inputName);
+            setFocusedInputIndex(data.elementIndex);
+            setInputValue(stripHtmlTags(data.inputValue)); // Set the current value of the input field, stripped of HTML
+            hideKeyBoard();
+            setTimeout(() => {
+              setModalVisible(true);
+            }, 100);
+          }
+        } else {
+          if (data.type === "ckeditor-focused") {
+            console.log("ckeditor-focused");
+            setFocusedInputName(data.inputName);
+            setFocusedInputIndex(data.elementIndex);
+            setInputValue(stripHtmlTags(data.inputValue)); // Set the current value of the input field, stripped of HTML
+            hideKeyBoard();
+            setTimeout(() => {
+              setModalVisible(true);
+            }, 100);
+          }
+        }
+      } else {
+        console.log(data.type + "---" + data.text?.trim());
+        if (selectionTimer) {
+          clearTimeout(selectionTimer);
+          setSelectionTimer(null);
+        }
+        if (data.type === "selection-started") {
+          setIsActive(false);
+          const timer = setTimeout(() => {
+            webRefer.current?.injectJavaScript(checkTextSelectionScript);
+          }, 1500);
+          setSelectionTimer(timer);
+        } else if (
+          data.type === "touchmove" ||
+          data.type === "selection-ended"
+        ) {
+          setIsSelectionStarted(false);
+          if (
+            data.type === "selection-ended" &&
+            data.text &&
+            data.text.trim().length > 0
+          ) {
+            if (isButtonSelect || Platform.OS === "ios") {
+              setIsButtonSelect(false);
+              setSelectedText(stripHtmlTags(data.text)); // Set the selected text, stripped of HTML
+              setIsActive(true);
+              setIsBottomSheetExpanded(true);
+              bottomSheetRef.current?.expand();
+            }
+          }
+        } else if (data.type === "confirm-selection") {
+          if (data.text && data.text.trim().length > 0) {
+            setIsSelectionStarted(true);
+            console.log("Selection confirmed");
+          } else {
+            console.log("No selection or selection cleared");
+          }
         }
       }
-    } else if (data.type === 'confirm-selection') {
-      if (data.text && data.text.trim().length > 0) {
-        setIsSelectionStarted(true);
-        console.log('Selection confirmed');
-      } else {
-        console.log('No selection or selection cleared');
-      }
-    }
-  }
-}, [isButtonSelect, selectionTimer]);
+    },
+    [isButtonSelect, selectionTimer]
+  );
 
-const stripHtmlTags = (input) => {
-  return input.replace(/<\/?[^>]+(>|$)/g, "");
-};
-
-
-
-
-
-
-
-
-
+  const stripHtmlTags = (input: any) => {
+    return input.replace(/<\/?[^>]+(>|$)/g, "");
+  };
 
   useEffect(() => {
-   // console.log("state " + voicestate.isRecording);
+    // console.log("state " + voicestate.isRecording);
 
     if (voicestate.results.length > 0) {
       console.log(inputValue + " " + voicestate.results[0]);
@@ -414,7 +462,6 @@ const stripHtmlTags = (input) => {
     } else {
       if (voicestate.partialResults.length > 0) {
         setInputValue(voicestate.partialResults[0]); // Set the first result as the text
-
       }
     }
   }, [voicestate.results, voicestate.partialResults]); // Depend on results and setText function
@@ -433,21 +480,29 @@ const stripHtmlTags = (input) => {
       };
     }, [showCamera, recognisedText])
   );
-  
+
   const handleSubmit = () => {
     // Escape special characters in inputValue
-    console.log('Stop Recognizing');
-   // if(isRecognising)
-      stopRecognizing();
-    const escapedInputValue = inputValue.replace(/\\/g, '\\\\')
-                                        .replace(/'/g, '\\\'')
-                                        .replace(/"/g, '\\"')
-                                        .replace(/\n/g, '\\n')
-                                        .replace(/\r/g, '\\r');
-  
+    console.log("Stop Recognizing");
+    // if(isRecognising)
+    stopRecognizing();
+    const escapedInputValue = inputValue
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "\\'")
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "\\r");
+
     // Log the focused input name, value, and index
-    console.log('Input Name: ' + focusedInputName + ' Value: ' + escapedInputValue + ' Index: ' + focusedInputIndex);
-  
+    console.log(
+      "Input Name: " +
+        focusedInputName +
+        " Value: " +
+        escapedInputValue +
+        " Index: " +
+        focusedInputIndex
+    );
+
     const script = `
       (function() {
         // Capture the current scroll position
@@ -511,18 +566,20 @@ const stripHtmlTags = (input) => {
     `;
     webRefer.current.injectJavaScript(script);
     setModalVisible(false);
-    setInputValue('');
+    setInputValue("");
   };
-  
+
   const hideKeyBoard = async () => {
-    console.log('keyboard dismiss')
+    console.log("keyboard dismiss");
     Keyboard.dismiss();
   };
   const handleCancel = () => {
-      stopRecognizing();
+    stopRecognizing();
     // Log the focused input name, value, and index
-    console.log('Input Name: ' + focusedInputName  + ' Index: ' + focusedInputIndex);
-  
+    console.log(
+      "Input Name: " + focusedInputName + " Index: " + focusedInputIndex
+    );
+
     const script = `
       (function() {
         // Capture the current scroll position
@@ -584,41 +641,40 @@ const stripHtmlTags = (input) => {
     `;
     webRefer.current.injectJavaScript(script);
     setModalVisible(false);
-    setInputValue('');
+    setInputValue("");
   };
-  
-  
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     //webRef.current?.reload(); // Reload the current page in the WebView
     setRefreshing(false); // You might want to do this on some confirmation from the WebView that the page has reloaded
   }, []);
-  const onNavigationStateChange = (navState) => {
+  const onNavigationStateChange = (navState: any) => {
     setIsSelectionStarted(false);
     if (selectionTimer) {
       clearTimeout(selectionTimer);
       setSelectionTimer(null);
-  }
-  // console.log(JSON.stringify(navState));
-    console.log("Navigating to:", navState.url + " loading State " + navState.loading);
-   setCanGoBack(navState.canGoBack);
+    }
+    // console.log(JSON.stringify(navState));
+    console.log(
+      "Navigating to:",
+      navState.url + " loading State " + navState.loading
+    );
+    setCanGoBack(navState.canGoBack);
     setUrl(navState.url); // Update URL state if needed
     setIsLoading(navState.loading);
   };
-  const isValidUrl = (url) => {
+  const isValidUrl = (url: any) => {
     const unwantedPatterns = [
-      'doubleclick.net',
-      'googleadservices.com',
-      'adservice.google.com',
+      "doubleclick.net",
+      "googleadservices.com",
+      "adservice.google.com",
     ];
-    return !unwantedPatterns.some(pattern => url.includes(pattern));
+    return !unwantedPatterns.some((pattern) => url.includes(pattern));
   };
 
-
-  
-  const onShouldStartLoadWithRequest = (request) => {
-    if (request.url === 'about:blank' || !isValidUrl(request.url)) {
+  const onShouldStartLoadWithRequest = (request: any) => {
+    if (request.url === "about:blank" || !isValidUrl(request.url)) {
       return false;
     }
 
@@ -629,22 +685,21 @@ const stripHtmlTags = (input) => {
     return true;
   };
 
-
-  const handleError = (syntheticEvent) => {
-    console.log('<<<<<<<<<<<<<<<<<handleError >>>>>>>>>>>>>>>>>>>>>');
+  const handleError = (syntheticEvent: any) => {
+    console.log("<<<<<<<<<<<<<<<<<handleError >>>>>>>>>>>>>>>>>>>>>");
     const { nativeEvent } = syntheticEvent;
     Alert.alert(
-      'Navigation Error',
+      "Navigation Error",
       `Failed to load ${nativeEvent.url}: ${nativeEvent.description}`
     );
     setIsLoading(false);
   };
 
-  const handleBottomSheetChange = useCallback((index) => {
+  const handleBottomSheetChange = useCallback((index: any) => {
     // Set state based on whether the bottom sheet is fully expanded or not
     setIsBottomSheetExpanded(index === 0);
   }, []);
-  
+
   const goBack = () => {
     if (webRefer.current) {
       webRefer.current.goBack();
@@ -652,22 +707,20 @@ const stripHtmlTags = (input) => {
   };
 
   const onTranslate = useCallback(async () => {
-
-  
     const options = {
-      method: 'GET',
-      url: 'https://nlp-translation.p.rapidapi.com/v1/translate',
+      method: "GET",
+      url: "https://nlp-translation.p.rapidapi.com/v1/translate",
       params: {
-        text: 'Hello, world!!',
-        to: 'es',
-        from: 'en'
+        text: "Hello, world!!",
+        to: "es",
+        from: "en",
       },
       headers: {
-        'X-RapidAPI-Key': '4fd2dd1833mshf670f9d8036560fp170dd3jsn703f64a3fdec',
-        'X-RapidAPI-Host': 'nlp-translation.p.rapidapi.com'
-      }
+        "X-RapidAPI-Key": "4fd2dd1833mshf670f9d8036560fp170dd3jsn703f64a3fdec",
+        "X-RapidAPI-Host": "nlp-translation.p.rapidapi.com",
+      },
     };
-    
+
     try {
       const response = await axios.request(options);
       console.log(response.data);
@@ -677,26 +730,29 @@ const stripHtmlTags = (input) => {
   }, [selectedText, languageFrom]); // Make sure to include all dependencies used in the callback
   useEffect(() => {
     let isActive = true;
-   // console.log('Use Effect Text')
+    // console.log('Use Effect Text')
     const fetchScores = async () => {
       try {
-
         if (inputValue.length > 0) {
           //console.log('1');
 
-            //console.log('2');
-            const score = await capitoAssistanceScores(inputValue, "en");
-            //console.log('3');
-           if (isActive) {
+          //console.log('2');
+          const score = await capitoAssistanceScores(inputValue, "en");
+          //console.log('3');
+          if (isActive) {
             //console.log('4');
-              seta1Score(score.a1.combined);
-              seta2Score(score.a2.combined);
-              setb1Score(score.b1.combined);
-              setttlScore(100 - Math.ceil((score.a1.combined + score.a2.combined + score.b1.combined) / 3));
-          //   console.log('ttlscore ' + ttlScore)
-              }
-
-          
+            seta1Score(score.a1.combined);
+            seta2Score(score.a2.combined);
+            setb1Score(score.b1.combined);
+            setttlScore(
+              100 -
+                Math.ceil(
+                  (score.a1.combined + score.a2.combined + score.b1.combined) /
+                    3
+                )
+            );
+            //   console.log('ttlscore ' + ttlScore)
+          }
         }
       } catch (e) {
         console.error(e);
@@ -704,57 +760,74 @@ const stripHtmlTags = (input) => {
     };
 
     fetchScores();
-    return () => { isActive = false; }; // Cleanup function to avoid setting state on unmounted component
+    return () => {
+      isActive = false;
+    }; // Cleanup function to avoid setting state on unmounted component
   }, [inputValue]); // Dependency on 'text' ensures this effect runs every time 'text' changes
   const theme = useThemeContext();
   return (
-<SafeAreaView style={styles.page}>
-<Stack.Screen options={{ headerShown: false }} />
-  <StatusBar style={theme === 'light'?  "dark" : "light"} />
+    <SafeAreaView style={styles.page}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <StatusBar style={theme === "light" ? "dark" : "light"} />
       <View style={styles.container}>
-      <View style={styles.header}>
-  {canGoBack && (
-    <TouchableOpacity onPress={goBack} style={styles.backButton}>
-      <FeatherIcon name="chevron-left" size={36} color={theme === 'light'?  "#000" : "#fff"} />
-    </TouchableOpacity>
-  )}
-  <View style={styles.bannerContainer}>
-  <Image style={{ width: '60%', height: 45 }} source={{ uri: bannerImageUri }} />
-  </View>
-  <View style={styles.spacer} />
-</View>
-{selectedPlatform?.webview ? (
-<WebView
- source={{ uri: url }}
- style={{ flex: 1 }}
-        ref={webRefer}
-        javaScriptEnabled={true}
-        injectedJavaScript={injectedJavaScript}
-        onMessage={handleWebViewMessage}
-        onNavigationStateChange={onNavigationStateChange}
-        onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
-        onError={handleError}
-        startInLoadingState
-        renderLoading={() => <ActivityIndicator size="large" color="#48cee1" />}
-      />
-    ) : (
-      <View style={styles.noWebViewContainer}>
-        <ParticipatoryProcessList />
-      </View>
-    )}
-                  {isLoading && (
-    <View style={styles.loadingOverlay}>
-      <ActivityIndicator size="large" color="#48cee1" />
-    </View>
-  )}
-{isSelectionStarted && (
-  <View style={styles.buttonSimpleContainer}>
-    <TouchableOpacity onPress={() => { console.log('Button click'); touchEnd(); }} style={styles.imageButton}>
-      <Image source={{ uri: bannerImageUri }} style={styles.image} />
-    </TouchableOpacity>
-  </View>
-)}
- 
+        <View style={styles.header}>
+          {canGoBack && (
+            <TouchableOpacity onPress={goBack} style={styles.backButton}>
+              <FeatherIcon
+                name="chevron-left"
+                size={36}
+                color={theme === "light" ? "#000" : "#fff"}
+              />
+            </TouchableOpacity>
+          )}
+          <View style={styles.bannerContainer}>
+            <Image
+              style={{ width: "60%", height: 45 }}
+              source={{ uri: bannerImageUri }}
+            />
+          </View>
+          <View style={styles.spacer} />
+        </View>
+        {selectedPlatform?.webview ? (
+          <WebView
+            source={{ uri: url }}
+            style={{ flex: 1 }}
+            ref={webRefer}
+            javaScriptEnabled={true}
+            injectedJavaScript={injectedJavaScript}
+            onMessage={handleWebViewMessage}
+            onNavigationStateChange={onNavigationStateChange}
+            onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+            onError={handleError}
+            startInLoadingState
+            renderLoading={() => (
+              <ActivityIndicator size="large" color="#48cee1" />
+            )}
+          />
+        ) : (
+          <View style={styles.noWebViewContainer}>
+            <ParticipatoryProcessList />
+          </View>
+        )}
+        {isLoading && (
+          <View style={styles.loadingOverlay}>
+            <ActivityIndicator size="large" color="#48cee1" />
+          </View>
+        )}
+        {isSelectionStarted && (
+          <View style={styles.buttonSimpleContainer}>
+            <TouchableOpacity
+              onPress={() => {
+                console.log("Button click");
+                touchEnd();
+              }}
+              style={styles.imageButton}
+            >
+              <Image source={{ uri: bannerImageUri }} style={styles.image} />
+            </TouchableOpacity>
+          </View>
+        )}
+
         <BottomSheet
           ref={bottomSheetRef}
           index={-1}
@@ -765,169 +838,217 @@ const stripHtmlTags = (input) => {
           backgroundStyle={[styles.bottomSheetBackground]} // Dynamic opacity
           handleIndicatorStyle={styles.handleIndicator}
         >
-<View style={styles.contentContainer}>
-  <View style={styles.bannerModal}>
-    <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
-  </View>
+          <View style={styles.contentContainer}>
+            <View style={styles.bannerModal}>
+              <Image
+                style={{ width: 140, height: 45 }}
+                source={{ uri: bannerImageUri }}
+              />
+            </View>
 
-  <View style={styles.buttonRow}>
-              <TouchableOpacity style={styles.iconButton} onPress={handleTranslate}>
+            <View style={styles.buttonRow}>
+              <TouchableOpacity
+                style={styles.iconButton}
+                onPress={handleTranslate}
+              >
                 <MaterialIcons name="translate" size={24} color="black" />
               </TouchableOpacity>
               <View style={styles.buttonGroup}>
                 <CustomButtonComponent
                   iconUri={b1ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText(false,selectedText,'b1')}
+                  onPress={() =>
+                    languageFrom !== "ca" &&
+                    simplifyText(false, selectedText, "b1")
+                  }
                 />
                 <CustomButtonComponent
                   iconUri={a2ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText(false,selectedText,'a2')}
+                  onPress={() =>
+                    languageFrom !== "ca" &&
+                    simplifyText(false, selectedText, "a2")
+                  }
                 />
                 <CustomButtonComponent
                   iconUri={a1ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText(false,selectedText,'a1')}
+                  onPress={() =>
+                    languageFrom !== "ca" &&
+                    simplifyText(false, selectedText, "a1")
+                  }
                 />
 
-                {languageFrom === 'ca' && (
+                {languageFrom === "ca" && (
                   <View style={styles.cover}>
                     {/* Optional: Add text or icon to indicate disabled */}
                   </View>
                 )}
               </View>
 
-
-              <TouchableOpacity style={styles.iconButton} onPress={() => bottomSheetRef.current?.close()}>
+              <TouchableOpacity
+                style={styles.iconButton}
+                onPress={() => bottomSheetRef.current?.close()}
+              >
                 <MaterialIcons name="close" size={24} color="black" />
               </TouchableOpacity>
             </View>
-  <BottomSheetScrollView contentContainerStyle={styles.scrollView}>
-    <Text style={styles.textInput}>
-      {selectedText}
-    </Text>
-
-
+            <BottomSheetScrollView contentContainerStyle={styles.scrollView}>
+              <Text style={styles.textInput}>{selectedText}</Text>
             </BottomSheetScrollView>
           </View>
         </BottomSheet>
-        <Modal
-
-isVisible={modalVisible}
-
->
-
-<KeyboardAvoidingView
-    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    style={styles.modalContainer}
-  >
-
-    <View style={[styles.modalContent]}>
-    <View style={styles.bannerModal}>
-    <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
-  </View>
-      {inputValue.length > 0 && (
-        <AnimatedProgressBar
-          percentage={ttlScore}
-          colors={['#72e88b', '#F6C658', '#E76262']}
-          duration={500}
-        />
-      )}
-      <TextInput
-        placeholder="Enter text"
-        value={inputValue}
-        onChangeText={setInputValue}
-        style={styles.modalInput}
-        multiline={true}
-      />
-
-
-            <View style={styles.buttonRow}>
-            <TouchableOpacity style={styles.iconButton} onPress={handleTranslate}>
-                <MaterialIcons name="translate" size={24} color="black" />
-              </TouchableOpacity>
-              <View style={styles.buttonGroup}>
-                <CustomButtonComponent
-                  iconUri={b1ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText(true,inputValue,'b1')}
+        <Modal isVisible={modalVisible}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={styles.modalContainer}
+          >
+            <View style={[styles.modalContent]}>
+              <View style={styles.bannerModal}>
+                <Image
+                  style={{ width: 140, height: 45 }}
+                  source={{ uri: bannerImageUri }}
                 />
-                <CustomButtonComponent
-                  iconUri={a2ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText(true,inputValue,'a2')}
-                />
-                <CustomButtonComponent
-                  iconUri={a1ImageUri}
-                  onPress={() => languageFrom !== 'ca' && simplifyText(true,inputValue,'a1')}
-                />
-
-                {languageFrom === 'ca' && (
-                  <View style={styles.cover}>
-                    {/* Optional: Add text or icon to indicate disabled */}
-                  </View>
-                )}
               </View>
-
-
-              <TouchableOpacity style={styles.iconButton} onPress={() => setInputValue('')}>
-                <MaterialIcons name="close" size={24} color="black" />
-              </TouchableOpacity>
-            </View>
-            <View style={{ flex: 1 }} />
- 
-            <View style={styles.buttonsInputRow}>
-          <View style={styles.buttonInputContainer}>
-            <Pressable onPress={() => { clearState(); openGallery(); }} style={styles.iconAlignCenter}>
-              <Ionicons name="images" size={40} color="#48cee1" />
-            </Pressable>
-          </View>
-          <View style={[styles.buttonInputContainer, styles.middleButtonContainer]}>
-            <Pressable
-              style={styles.toolbar}
-              onPress={() => {
-                if (voicestate.isRecording) {
-                  console.log('Stop Recognizing');
-                  stopRecognizing();
-                } else {
-                  clearState();
-                  startRecognizing();
-                }
-              }}
-            >
-              <Ionicons
-                name={voicestate.isRecording ? "stop-circle-outline" : "mic-circle-outline"}
-                size={60} // Reduced size for the modal
-                color="#48cee1"
+              {inputValue.length > 0 && (
+                <AnimatedProgressBar
+                  percentage={ttlScore}
+                  colors={["#72e88b", "#F6C658", "#E76262"]}
+                  duration={500}
+                />
+              )}
+              <TextInput
+                placeholder="Enter text"
+                value={inputValue}
+                onChangeText={setInputValue}
+                style={styles.modalInput}
+                multiline={true}
               />
-            </Pressable>
-          </View>
-          <View style={styles.buttonInputContainer}>
-            <Pressable onPress={() => { clearState(); toggleCamera(); }} style={styles.iconAlignCenter}>
-              <Ionicons name="camera" size={40} color="#48cee1" />
-            </Pressable>
-          </View>
-        </View>
-        <View style={styles.modalFooter}>
-          <TouchableOpacity style={styles.footerButton} onPress={() =>{setInputValue('');handleCancel();}}>
-            <Text style={styles.cancelButtonText}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.footerButton} onPress={handleSubmit}>
-            <Text style={styles.submitButtonText}>Submit</Text>
-          </TouchableOpacity>
-        </View>
-        {(isLoading) && (
-          <View style={styles.activityIndicatorStyle}>
-            <ActivityIndicator size="large" color="#48cee1" />
-          </View>
-        )}
-    </View>
 
-  </KeyboardAvoidingView>
-</Modal>
+              <View style={styles.buttonRow}>
+                <TouchableOpacity
+                  style={styles.iconButton}
+                  onPress={handleTranslate}
+                >
+                  <MaterialIcons name="translate" size={24} color="black" />
+                </TouchableOpacity>
+                <View style={styles.buttonGroup}>
+                  <CustomButtonComponent
+                    iconUri={b1ImageUri}
+                    onPress={() =>
+                      languageFrom !== "ca" &&
+                      simplifyText(true, inputValue, "b1")
+                    }
+                  />
+                  <CustomButtonComponent
+                    iconUri={a2ImageUri}
+                    onPress={() =>
+                      languageFrom !== "ca" &&
+                      simplifyText(true, inputValue, "a2")
+                    }
+                  />
+                  <CustomButtonComponent
+                    iconUri={a1ImageUri}
+                    onPress={() =>
+                      languageFrom !== "ca" &&
+                      simplifyText(true, inputValue, "a1")
+                    }
+                  />
 
+                  {languageFrom === "ca" && (
+                    <View style={styles.cover}>
+                      {/* Optional: Add text or icon to indicate disabled */}
+                    </View>
+                  )}
+                </View>
 
+                <TouchableOpacity
+                  style={styles.iconButton}
+                  onPress={() => setInputValue("")}
+                >
+                  <MaterialIcons name="close" size={24} color="black" />
+                </TouchableOpacity>
+              </View>
+              <View style={{ flex: 1 }} />
+
+              <View style={styles.buttonsInputRow}>
+                <View style={styles.buttonInputContainer}>
+                  <Pressable
+                    onPress={() => {
+                      clearState();
+                      openGallery();
+                    }}
+                    style={styles.iconAlignCenter}
+                  >
+                    <Ionicons name="images" size={40} color="#48cee1" />
+                  </Pressable>
+                </View>
+                <View
+                  style={[
+                    styles.buttonInputContainer,
+                    styles.middleButtonContainer,
+                  ]}
+                >
+                  <Pressable
+                    style={styles.toolbar}
+                    onPress={() => {
+                      if (voicestate.isRecording) {
+                        console.log("Stop Recognizing");
+                        stopRecognizing();
+                      } else {
+                        clearState();
+                        startRecognizing();
+                      }
+                    }}
+                  >
+                    <Ionicons
+                      name={
+                        voicestate.isRecording
+                          ? "stop-circle-outline"
+                          : "mic-circle-outline"
+                      }
+                      size={60} // Reduced size for the modal
+                      color="#48cee1"
+                    />
+                  </Pressable>
+                </View>
+                <View style={styles.buttonInputContainer}>
+                  <Pressable
+                    onPress={() => {
+                      clearState();
+                      toggleCamera();
+                    }}
+                    style={styles.iconAlignCenter}
+                  >
+                    <Ionicons name="camera" size={40} color="#48cee1" />
+                  </Pressable>
+                </View>
+              </View>
+              <View style={styles.modalFooter}>
+                <TouchableOpacity
+                  style={styles.footerButton}
+                  onPress={() => {
+                    setInputValue("");
+                    handleCancel();
+                  }}
+                >
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.footerButton}
+                  onPress={handleSubmit}
+                >
+                  <Text style={styles.submitButtonText}>Submit</Text>
+                </TouchableOpacity>
+              </View>
+              {isLoading && (
+                <View style={styles.activityIndicatorStyle}>
+                  <ActivityIndicator size="large" color="#48cee1" />
+                </View>
+              )}
+            </View>
+          </KeyboardAvoidingView>
+        </Modal>
       </View>
     </SafeAreaView>
   );
 };
 
-
 export default SubscriptionScreen;
-
