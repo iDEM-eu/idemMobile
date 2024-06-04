@@ -2,7 +2,7 @@ import React from "react";
 import { PropsWithChildren, createContext, useContext } from "react";
 import { useFavs } from "@/app/context/FavsContextProvider";
 import { useState, useEffect } from "react";
-import { Starred } from "@customTypes/starred";
+import { Starred, TextWithScores } from "@customTypes/starred";
 
 type StarFiltersContextType = {
   pressedButtons: string[];
@@ -168,15 +168,22 @@ const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
     // b) Filter by the language level
     if (pressedButtons.length > 0) {
       filteredList = filteredList.filter((item) => {
-        // Here we obtain the values of the selected attributes (by level -> A1, A2, B1)
-        const selectedValues = pressedButtons.map(
-          (button) => item[button as keyof Starred]
-        );
-
-        // Verify if all the selected values are filled with content
-        return selectedValues.every((value) => !!value);
+        // Obtener las keys de los atributos que tienen contenido y no son 'originalText'
+        const itemKeys = Object.keys(item).filter((key) => {
+          if (key !== 'originalText') {
+            const textWithScores = item[key as keyof Starred] as TextWithScores;
+            return !!textWithScores?.text;
+          }
+          return false;
+        });
+    
+        // Verificar si las keys del elemento coinciden con los botones presionados
+        return itemKeys.length === pressedButtons.length && 
+               itemKeys.every((key) => pressedButtons.includes(key));
       });
     }
+
+    
 
     // c) Filter by Date
     console.log("Has selected date: " + hasSelectedDate);
