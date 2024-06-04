@@ -11,7 +11,6 @@ import { Ionicons } from "@expo/vector-icons";
 
 // Bottom Sheet Component
 import BottomSheet from "@gorhom/bottom-sheet";
-import DatePicker from "react-native-date-picker";
 
 // Custom Components
 import Divider from "@components/favsScreen/Divider";
@@ -53,8 +52,6 @@ const CustomBottomSheet = forwardRef<Ref | null, CustomBottomSheetProps>(
     const {
       handleButtonPress,
       pressedButtons,
-      date,
-      handleDateChange,
       filterData,
       resetData,
     } = useStarFilters();
@@ -62,14 +59,6 @@ const CustomBottomSheet = forwardRef<Ref | null, CustomBottomSheetProps>(
     /* -------------------------------------------------------------------------------------------------- */
     const theme = useThemeContext();
     console.log(theme);
-
-    const customStyles = {
-      // Style properties for various DatePicker elements
-      datePickerCon: { backgroundColor: "#eee" }, // Container background
-      dateInput: { borderWidth: 1, borderColor: "#ccc" }, // Input border
-      dateText: { color: "#333", fontSize: 16 }, // Text color and size
-      // ... add more styles for other elements as needed
-    };
 
     return (
       <BottomSheet
