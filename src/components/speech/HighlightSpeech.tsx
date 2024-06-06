@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Text, View, TextStyle,StyleSheet, ScrollView } from 'react-native';
-import * as Speech from 'expo-speech';
+import React, { useEffect, useRef, useState } from "react";
+import { Text, View, TextStyle, StyleSheet, ScrollView } from "react-native";
+import * as Speech from "expo-speech";
 
 interface SpeechComponentProps {
   text: string;
@@ -9,28 +9,29 @@ interface SpeechComponentProps {
   onStop: () => void;
   textStyle?: TextStyle;
   highlightStyle: TextStyle;
-  scroll:boolean;
+  scroll: boolean;
 }
 type HighLightSec = {
-    from: number;
-    to: number;
-
-  } | null;
-  const HighlightSpeech: React.FC<SpeechComponentProps> = ({
-    text,
-    isPlaying,
-    onStart,
-    onStop,
-    textStyle,
-    highlightStyle,
-    scroll
-  }) => {
-  const [highlightSection, setHighlightSection] = useState<HighLightSec>({ from: 0, to: 0 });
+  from: number;
+  to: number;
+} | null;
+const HighlightSpeech: React.FC<SpeechComponentProps> = ({
+  text,
+  isPlaying,
+  onStart,
+  onStop,
+  textStyle,
+  highlightStyle,
+  scroll,
+}) => {
+  const [highlightSection, setHighlightSection] = useState<HighLightSec>({
+    from: 0,
+    to: 0,
+  });
   // Correctly typing the ref as a ScrollView
   const scrollViewRef = useRef<ScrollView>(null);
   const [currentPosition, setCurrentPosition] = useState(0);
-  const scrollToEndRef = useRef(false);  // Ref to track if we've scrolled to end
- 
+  const scrollToEndRef = useRef(false); // Ref to track if we've scrolled to end
 
   useEffect(() => {
     if (isPlaying && scrollViewRef.current) {
@@ -41,7 +42,7 @@ type HighLightSec = {
 
   const handleSpeechDone = () => {
     onStop();
-    console.log('Speech has finished');
+    console.log("Speech has finished");
   };
 
   const handleSpeechError = (error: any) => {
@@ -59,11 +60,17 @@ type HighLightSec = {
     setCurrentPosition(event.charIndex);
     // Check if we've reached halfway through the text
     if (event.charIndex > text.length / 2 && !scrollToEndRef.current) {
-        scrollViewRef.current?.scrollToEnd({ animated: true });
-        scrollToEndRef.current = true;  // Set the flag to prevent further scrolling
-        console.log("Scrolltoend "+ scrollToEndRef.current + " " + event.charIndex + " " + text.length);
-
-      }
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+      scrollToEndRef.current = true; // Set the flag to prevent further scrolling
+      console.log(
+        "Scrolltoend " +
+          scrollToEndRef.current +
+          " " +
+          event.charIndex +
+          " " +
+          text.length
+      );
+    }
   };
 
   useEffect(() => {
@@ -72,13 +79,13 @@ type HighLightSec = {
         onDone: handleSpeechDone,
         onError: handleSpeechError,
         onBoundary: handleBoundary,
-        language: 'en-US'
+        language: "en-US",
       };
       Speech.speak(text, options);
       setCurrentPosition(0);
       scrollViewRef.current?.scrollTo({ x: 0, y: 0, animated: true });
-      scrollToEndRef.current = false;  // Reset scrollToEnd flag when speech starts
- 
+      scrollToEndRef.current = false; // Reset scrollToEnd flag when speech starts
+
       onStart();
     } else {
       Speech.stop();
@@ -89,9 +96,12 @@ type HighLightSec = {
     if (!highlightSection) return <Text style={textStyle}>{text}</Text>;
 
     const before = text.substring(0, highlightSection.from);
-    const highlight = text.substring(highlightSection.from, highlightSection.to);
+    const highlight = text.substring(
+      highlightSection.from,
+      highlightSection.to
+    );
     const after = text.substring(highlightSection.to);
-   
+
     return (
       <Text style={textStyle}>
         {before}
@@ -104,14 +114,9 @@ type HighLightSec = {
   return (
     <>
       {scroll === false ? (
-        <View style={styles.container}>
-          {renderText()}
-        </View>
+        <View style={styles.container}>{renderText()}</View>
       ) : (
-        <ScrollView
-          style={styles.container}
-          ref={scrollViewRef}
-        >
+        <ScrollView style={styles.container} ref={scrollViewRef}>
           {renderText()}
         </ScrollView>
       )}
@@ -119,10 +124,10 @@ type HighLightSec = {
   );
 };
 const styles = StyleSheet.create({
-    container: {
-      // Adjust the container styling to allow for content size changes
-        flex:1,
-    },
-    // Add other styles as needed
-  });
+  container: {
+    // Adjust the container styling to allow for content size changes
+    flex: 1,
+  },
+  // Add other styles as needed
+});
 export default HighlightSpeech;

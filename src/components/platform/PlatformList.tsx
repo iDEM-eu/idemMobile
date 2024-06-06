@@ -1,13 +1,13 @@
-import React from 'react';
-import { FlatList, TouchableOpacity, Text, Image, View } from 'react-native';
-import { Checkbox, RadioButton } from 'react-native-paper';
-import { platformScreenStyles } from '@styles/SettingsStyles';
-import flagCat from '@assets/flags/icon-flag-catalonia.png';
-import flagMad from '@assets/flags/icon-flag-madrid.png';
-import website from '@assets/flags/website.png';
-import Platform from '@customTypes/platform';
-import Colors from '@styles/Colors';
-import { colorTheme } from '@/app/styles/ColorTheme';
+import React from "react";
+import { FlatList, TouchableOpacity, Text, Image, View } from "react-native";
+import { Checkbox, RadioButton } from "react-native-paper";
+import { platformScreenStyles } from "@styles/SettingsStyles";
+import flagCat from "@assets/flags/icon-flag-catalonia.png";
+import flagMad from "@assets/flags/icon-flag-madrid.png";
+import website from "@assets/flags/website.png";
+import Platform from "@customTypes/platform";
+import Colors from "@styles/Colors";
+import { colorTheme } from "@/app/styles/ColorTheme";
 
 interface PlatformListProps {
   platforms: Platform[];
@@ -26,15 +26,15 @@ const PlatformList: React.FC<PlatformListProps> = ({
   onSelectForDelete,
   selectedForDelete,
   isDeleteMode,
-  selectedPlatform // Add selectedPlatform to destructured props
+  selectedPlatform, // Add selectedPlatform to destructured props
 }) => {
   const styles = platformScreenStyles();
 
   const getFlag = (label: string) => {
     switch (label) {
-      case 'Decide Madrid':
+      case "Decide Madrid":
         return flagMad;
-      case 'Decidim Barcelona':
+      case "Decidim Barcelona":
         return flagCat;
       default:
         return website;
@@ -45,12 +45,16 @@ const PlatformList: React.FC<PlatformListProps> = ({
     <View style={styles.flatListContainer}>
       <TouchableOpacity
         style={styles.radioButton}
-        onPress={() => isDeleteMode ? onSelectForDelete(item.id) : onSelectPlatform(item)}
+        onPress={() =>
+          isDeleteMode ? onSelectForDelete(item.id) : onSelectPlatform(item)
+        }
         onLongPress={() => onLongPress(item.id)}
       >
         {isDeleteMode ? (
           <Checkbox
-            status={selectedForDelete.includes(item.id) ? 'checked' : 'unchecked'}
+            status={
+              selectedForDelete.includes(item.id) ? "checked" : "unchecked"
+            }
             onPress={() => onSelectForDelete(item.id)}
             color={Colors.lightBlue}
             uncheckedColor={styles.radioUnchecked.color}
@@ -58,7 +62,11 @@ const PlatformList: React.FC<PlatformListProps> = ({
         ) : (
           <RadioButton
             value={item.id}
-            status={selectedPlatform && selectedPlatform.id === item.id ? 'checked' : 'unchecked'} // Check if the platform is selected
+            status={
+              selectedPlatform && selectedPlatform.id === item.id
+                ? "checked"
+                : "unchecked"
+            } // Check if the platform is selected
             onPress={() => onSelectPlatform(item)}
             color={styles.radioChecked.color}
             uncheckedColor={styles.radioUnchecked.color}
@@ -74,8 +82,12 @@ const PlatformList: React.FC<PlatformListProps> = ({
     <FlatList
       data={platforms}
       renderItem={renderItem}
-      keyExtractor={item => item.id}
-      ListEmptyComponent={<Text style={[styles.emptyArrayText, styles.flatListContainer]}>No platforms available</Text>}
+      keyExtractor={(item) => item.id}
+      ListEmptyComponent={
+        <Text style={[styles.emptyArrayText, styles.flatListContainer]}>
+          No platforms available
+        </Text>
+      }
     />
   );
 };

@@ -51,7 +51,7 @@ const ParticipatoryProcessList = () => {
     getParticipatoryProcesses(locale);
   }, []);
 
-  const calculateDaysToGo = (endDate) => {
+  const calculateDaysToGo = (endDate: any) => {
     const end = new Date(endDate);
     const now = new Date();
     const differenceInTime = end.getTime() - now.getTime();
@@ -59,7 +59,7 @@ const ParticipatoryProcessList = () => {
   };
 
   const sortedProcesses = processes
-    .map(process => ({
+    .map((process) => ({
       ...process,
       daysToGo: calculateDaysToGo(process.endDate),
     }))
@@ -85,6 +85,7 @@ const ParticipatoryProcessList = () => {
       for (let i = 0; i < text.length; i += blockSize) {
         textBlocks.push(text.substring(i, i + blockSize));
       }
+
 
       const translatedBlocks = await Promise.all(
         textBlocks.map(async (block) => {
@@ -207,10 +208,10 @@ const ParticipatoryProcessList = () => {
             <Text style={styles.itemTitle}>{title}</Text>
             {language && <Image source={{ uri: language.flag }} style={styles.flagIcon} />}
           </View>
-          <Text style={styles.daysToGo}>{item.daysToGo} days to Participate</Text>
-          <Text style={styles.itemDescription}>
-            {description}
+          <Text style={styles.daysToGo}>
+            {item.daysToGo} days to Participate
           </Text>
+          <Text style={styles.itemDescription}>{description}</Text>
           <View style={styles.buttonRow}>
             <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslate(item.id, item.translatedTitle, item.translatedShortDescription)}>
               <MaterialIcons name="translate" size={38} color="black" />

@@ -1,29 +1,28 @@
 /* React Hooks */
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect } from "react";
 
 /* React Components */
-import { View, Text, SafeAreaView, FlatList } from 'react-native';
+import { View, Text, SafeAreaView, FlatList } from "react-native";
 
 /* Custom Components */
-import FavsCard from '@components/favsScreen/FavsCard';
-import CustomButtonSheet from '@components/favsScreen/CustomBottomSheet';
-import SearchBar from '@components/favsScreen/SearchBar';
+import FavsCard from "@components/favsScreen/FavsCard";
+import CustomButtonSheet from "@components/favsScreen/CustomBottomSheet";
+import SearchBar from "@components/favsScreen/SearchBar";
 
 /* Custom Hooks */
 import { useStarFilters } from "@context/StarFiltersContextProvider";
 
-
 /* Custom Types */
-import { Starred } from '@customTypes/starred';
-import { favsStyles } from '@styles/FavsStyles';
-import { Stack } from 'expo-router';
-import { colorTheme } from '@styles/ColorTheme';
+import { Starred } from "@customTypes/starred";
+import { favsStyles } from "@styles/FavsStyles";
+import { Stack } from "expo-router";
+import { colorTheme } from "@styles/ColorTheme";
 
 export default function StarScreen() {
+  const { filteredData, isRefreshing, handleRefresh, filterData } =
+    useStarFilters();
 
-  const { filteredData, isRefreshing, handleRefresh, filterData } = useStarFilters();
-
-  console.log('FROM STAR SCREEN: ' + filteredData.length);
+  console.log("FROM STAR SCREEN: " + filteredData.length);
 
   const sheetRef = useRef(null);
 
@@ -37,41 +36,41 @@ export default function StarScreen() {
   }, []);
 
   return (
-        <SafeAreaView style={styles.container}>
-          { /* ----------------------------------------- Search Bar ----------------------------------------- */ }
-          <SearchBar ref={sheetRef} />
+    <SafeAreaView style={styles.container}>
+      {/* ----------------------------------------- Search Bar ----------------------------------------- */}
+      <SearchBar ref={sheetRef} />
 
-          { /* ----------------------------------------- Favourites List ----------------------------------------- */ }
+      {/* ----------------------------------------- Favourites List ----------------------------------------- */}
 
-          <View style={{ height: 620 }}>
-              <Stack.Screen
-                options={{
-                  title: 'Favourites',
-                  headerStyle: { backgroundColor: colorTheme().stackScreen},
-                  headerTitleStyle: {
-                    fontWeight: 'bold',
-                    color: colorTheme().text,
-                  },
-                }}
-              />
-            <FlatList
-              data={filteredData}
-              renderItem={({ item, index }: { item: Starred, index: number }) => (
-                <FavsCard fav={item} index={index} />
-              )}
-              keyExtractor={(item) => item.id.toString()}
-              refreshing={isRefreshing}
-              onRefresh={handleRefresh}
-              ListEmptyComponent={<Text style={styles.emptyListText}>No favourites</Text>} // A display message if there isn't any favourites on the list
-            />
-          </View>
+      <View style={{ height: 620 }}>
+        <Stack.Screen
+          options={{
+            title: "Favourites",
+            headerStyle: { backgroundColor: colorTheme().stackScreen },
+            headerTitleStyle: {
+              fontWeight: "bold",
+              color: colorTheme().text,
+            },
+          }}
+        />
+        <FlatList
+          data={filteredData}
+          renderItem={({ item, index }: { item: Starred; index: number }) => (
+            <FavsCard fav={item} index={index} />
+          )}
+          keyExtractor={(item) => item.id.toString()}
+          refreshing={isRefreshing}
+          onRefresh={handleRefresh}
+          ListEmptyComponent={
+            <Text style={styles.emptyListText}>No favourites</Text>
+          } // A display message if there isn't any favourites on the list
+        />
+      </View>
 
-          { /* ----------------------------------------- Bottom Sheet ----------------------------------------- */}
+      {/* ----------------------------------------- Bottom Sheet ----------------------------------------- */}
 
-          <CustomButtonSheet ref={sheetRef} title='Filters' />
-          { /* ----------------------------------------- Bottom Sheet End ----------------------------------------- */ }
-
-        </SafeAreaView>
+      <CustomButtonSheet ref={sheetRef} title="Filters" />
+      {/* ----------------------------------------- Bottom Sheet End ----------------------------------------- */}
+    </SafeAreaView>
   );
-
 }

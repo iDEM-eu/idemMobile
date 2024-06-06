@@ -135,7 +135,7 @@ const ParticipatoryCommentScreen = () => {
     return text.replace(/<\/?[^>]+(>|$)/g, "");
   };
 
-  const translateText = async (text, languageFrom) => {
+  const translateText = async (text: any, languageFrom: any) => {
     try {
       if (!text || text.trim() === '') {
         throw new Error("Text is undefined or empty");
@@ -151,13 +151,16 @@ const ParticipatoryCommentScreen = () => {
         textBlocks.push(text.substring(i, i + blockSize));
       }
 
+
       const translatedBlocks = await Promise.all(
         textBlocks.map(async (block) => {
           const apiUrl = `https://api.mymemory.translated.net/get?q=${block}&langpair=${languageFrom}|en`;
           const response = await fetch(apiUrl);
           const data = await response.json();
           const translatedBlock = data.responseData.translatedText;
-          console.log(`Translated block: "${block}" from ${languageFrom} to "${translatedBlock}"`);
+          console.log(
+            `Translated block: "${block}" from ${languageFrom} to "${translatedBlock}"`
+          );
           return translatedBlock;
         })
       );
@@ -248,7 +251,7 @@ const ParticipatoryCommentScreen = () => {
       setTranslatedTitle(translatedTitle);
       setTranslatedDescription(translatedBody);
     } catch (error) {
-      console.error('Translation failed:', error);
+      console.error("Translation failed:", error);
     } finally {
       setIsTranslating(false);
     }
@@ -298,12 +301,12 @@ const ParticipatoryCommentScreen = () => {
     setIsPlaying(false);
   };
 
-  const handleSpeechError = (error) => {
-    console.error('Speech error:', error);
+  const handleSpeechError = (error: any) => {
+    console.error("Speech error:", error);
     setIsPlaying(false);
   };
 
-  const handlePlayStop = (textToSpeak) => {
+  const handlePlayStop = (textToSpeak: any) => {
     setCurrentTextToSpeak(textToSpeak);
     setIsPlaying(!isPlaying);
   };
@@ -313,9 +316,9 @@ const ParticipatoryCommentScreen = () => {
       const options = {
         onDone: handleSpeechDone,
         onError: handleSpeechError,
-        language: 'en-US'
+        language: "en-US",
       };
-      console.log('Speaking:', currentTextToSpeak);
+      console.log("Speaking:", currentTextToSpeak);
       Speech.speak(currentTextToSpeak, options);
     } else {
       Speech.stop();
@@ -466,7 +469,10 @@ const ParticipatoryCommentScreen = () => {
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}
+        >
           <FeatherIcon name="chevron-left" size={36} color="#000" />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
@@ -497,8 +503,15 @@ const ParticipatoryCommentScreen = () => {
               onPress={() => handleSimplify(proposal.id, 'a1', description)}
             />
           </View>
-          <TouchableOpacity style={styles.iconButton} onPress={() => handlePlayStop(`${title}. ${description}`)}>
-            <MaterialIcons name={isPlaying ? "stop-circle" : "play-circle"} size={38} color="black" />
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={() => handlePlayStop(`${title}. ${description}`)}
+          >
+            <MaterialIcons
+              name={isPlaying ? "stop-circle" : "play-circle"}
+              size={38}
+              color="black"
+            />
           </TouchableOpacity>
         </View>
       </View>
