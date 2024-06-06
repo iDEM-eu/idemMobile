@@ -11,8 +11,8 @@ import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
 import a1Image from '@assets/iconLanguages/a1.png';
 import a2Image from '@assets/iconLanguages/a2.png';
 import b1Image from '@assets/iconLanguages/b1.png';
-import decidimbannerImage from '@assets/decidimbanner.png';
-import bannerImage from '@assets/bannerlogo.png';
+import decidimbannerImage from '@assets/images/decidimbanner.png';
+import bannerImage from '@assets/images/bannerlogo.png';
 import caFlag from '@assets/flags/ca.png';
 import esFlag from '@assets/flags/es.png';
 import enFlag from '@assets/flags/en.png';
@@ -28,6 +28,7 @@ import { subsciptionStyles } from '@styles/SubscriptionStyles';
 import { useThemeContext } from '../context/ThemeContextProvider';
 import { usePlatformContext } from '@context/PlatformContextProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Colors from '@styles/Colors';
 
 const languages = [
   { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
