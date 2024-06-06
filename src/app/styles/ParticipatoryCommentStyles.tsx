@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet } from "react-native";
 import Constants from "expo-constants";
-import { colorTheme } from '@styles/ColorTheme';
+import { colorTheme } from "@styles/ColorTheme";
 
 export const participatoryCommentStyles = () => {
   return (

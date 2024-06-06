@@ -44,7 +44,7 @@ const ParticipatoryItemScreen = () => {
   const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
   const { capitoSimplify ,capitoAssistanceScores} = useCapitoService();
   const [modalVisible, setModalVisible] = useState(false);
-  const [newComment, setNewComment] = useState('');
+  const [newComment, setNewComment] = useState("");
   const [selectedNode, setSelectedNode] = useState(null);
   const [localComponents, setLocalComponents] = useState([]);
   const [translatedItems, setTranslatedItems] = useState({});
@@ -53,7 +53,7 @@ const ParticipatoryItemScreen = () => {
   const [isTranslating, setIsTranslating] = useState(false);
   const [isSimplifying, setIsSimplifying] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTextToSpeak, setCurrentTextToSpeak] = useState('');
+  const [currentTextToSpeak, setCurrentTextToSpeak] = useState("");
   const scrollViewRef = useRef(null);
   const scrollToEndRef = useRef(false);
   const [currentPosition, setCurrentPosition] = useState(0);
@@ -93,7 +93,10 @@ const ParticipatoryItemScreen = () => {
 
   useEffect(() => {
     if (components.length > 0) {
-      console.log('Setting local components with fetched components:', components);
+      console.log(
+        "Setting local components with fetched components:",
+        components
+      );
       setLocalComponents(components);
     }
   }, [components]);
@@ -139,7 +142,7 @@ const ParticipatoryItemScreen = () => {
     return text.replace(/<\/?[^>]+(>|$)/g, "");
   };
 
-  const translateText = async (text, languageFrom) => {
+  const translateText = async (text: any, languageFrom: any) => {
     try {
       text = removeHtmlTags(text);
       console.log('Translating text:', text, 'Language:', languageFrom);
@@ -151,13 +154,16 @@ const ParticipatoryItemScreen = () => {
         textBlocks.push(text.substring(i, i + blockSize));
       }
 
+
       const translatedBlocks = await Promise.all(
         textBlocks.map(async (block) => {
           const apiUrl = `https://api.mymemory.translated.net/get?q=${block}&langpair=${languageFrom}|en`;
           const response = await fetch(apiUrl);
           const data = await response.json();
           const translatedBlock = data.responseData.translatedText;
-          console.log(`Translated block: "${block}" from ${languageFrom} to "${translatedBlock}"`);
+          console.log(
+            `Translated block: "${block}" from ${languageFrom} to "${translatedBlock}"`
+          );
           return translatedBlock;
         })
       );
@@ -185,8 +191,8 @@ const ParticipatoryItemScreen = () => {
       'eng': 'en'
     };
 
-    const detectedLangTitle = languageMapping[langCodeTitle] || 'en';
-    const detectedLangBody = languageMapping[langCodeBody] || 'en';
+    const detectedLangTitle = languageMapping[langCodeTitle] || "en";
+    const detectedLangBody = languageMapping[langCodeBody] || "en";
 
     try {
       const translatedTitle = await translateText(title, detectedLangTitle);
@@ -196,11 +202,11 @@ const ParticipatoryItemScreen = () => {
         ...prev,
         [id]: {
           translatedTitle,
-          translatedBody
-        }
+          translatedBody,
+        },
       }));
     } catch (error) {
-      console.error('Translation failed:', error);
+      console.error("Translation failed:", error);
     } finally {
       setIsTranslating(false);
     }
@@ -231,12 +237,12 @@ const ParticipatoryItemScreen = () => {
     setIsPlaying(false);
   };
 
-  const handleSpeechError = (error) => {
-    console.error('Speech error:', error);
+  const handleSpeechError = (error: any) => {
+    console.error("Speech error:", error);
     setIsPlaying(false);
   };
 
-  const handlePlayStop = (textToSpeak) => {
+  const handlePlayStop = (textToSpeak: any) => {
     setCurrentTextToSpeak(textToSpeak);
     setIsPlaying(!isPlaying);
   };
@@ -246,9 +252,9 @@ const ParticipatoryItemScreen = () => {
       const options = {
         onDone: handleSpeechDone,
         onError: handleSpeechError,
-        language: 'en-US'
+        language: "en-US",
       };
-      console.log('Speaking:', currentTextToSpeak);
+      console.log("Speaking:", currentTextToSpeak);
       Speech.speak(currentTextToSpeak, options);
     } else {
       Speech.stop();
@@ -261,8 +267,8 @@ const ParticipatoryItemScreen = () => {
     navigation.navigate('pages/ParticipatoryCommentScreen', { id, itemId: node.id });
   };
 
-  const handlePublish = (node) => {
-    console.log('Publishing comment for node:', node.id);
+  const handlePublish = (node: any) => {
+    console.log("Publishing comment for node:", node.id);
     setSelectedNode(node);
     setModalVisible(true);
   };
@@ -270,7 +276,7 @@ const ParticipatoryItemScreen = () => {
   const handleSubmitComment = async () => {
     console.log('Publishing comment for node:!!!!!!!!!');
     if (newComment.trim()) {
-      console.log('Submitting new comment:', newComment);
+      console.log("Submitting new comment:", newComment);
       const newCommentObject = {
         body: newComment,
         id: uuid.v4().toString(),
@@ -291,7 +297,7 @@ const ParticipatoryItemScreen = () => {
                 ...component,
                 proposals: {
                   ...component.proposals,
-                  edges: component.proposals.edges.map(edge =>
+                  edges: component.proposals.edges.map((edge: any) =>
                     edge.node.id === selectedNode.id
                       ? { ...edge, node: updatedNode }
                       : edge
@@ -346,8 +352,16 @@ const ParticipatoryItemScreen = () => {
     const node = item.node;
     const translatedItem = translatedItems[node.id] || {};
     const simplifiedItem = simplifiedItems[node.id] || {};
-    const title = simplifiedItem.simplifiedTitle || translatedItem.translatedTitle || removeHtmlTags(node?.title?.translations?.[0]?.text) || 'No title available';
-    const description = simplifiedItem.simplifiedBody || translatedItem.translatedBody || removeHtmlTags(node?.body?.translations?.[0]?.text) || 'No description available';
+    const title =
+      simplifiedItem.simplifiedTitle ||
+      translatedItem.translatedTitle ||
+      removeHtmlTags(node?.title?.translations?.[0]?.text) ||
+      "No title available";
+    const description =
+      simplifiedItem.simplifiedBody ||
+      translatedItem.translatedBody ||
+      removeHtmlTags(node?.body?.translations?.[0]?.text) ||
+      "No description available";
     const commentCount = node?.comments?.length || 0;
 
     const detectedLanguage = detectLanguage(description);
@@ -362,8 +376,12 @@ const ParticipatoryItemScreen = () => {
         </View>
         <Text style={styles.itemDescription}>{description}</Text>
 
+
         <View style={styles.buttonRow}>
-          <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslate(node.id, title, description)}>
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={() => handleTranslate(node.id, title, description)}
+          >
             <MaterialIcons name="translate" size={38} color="black" />
           </TouchableOpacity>
           <View style={styles.buttonGroup}>
@@ -380,8 +398,15 @@ const ParticipatoryItemScreen = () => {
               onPress={() => handleSimplify(node.id, 'a1', description)}
             />
           </View>
-          <TouchableOpacity style={styles.iconButton} onPress={() => handlePlayStop(`${title}. ${description}`)}>
-            <MaterialIcons name={isPlaying ? "stop-circle" : "play-circle"} size={38} color="black" />
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={() => handlePlayStop(`${title}. ${description}`)}
+          >
+            <MaterialIcons
+              name={isPlaying ? "stop-circle" : "play-circle"}
+              size={38}
+              color="black"
+            />
           </TouchableOpacity>
         </View>
 
@@ -459,9 +484,11 @@ const ParticipatoryItemScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style="dark" />
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}
+        >
           <FeatherIcon name="chevron-left" size={36} color="#000" />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
@@ -469,7 +496,7 @@ const ParticipatoryItemScreen = () => {
         </View>
       </View>
       {loading ? (
-        <ActivityIndicator size="large" color="#48cee1" />
+        <ActivityIndicator size="large" color={Colors.lightBlue} />
       ) : error ? (
         <Text>Error loading data</Text>
       ) : (

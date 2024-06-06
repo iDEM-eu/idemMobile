@@ -1,5 +1,5 @@
-import React, { PropsWithChildren, createContext, useContext } from 'react';
-import { useCameraOCR } from '@hooks/useCameraOCR'; // adjust import as necessary
+import React, { PropsWithChildren, createContext, useContext } from "react";
+import { useCameraOCR } from "@hooks/useCameraOCR"; // adjust import as necessary
 
 interface OCRContextType {
   cameraRef: any;
@@ -11,19 +11,15 @@ interface OCRContextType {
 const OCRContext = createContext<OCRContextType | undefined>(undefined);
 
 export const OCRContextProvider = ({ children }: PropsWithChildren<{}>) => {
-    const camera = useCameraOCR();
+  const camera = useCameraOCR();
 
-    return (
-      <OCRContext.Provider value={camera}>
-        {children}
-      </OCRContext.Provider>
-    );
+  return <OCRContext.Provider value={camera}>{children}</OCRContext.Provider>;
 };
 
 export const useCamera = () => {
-    const context = useContext(OCRContext);
-    if (!context) {
-      throw new Error('useCamera must be used within an OCRContextProvider');
-    }
-    return context;
+  const context = useContext(OCRContext);
+  if (!context) {
+    throw new Error("useCamera must be used within an OCRContextProvider");
+  }
+  return context;
 };

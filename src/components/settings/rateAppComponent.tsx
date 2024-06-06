@@ -22,7 +22,7 @@ const RateApp = () => {
         style={styles.row}>
         
         <View style={[styles.rowIcon, { backgroundColor: Colors.green }]}>
-          <FeatherIcon color="#fff" name="star" size={20} />
+          <FeatherIcon color={Colors.white} name="star" size={20} />
         </View>
 
         <Text style={styles.rowLabel}>Rate in {storeText} Store</Text>

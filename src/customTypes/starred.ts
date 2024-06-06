@@ -10,7 +10,7 @@ export interface Starred {
   simpleLanguage: TextWithScores;
 }
 
-interface TextWithScores {
+export interface TextWithScores {
   text: string;
   scores: {
     a1score: number;
