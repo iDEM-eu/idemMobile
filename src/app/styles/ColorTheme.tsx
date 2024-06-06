@@ -17,6 +17,8 @@ const darkTheme = {
   textInput: Colors.darkGrey,
   actIndicator: Colors.tGrey,
   progressBar: Colors.white,
+  partText: Colors.lightGrey,
+  pModalBg: Colors.lightBlack,
 };
 
 const lightTheme = {
@@ -35,6 +37,8 @@ const lightTheme = {
   textInput: Colors.white,
   actIndicator: Colors.tWhite,
   progressBar: Colors.midGrey,
+  partText: Colors.darkGrey,
+  pModalBg: Colors.white,
 };
 
 export const colorTheme = () => {

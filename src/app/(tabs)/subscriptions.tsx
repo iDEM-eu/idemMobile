@@ -40,21 +40,21 @@ import { MaterialIcons } from "@expo/vector-icons"; // Ensure MaterialIcons is i
 import FeatherIcon from "@expo/vector-icons/Feather"; // Make sure to import FeatherIcon correctly
 import { Ionicons } from "@expo/vector-icons";
 import CustomButtonComponent from "@/components/screen/CustomButtonComponent";
-import ParticipatoryProcessList from "@/components/participate/ParticipatoryProcessList"; // Ensure the correct import
+import ParticipatoryProcessList from "@components/participate/ParticipatoryProcessList"; // Ensure the correct import
 import { franc } from "franc";
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useCamera } from "@context/OCRContextProvider";
 //import {translate} from '@utils/translate.js'
 import axios from "axios";
-import AnimatedProgressBar from "@/components/progressBar/ProgressBar";
-import { subsciptionStyles } from "@styles/SubscriptionStyles";
-import { colorTheme } from "../styles/ColorTheme";
+import AnimatedProgressBar from "@components/progressBar/ProgressBar";
+import { participatoryStyles } from "@styles/ParticipatoryStyles";
 import { useThemeContext } from "../context/ThemeContextProvider";
 import { usePlatformContext } from "@context/PlatformContextProvider";
+import { Colors } from "react-native/Libraries/NewAppScreen";
 
 const SubscriptionScreen = () => {
-  const styles = subsciptionStyles();
+  const styles = participatoryStyles();
   const { selectedPlatform } = usePlatformContext();
   const webRefer = useRef(null);
   const slideAnim = useRef(new Animated.Value(-150)).current; // Initial position off-screen
@@ -768,7 +768,6 @@ const SubscriptionScreen = () => {
   return (
     <SafeAreaView style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style={theme === "light" ? "dark" : "light"} />
       <View style={styles.container}>
         <View style={styles.header}>
           {canGoBack && (
@@ -801,7 +800,7 @@ const SubscriptionScreen = () => {
             onError={handleError}
             startInLoadingState
             renderLoading={() => (
-              <ActivityIndicator size="large" color="#48cee1" />
+              <ActivityIndicator size="large" color={Colors.lightBlue} />
             )}
           />
         ) : (
@@ -811,7 +810,7 @@ const SubscriptionScreen = () => {
         )}
         {isLoading && (
           <View style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color="#48cee1" />
+            <ActivityIndicator size="large" color={Colors.lightBlue} />
           </View>
         )}
         {isSelectionStarted && (
@@ -910,7 +909,7 @@ const SubscriptionScreen = () => {
               {inputValue.length > 0 && (
                 <AnimatedProgressBar
                   percentage={ttlScore}
-                  colors={["#72e88b", "#F6C658", "#E76262"]}
+                  colors={[Colors.lightGreen, Colors.yellow, Colors.lightRed]}
                   duration={500}
                 />
               )}
@@ -977,7 +976,7 @@ const SubscriptionScreen = () => {
                     }}
                     style={styles.iconAlignCenter}
                   >
-                    <Ionicons name="images" size={40} color="#48cee1" />
+                    <Ionicons name="images" size={40} color={Colors.lightBlue} />
                   </Pressable>
                 </View>
                 <View
@@ -1005,7 +1004,7 @@ const SubscriptionScreen = () => {
                           : "mic-circle-outline"
                       }
                       size={60} // Reduced size for the modal
-                      color="#48cee1"
+                      color={Colors.lightBlue}
                     />
                   </Pressable>
                 </View>
@@ -1017,7 +1016,7 @@ const SubscriptionScreen = () => {
                     }}
                     style={styles.iconAlignCenter}
                   >
-                    <Ionicons name="camera" size={40} color="#48cee1" />
+                    <Ionicons name="camera" size={40} color={Colors.lightBlue} />
                   </Pressable>
                 </View>
               </View>
@@ -1040,7 +1039,7 @@ const SubscriptionScreen = () => {
               </View>
               {isLoading && (
                 <View style={styles.activityIndicatorStyle}>
-                  <ActivityIndicator size="large" color="#48cee1" />
+                  <ActivityIndicator size="large" color={Colors.lightBlue} />
                 </View>
               )}
             </View>

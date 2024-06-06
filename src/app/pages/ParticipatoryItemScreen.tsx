@@ -24,8 +24,10 @@ import b1Image from "@assets/iconLanguages/b1.png";
 import uuid from "react-native-uuid";
 import { franc } from "franc";
 import * as Speech from "expo-speech";
+import Colors from "@styles/Colors";
 
 const ParticipatoryItemScreen = () => {
+  const styles = participatoryItemStyles();
   const navigation = useNavigation<any>();
   const { id } = useLocalSearchParams();
   const {
@@ -336,7 +338,7 @@ const ParticipatoryItemScreen = () => {
         </View>
         {(isTranslating || isSimplifying) && (
           <View style={styles.activityIndicatorContainer}>
-            <ActivityIndicator size="small" color="#48cee1" />
+            <ActivityIndicator size="small" color={Colors.lightBlue} />
           </View>
         )}
       </View>
@@ -346,7 +348,6 @@ const ParticipatoryItemScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style="dark" />
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -359,7 +360,7 @@ const ParticipatoryItemScreen = () => {
         </View>
       </View>
       {loading ? (
-        <ActivityIndicator size="large" color="#48cee1" />
+        <ActivityIndicator size="large" color={Colors.lightBlue} />
       ) : error ? (
         <Text>Error loading data</Text>
       ) : (
@@ -382,6 +383,7 @@ const ParticipatoryItemScreen = () => {
             <TextInput
               style={styles.textInput}
               placeholder="Enter your comment"
+              placeholderTextColor={Colors.grey}
               value={newComment}
               onChangeText={setNewComment}
             />
@@ -396,6 +398,5 @@ const ParticipatoryItemScreen = () => {
   );
 };
 
-const styles = participatoryItemStyles();
 
 export default ParticipatoryItemScreen;
