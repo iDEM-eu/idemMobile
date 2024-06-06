@@ -1,20 +1,40 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Image, Alert } from 'react-native';
 import { useNavigation, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import a1Image from '@assets/iconLanguages/a1.png';
 import a2Image from '@assets/iconLanguages/a2.png';
 import b1Image from '@assets/iconLanguages/b1.png';
-import FeatherIcon from '@expo/vector-icons/Feather'; // Make sure to import FeatherIcon correctly
-import { Ionicons } from '@expo/vector-icons';
+import caFlag from '@assets/flags/ca.png';
+import esFlag from '@assets/flags/es.png';
+import enFlag from '@assets/flags/en.png';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
 import useDecidimData from '@hooks/useDecidimData';
 import { subsciptionStyles } from '@styles/SubscriptionStyles';
 import { franc } from 'franc';
+import * as Speech from 'expo-speech';
+import { useCapitoService } from '@hooks/useCapitoService';
+
+const languages = [
+  { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
+  { id: 'es', value: 'es', label: 'Español', flag: Image.resolveAssetSource(esFlag).uri },
+  { id: 'en', value: 'en', label: 'English', flag: Image.resolveAssetSource(enFlag).uri },
+];
+
+const detectLanguage = (text) => {
+  const langCode = franc(text);
+  const languageMapping = {
+    'cat': 'ca',
+    'spa': 'es',
+    'eng': 'en',
+  };
+  return languageMapping[langCode] || 'und';
+};
 
 const ParticipatoryProcessList = () => {
   const { processes, loading, error, getParticipatoryProcesses } = useDecidimData();
-  const locale = 'es'; // Set the locale to 'es' for now
+  const { capitoSimplify } = useCapitoService();
+  const locale = 'ca'; // Set the locale to 'ca' for now
   const router = useRouter();
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
@@ -22,6 +42,10 @@ const ParticipatoryProcessList = () => {
   const [translatedItems, setTranslatedItems] = useState({});
   const [simplifiedItems, setSimplifiedItems] = useState({});
   const [isTranslating, setIsTranslating] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTextToSpeak, setCurrentTextToSpeak] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSimplifying, setIsSimplifying] = useState(false);
 
   useEffect(() => {
     getParticipatoryProcesses(locale);
@@ -43,160 +67,195 @@ const ParticipatoryProcessList = () => {
 
   const navigation = useNavigation<any>();
   const handlePressNav = (item) => {
-    console.log(' !!!!!!!!!' + item.id);
     navigation.navigate('pages/ParticipatoryItemScreen', {
       id: item.id
     });
   };
+
   const removeHtmlTags = (text) => {
     return text.replace(/<\/?[^>]+(>|$)/g, "");
   };
+
   const translateText = async (text, languageFrom) => {
     try {
       text = removeHtmlTags(text);
-      console.log('Translating text:', text, 'Language:', languageFrom);
-      
       const blockSize = 500;
       const textBlocks = [];
-  
-      // Split the text into blocks of less than 500 characters
+
       for (let i = 0; i < text.length; i += blockSize) {
         textBlocks.push(text.substring(i, i + blockSize));
       }
-  
+
       const translatedBlocks = await Promise.all(
         textBlocks.map(async (block) => {
           const apiUrl = `https://api.mymemory.translated.net/get?q=${block}&langpair=${languageFrom}|en`;
           const response = await fetch(apiUrl);
           const data = await response.json();
-          const translatedBlock = data.responseData.translatedText;
-          console.log(`Translated block: "${block}" from ${languageFrom} to "${translatedBlock}"`);
-          return translatedBlock;
+          return data.responseData.translatedText;
         })
       );
-  
-      const translatedText = translatedBlocks.join(' ');
-      console.log(`Reconstructed translated text: "${translatedText}"`);
-      return translatedText;
-  
+
+      return translatedBlocks.join(' ');
+
     } catch (error) {
-      console.error('Translation error:', error);
       return text; // Fallback to original text if translation fails
     }
   };
-  
 
-  const handleTranslate = async (id, text) => {
+  const handleTranslate = async (id, title, description) => {
     setIsTranslating(true);
-    const langCode = franc(text);
-    console.log("Detected language code:", langCode);
+    const langCodeTitle = franc(title);
+    const langCodeDescription = franc(description);
 
     const languageMapping = {
       'cat': 'ca',
       'spa': 'es',
       'eng': 'en'
-      // Add other languages as necessary
     };
 
-    const detectedLang = languageMapping[langCode] || 'en';
+    const detectedLangTitle = languageMapping[langCodeTitle] || 'en';
+    const detectedLangDescription = languageMapping[langCodeDescription] || 'en';
 
     try {
-      const translatedTitle = await translateText(text, detectedLang);
-      const translatedBody = await translateText(text, detectedLang); // Adjust if body text is different
+      const translatedTitle = await translateText(title, detectedLangTitle);
+      const translatedDescription = await translateText(description, detectedLangDescription);
 
       setTranslatedItems((prev) => ({
         ...prev,
         [id]: {
           translatedTitle,
-          translatedBody
+          translatedDescription
         }
       }));
     } catch (error) {
-      console.error('Translation failed:', error);
     } finally {
       setIsTranslating(false);
     }
   };
 
-  const handleSimplify = (id, level) => {
-    const simplifiedTextMap = {
-      a1: 'Simplified A1 text',
-      a2: 'Simplified A2 text',
-      b1: 'Simplified B1 text',
-    };
+  const simplifyText = async (text, proficiency) => {
+    setIsSimplifying(true);
+    const detectedLanguage = detectLanguage(text);
+    if (detectedLanguage === 'ca') {
+      Alert.alert('Language Not Supported', 'Please translate to English or Spanish first, then simplify.');
+      setIsSimplifying(false);
+      return;
+    }
+
+    try {
+      const result = await capitoSimplify(text, detectedLanguage, proficiency);
+      return result.content;
+    } catch (error) {
+      console.error('Error simplifying text:', error);
+      return text;
+    } finally {
+      setIsSimplifying(false);
+    }
+  };
+
+  const handleSimplify = async (id, level, description) => {
+    const simplifiedText = await simplifyText(removeHtmlTags(description), level);
+    const detectedLangDescription = detectLanguage(description);
     setSimplifiedItems((prev) => ({
       ...prev,
       [id]: {
-        simplifiedTitle: `Simplified ${level} Title`,
-        simplifiedBody: simplifiedTextMap[level] || 'Simplified text',
+        simplifiedDescription: simplifiedText,
+        language: detectedLangDescription,
       }
     }));
   };
+
+  const handleSpeechDone = () => {
+    setIsPlaying(false);
+  };
+
+  const handleSpeechError = (error) => {
+    setIsPlaying(false);
+  };
+
+  const handlePlayStop = (textToSpeak) => {
+    setCurrentTextToSpeak(textToSpeak);
+    setIsPlaying(!isPlaying);
+  };
+
+  useEffect(() => {
+    if (isPlaying) {
+      const options = {
+        onDone: handleSpeechDone,
+        onError: handleSpeechError,
+        language: 'en-US'
+      };
+      Speech.speak(currentTextToSpeak, options);
+    } else {
+      Speech.stop();
+    }
+  }, [isPlaying, currentTextToSpeak]);
 
   const renderItem = ({ item }) => {
     const translatedItem = translatedItems[item.id] || {};
     const simplifiedItem = simplifiedItems[item.id] || {};
     const title = simplifiedItem.simplifiedTitle || translatedItem.translatedTitle || item.translatedTitle;
-    const description = simplifiedItem.simplifiedBody || translatedItem.translatedBody || item.translatedShortDescription.replace(/<\/?[^>]+(>|$)/g, "");
+    const description = simplifiedItem.simplifiedDescription || translatedItem.translatedDescription || item.translatedShortDescription.replace(/<\/?[^>]+(>|$)/g, "");
+
+    const detectedLangDescription = simplifiedItem.language || detectLanguage(description);
+    const language = languages.find(lang => lang.id === detectedLangDescription);
 
     return (
       <TouchableOpacity onPress={() => handlePressNav(item)}>
         <View style={styles.itemContainer}>
           <View style={styles.itemHeader}>
             <Text style={styles.itemTitle}>{title}</Text>
-
+            {language && <Image source={{ uri: language.flag }} style={styles.flagIcon} />}
           </View>
           <Text style={styles.daysToGo}>{item.daysToGo} days to Participate</Text>
           <Text style={styles.itemDescription}>
             {description}
           </Text>
           <View style={styles.buttonRow}>
-            <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslate(item.id, item.translatedShortDescription)}>
+            <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslate(item.id, item.translatedTitle, item.translatedShortDescription)}>
               <MaterialIcons name="translate" size={38} color="black" />
             </TouchableOpacity>
             <View style={styles.buttonGroup}>
               <CustomButtonComponent
                 iconUri={b1ImageUri}
-                onPress={() => handleSimplify(item.id, 'b1')}
+                onPress={() => handleSimplify(item.id, 'b1', description)}
               />
               <CustomButtonComponent
                 iconUri={a2ImageUri}
-                onPress={() => handleSimplify(item.id, 'a2')}
+                onPress={() => handleSimplify(item.id, 'a2', description)}
               />
               <CustomButtonComponent
                 iconUri={a1ImageUri}
-                onPress={() => handleSimplify(item.id, 'a1')}
+                onPress={() => handleSimplify(item.id, 'a1', description)}
               />
             </View>
-            <TouchableOpacity style={styles.iconButton} onPress={() => console.log('Play button pressed')}>
-              <MaterialIcons name="play-circle" size={38} color="black" />
+            <TouchableOpacity style={styles.iconButton} onPress={() => handlePlayStop(`${title}. ${description}`)}>
+              <MaterialIcons name={isPlaying ? "stop-circle" : "play-circle"} size={38} color="black" />
             </TouchableOpacity>
           </View>
-          {isTranslating && (
-            <View style={styles.activityIndicatorContainer}>
-              <ActivityIndicator size="small" color="#48cee1" />
-            </View>
-          )}
         </View>
       </TouchableOpacity>
     );
   };
-
-  if (loading) {
-    return <ActivityIndicator size="large" color="#48cee1" />;
-  }
 
   if (error) {
     return <Text>Error loading data</Text>;
   }
 
   return (
-    <FlatList
-      data={sortedProcesses}
-      keyExtractor={(item) => item.id}
-      renderItem={renderItem}
-      contentContainerStyle={styles.listContainer}
-    />
+    <View style={{ flex: 1 }}>
+      <FlatList
+        data={sortedProcesses}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        contentContainerStyle={styles.listContainer}
+      />
+      {(loading || isSimplifying || isTranslating) && (
+        <View style={styles.activityIndicatorOverlay}>
+          <ActivityIndicator size="large" color="#48cee1" />
+        </View>
+      )}
+    </View>
   );
 };
 

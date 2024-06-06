@@ -27,11 +27,16 @@ export const participatoryCommentStyles = () => {
         borderRadius: 15,
         marginBottom: 10,
       },
+      titleContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 5,
+      },
       title: {
         fontSize: 16,
         fontWeight: 'bold',
         color: '#fff',
-        marginBottom: 5,
       },
       description: {
         fontSize: 14,
@@ -43,14 +48,26 @@ export const participatoryCommentStyles = () => {
         borderRadius: 15,
         marginVertical: 5,
       },
+      commentHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+      },
       commentBody: {
-        fontSize: 14,
+        fontSize: 15,
+        fontFamily: 'InterBold',
         color: '#333',
+        flex: 1,
+      },
+      commentFlagIcon: {
+        width: 24,
+        height: 24,
+        marginLeft: 10,
       },
       commentDate: {
-        fontSize: 12,
+        fontSize: 13,
+        fontFamily: 'InterSemi',
         color: '#888',
-        textAlign: 'right',
         marginTop: 5,
       },
       listContainer: {

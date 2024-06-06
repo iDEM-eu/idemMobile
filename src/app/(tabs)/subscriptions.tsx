@@ -5,7 +5,8 @@ import Modal from 'react-native-modal';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router, useFocusEffect } from 'expo-router';
-import bannerImage from '@assets/decidimbanner.png';
+import decidimbannerImage from '@assets/decidimbanner.png';
+import bannerImage from '@assets/bannerlogo.png';
 import a1Image from '@assets/iconLanguages/a1.png';
 import a2Image from '@assets/iconLanguages/a2.png';
 import b1Image from '@assets/iconLanguages/b1.png';
@@ -57,7 +58,15 @@ const SubscriptionScreen = () => {
   const [isActive, setIsActive] = useState(false); // State to track active status of bottom sheet
   const { top } = useSafeAreaInsets();
   const snapPoints = useMemo(() => [ "75%", "90%"], []);
-  const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+  const [isWebView, setIsWebView] = useState(selectedPlatform?.webview || false);
+  let bannerImageUri = '';
+  if (selectedPlatform?.webview) {
+    bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+
+  }else{
+    bannerImageUri = Image.resolveAssetSource(decidimbannerImage).uri;
+ 
+  }
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
@@ -143,16 +152,19 @@ const SubscriptionScreen = () => {
 
 
 
+useFocusEffect(
+  useCallback(() => {
+    setIsWebView(selectedPlatform?.webview || false); // Update local state based on the selected platform
+    if (selectedPlatform?.webview) {
+      setUrl(selectedPlatform.url);
+    } else {
+      setUrl(''); // Clear URL if webview is not enabled
+    }
+  }, [selectedPlatform])
+);
 
 
 
-useEffect(() => {
-  if (selectedPlatform?.webview) {
-    setUrl(selectedPlatform.url);
-  } else {
-    setUrl(''); // Clear URL if webview is not enabled
-  }
-}, [selectedPlatform]);
 
  useEffect(() => {
  // console.log('Recording ' +
@@ -719,11 +731,15 @@ const stripHtmlTags = (input) => {
     </TouchableOpacity>
   )}
   <View style={styles.bannerContainer}>
-  <Image style={{ width: '60%', height: 45 }} source={{ uri: bannerImageUri }} />
+  {selectedPlatform?.webview ? (
+        <Image style={{ width: '35%', height: 45 }} source={{ uri: bannerImageUri }} />
+      ) : (
+        <Image style={{ width: '60%', height: 45 }} source={{ uri: bannerImageUri }} />
+      )}
   </View>
   <View style={styles.spacer} />
 </View>
-{selectedPlatform?.webview ? (
+{isWebView ? (
 <WebView
  source={{ uri: url }}
  style={{ flex: 1 }}
