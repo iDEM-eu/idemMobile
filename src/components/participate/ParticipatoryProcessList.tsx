@@ -16,10 +16,12 @@ import FeatherIcon from "@expo/vector-icons/Feather"; // Make sure to import Fea
 import { Ionicons } from "@expo/vector-icons";
 import CustomButtonComponent from "@/components/screen/CustomButtonComponent";
 import useDecidimData from "@hooks/useDecidimData";
-import { subsciptionStyles } from "@styles/SubscriptionStyles";
+import { participatoryStyles } from "@styles/ParticipatoryStyles";
 import { franc } from "franc";
+import Colors from "@styles/Colors";
 
 const ParticipatoryProcessList = () => {
+  const styles = participatoryStyles();
   const { processes, loading, error, getParticipatoryProcesses } =
     useDecidimData();
   const locale = "es"; // Set the locale to 'es' for now
@@ -170,7 +172,7 @@ const ParticipatoryProcessList = () => {
                 handleTranslate(item.id, item.translatedShortDescription)
               }
             >
-              <MaterialIcons name="translate" size={38} color="black" />
+              <MaterialIcons name="translate" size={38} color={styles.iconColor.color} />
             </TouchableOpacity>
             <View style={styles.buttonGroup}>
               <CustomButtonComponent
@@ -190,12 +192,12 @@ const ParticipatoryProcessList = () => {
               style={styles.iconButton}
               onPress={() => console.log("Play button pressed")}
             >
-              <MaterialIcons name="play-circle" size={38} color="black" />
+              <MaterialIcons name="play-circle" size={38} color={styles.iconColor.color} />
             </TouchableOpacity>
           </View>
           {isTranslating && (
             <View style={styles.activityIndicatorContainer}>
-              <ActivityIndicator size="small" color="#48cee1" />
+              <ActivityIndicator size="small" color={Colors.lightBlue} />
             </View>
           )}
         </View>
@@ -204,7 +206,7 @@ const ParticipatoryProcessList = () => {
   };
 
   if (loading) {
-    return <ActivityIndicator size="large" color="#48cee1" />;
+    return <ActivityIndicator size="large" color={Colors.lightBlue} />;
   }
 
   if (error) {
@@ -221,6 +223,5 @@ const ParticipatoryProcessList = () => {
   );
 };
 
-const styles = subsciptionStyles();
 
 export default ParticipatoryProcessList;

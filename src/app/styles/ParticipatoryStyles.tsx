@@ -6,7 +6,8 @@ import { colorTheme } from "@styles/ColorTheme";
 /* ----------------------------- MAIN PAGE FOR SETTINGS STYLES ----------------------------- */
 
 // --------------------------------- Settings Styles ---------------------------------
-export const subsciptionStyles = () => {
+
+export const participatoryStyles = () => {
   return StyleSheet.create({
     page: {
       paddingTop: Constants.statusBarHeight,
@@ -37,7 +38,7 @@ export const subsciptionStyles = () => {
       justifyContent: "center",
     },
     handleIndicator: {
-      backgroundColor: "grey",
+      backgroundColor: Colors.grey,
     },
     contentContainer: {
       flex: 1,
@@ -54,7 +55,7 @@ export const subsciptionStyles = () => {
       fontFamily: "InterSemi",
       width: "100%",
       backgroundColor: "white",
-      color: "grey",
+      color: "red",
       textAlign: "justify",
       paddingBottom: 50,
     },
@@ -69,6 +70,9 @@ export const subsciptionStyles = () => {
     iconButton: {
       alignItems: "center",
       padding: 10,
+    },
+    iconColor: {
+      color: colorTheme().text,
     },
     activityIndicatorStyle: {
       position: "absolute",
@@ -94,13 +98,13 @@ export const subsciptionStyles = () => {
       justifyContent: "center",
       alignItems: "center",
     },
-    buttonToolbar: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingHorizontal: 10,
-      paddingTop: 50,
-    },
+    // buttonToolbar: {
+    //   flexDirection: "row",
+    //   justifyContent: "space-between",
+    //   alignItems: "center",
+    //   paddingHorizontal: 10,
+    //   paddingTop: 50,
+    // },
     header: {
       flexDirection: "row",
       alignItems: "center",
@@ -245,12 +249,13 @@ export const subsciptionStyles = () => {
       alignItems: "center", // Center horizontally in container
       justifyContent: "center", // Center vertically in container
     },
-    middleButtonContainer: {
-      // Additional styling for the middle button container if needed
-    },
-    iconAlignCenter: {
-      // Additional styling for aligning icons if needed
-    },
+    // middleButtonContainer: {
+    //   // Additional styling for the middle button container if needed
+    // },
+    // iconAlignCenter: {
+    //   // Additional styling for aligning icons if needed
+    // },
+
     toolbar: {
       backgroundColor: "rgba(255, 255, 255, 0.8)",
       borderRadius: 30,
@@ -271,7 +276,7 @@ export const subsciptionStyles = () => {
       paddingVertical: 10,
     },
     itemContainer: {
-      backgroundColor: "#f9f9f9",
+      backgroundColor: colorTheme().card,
       padding: 15,
       marginVertical: 8,
       borderRadius: 5,
@@ -291,15 +296,16 @@ export const subsciptionStyles = () => {
       fontSize: 18,
       fontWeight: "bold",
       flex: 1, // Ensure title text does not overflow
+      color: colorTheme().text,
     },
     daysToGo: {
       fontSize: 14,
-      color: "blue",
+      color: Colors.lightBlue,
       marginLeft: 10,
     },
     itemDescription: {
       fontSize: 14,
-      color: "#555",
+      color: colorTheme().partText,
     },
     divider: {
       borderBottomWidth: 1,
