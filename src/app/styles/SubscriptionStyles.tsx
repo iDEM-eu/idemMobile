@@ -354,6 +354,18 @@ export const subsciptionStyles = () => {
         justifyContent: 'center',
         backgroundColor: 'rgba(255,255,255,0.8)',
       },
+      flagIcon:{
+      width: 24,
+      height: 24,
+      marginLeft: 10
+      },
+      activityIndicatorOverlay: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: 'rgba(255, 255, 255, 0.8)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1,
+      },
     })
   )
 };
