@@ -1,47 +1,21 @@
-import React, {
-  useRef,
-  useState,
-  useCallback,
-  useMemo,
-  useEffect,
-} from "react";
-import {
-  View,
-  Image,
-  Text,
-  StyleSheet,
-  Animated,
-  TouchableOpacity,
-  ActivityIndicator,
-  SafeAreaView,
-  ScrollView,
-  RefreshControl,
-  Button,
-  Platform,
-  TextInput,
-  Dimensions,
-  KeyboardAvoidingView,
-  TouchableWithoutFeedback,
-  Keyboard,
-  Pressable,
-  Alert,
-  StatusBar,
-} from "react-native";
-import { WebView } from "react-native-webview";
-import Modal from "react-native-modal";
-import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Stack, router, useFocusEffect } from "expo-router";
-import bannerImage from "@assets/images/decidimbanner.png";
-import a1Image from "@assets/iconLanguages/a1.png";
-import a2Image from "@assets/iconLanguages/a2.png";
-import b1Image from "@assets/iconLanguages/b1.png";
-import { MaterialIcons } from "@expo/vector-icons"; // Ensure MaterialIcons is imported
-import FeatherIcon from "@expo/vector-icons/Feather"; // Make sure to import FeatherIcon correctly
-import { Ionicons } from "@expo/vector-icons";
-import CustomButtonComponent from "@/components/screen/CustomButtonComponent";
-import ParticipatoryProcessList from "@components/participate/ParticipatoryProcessList"; // Ensure the correct import
-import { franc } from "franc";
+import React, { useRef, useState, useCallback, useMemo, useEffect } from 'react';
+import { View, Image, Text, StyleSheet, Animated, TouchableOpacity, ActivityIndicator, SafeAreaView, ScrollView, RefreshControl, Button, Platform, TextInput, Dimensions, KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard, Pressable, Alert, StatusBar } from 'react-native';
+import { WebView } from 'react-native-webview';
+import Modal from 'react-native-modal';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Stack, router, useFocusEffect } from 'expo-router';
+import decidimbannerImage from '@assets/decidimbanner.png';
+import bannerImage from '@assets/bannerlogo.png';
+import a1Image from '@assets/iconLanguages/a1.png';
+import a2Image from '@assets/iconLanguages/a2.png';
+import b1Image from '@assets/iconLanguages/b1.png';
+import { MaterialIcons } from '@expo/vector-icons';  // Ensure MaterialIcons is imported
+import FeatherIcon from '@expo/vector-icons/Feather'; // Make sure to import FeatherIcon correctly
+import { Ionicons } from '@expo/vector-icons';
+import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import ParticipatoryProcessList from '@/components/participate/ParticipatoryProcessList'; // Ensure the correct import
+import { franc } from 'franc';
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useCamera } from "@context/OCRContextProvider";
@@ -99,8 +73,16 @@ const SubscriptionScreen = () => {
   const [url, setUrl] = useState(selectedPlatform?.url || "");
   const [isActive, setIsActive] = useState(false); // State to track active status of bottom sheet
   const { top } = useSafeAreaInsets();
-  const snapPoints = useMemo(() => ["75%", "90%"], []);
-  const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+  const snapPoints = useMemo(() => [ "75%", "90%"], []);
+  const [isWebView, setIsWebView] = useState(selectedPlatform?.webview || false);
+  let bannerImageUri = '';
+  if (selectedPlatform?.webview) {
+    bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+
+  }else{
+    bannerImageUri = Image.resolveAssetSource(decidimbannerImage).uri;
+ 
+  }
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
@@ -177,13 +159,27 @@ const SubscriptionScreen = () => {
   }, { passive: false });
 `;
 
-  useEffect(() => {
+
+
+
+
+
+
+
+
+useFocusEffect(
+  useCallback(() => {
+    setIsWebView(selectedPlatform?.webview || false); // Update local state based on the selected platform
     if (selectedPlatform?.webview) {
       setUrl(selectedPlatform.url);
     } else {
-      setUrl(""); // Clear URL if webview is not enabled
+      setUrl(''); // Clear URL if webview is not enabled
     }
-  }, [selectedPlatform]);
+  }, [selectedPlatform])
+);
+
+
+
 
   useEffect(() => {
     // console.log('Recording ' +
@@ -769,64 +765,53 @@ const SubscriptionScreen = () => {
     <SafeAreaView style={styles.page}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.container}>
-        <View style={styles.header}>
-          {canGoBack && (
-            <TouchableOpacity onPress={goBack} style={styles.backButton}>
-              <FeatherIcon
-                name="chevron-left"
-                size={36}
-                color={theme === "light" ? "#000" : "#fff"}
-              />
-            </TouchableOpacity>
-          )}
-          <View style={styles.bannerContainer}>
-            <Image
-              style={{ width: "60%", height: 45 }}
-              source={{ uri: bannerImageUri }}
-            />
-          </View>
-          <View style={styles.spacer} />
-        </View>
-        {selectedPlatform?.webview ? (
-          <WebView
-            source={{ uri: url }}
-            style={{ flex: 1 }}
-            ref={webRefer}
-            javaScriptEnabled={true}
-            injectedJavaScript={injectedJavaScript}
-            onMessage={handleWebViewMessage}
-            onNavigationStateChange={onNavigationStateChange}
-            onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
-            onError={handleError}
-            startInLoadingState
-            renderLoading={() => (
-              <ActivityIndicator size="large" color={Colors.lightBlue} />
-            )}
-          />
-        ) : (
-          <View style={styles.noWebViewContainer}>
-            <ParticipatoryProcessList />
-          </View>
-        )}
-        {isLoading && (
-          <View style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color={Colors.lightBlue} />
-          </View>
-        )}
-        {isSelectionStarted && (
-          <View style={styles.buttonSimpleContainer}>
-            <TouchableOpacity
-              onPress={() => {
-                console.log("Button click");
-                touchEnd();
-              }}
-              style={styles.imageButton}
-            >
-              <Image source={{ uri: bannerImageUri }} style={styles.image} />
-            </TouchableOpacity>
-          </View>
-        )}
-
+      <View style={styles.header}>
+  {canGoBack && (
+    <TouchableOpacity onPress={goBack} style={styles.backButton}>
+      <FeatherIcon name="chevron-left" size={36} color={theme === 'light'?  "#000" : "#fff"} />
+    </TouchableOpacity>
+  )}
+  <View style={styles.bannerContainer}>
+  {selectedPlatform?.webview ? (
+        <Image style={{ width: '35%', height: 45 }} source={{ uri: bannerImageUri }} />
+      ) : (
+        <Image style={{ width: '60%', height: 45 }} source={{ uri: bannerImageUri }} />
+      )}
+  </View>
+  <View style={styles.spacer} />
+</View>
+{isWebView ? (
+<WebView
+ source={{ uri: url }}
+ style={{ flex: 1 }}
+        ref={webRefer}
+        javaScriptEnabled={true}
+        injectedJavaScript={injectedJavaScript}
+        onMessage={handleWebViewMessage}
+        onNavigationStateChange={onNavigationStateChange}
+        onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+        onError={handleError}
+        startInLoadingState
+        renderLoading={() => <ActivityIndicator size="large" color="#48cee1" />}
+      />
+    ) : (
+      <View style={styles.noWebViewContainer}>
+        <ParticipatoryProcessList />
+      </View>
+    )}
+                  {isLoading && (
+    <View style={styles.loadingOverlay}>
+      <ActivityIndicator size="large" color="#48cee1" />
+    </View>
+  )}
+{isSelectionStarted && (
+  <View style={styles.buttonSimpleContainer}>
+    <TouchableOpacity onPress={() => { console.log('Button click'); touchEnd(); }} style={styles.imageButton}>
+      <Image source={{ uri: bannerImageUri }} style={styles.image} />
+    </TouchableOpacity>
+  </View>
+)}
+ 
         <BottomSheet
           ref={bottomSheetRef}
           index={-1}

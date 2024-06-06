@@ -1,42 +1,48 @@
-import React, { useEffect, useState, useRef } from "react";
-import {
-  View,
-  Text,
-  FlatList,
-  ActivityIndicator,
-  TouchableOpacity,
-  Modal,
-  TextInput,
-  Image,
-  Button,
-  SafeAreaView,
-  StatusBar,
-} from "react-native";
-import { Stack, useLocalSearchParams, useNavigation } from "expo-router";
-import useDecidimData from "@hooks/useDecidimData";
-import { participatoryItemStyles } from "@styles/ParticipatoryItemStyles";
-import FeatherIcon from "@expo/vector-icons/Feather";
-import { MaterialIcons } from "@expo/vector-icons";
-import CustomButtonComponent from "@/components/screen/CustomButtonComponent";
-import a1Image from "@assets/iconLanguages/a1.png";
-import a2Image from "@assets/iconLanguages/a2.png";
-import b1Image from "@assets/iconLanguages/b1.png";
-import uuid from "react-native-uuid";
-import { franc } from "franc";
-import * as Speech from "expo-speech";
-import Colors from "@styles/Colors";
+import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, TextInput, Image, SafeAreaView, StatusBar, Dimensions, KeyboardAvoidingView, Pressable, Platform, Keyboard, Animated, Alert } from 'react-native';
+import { Stack, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
+import useDecidimData from '@hooks/useDecidimData';
+import Modal from 'react-native-modal';
+import { participatoryItemStyles } from '@styles/ParticipatoryItemStyles';
+import FeatherIcon from '@expo/vector-icons/Feather';
+import { MaterialIcons } from '@expo/vector-icons';
+import { FontAwesome6 } from '@expo/vector-icons';
+import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import a1Image from '@assets/iconLanguages/a1.png';
+import a2Image from '@assets/iconLanguages/a2.png';
+import b1Image from '@assets/iconLanguages/b1.png';
+import decidimbannerImage from '@assets/decidimbanner.png';
+import bannerImage from '@assets/bannerlogo.png';
+import caFlag from '@assets/flags/ca.png';
+import esFlag from '@assets/flags/es.png';
+import enFlag from '@assets/flags/en.png';
+import uuid from 'react-native-uuid';
+import { franc } from 'franc';
+import * as Speech from 'expo-speech';
+import { Ionicons } from '@expo/vector-icons';
+import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
+import { useCapitoService } from "@hooks/useCapitoService";
+import { useCamera } from '@context/OCRContextProvider';
+import AnimatedProgressBar from '@/components/progressBar/ProgressBar';
+import { subsciptionStyles } from '@styles/SubscriptionStyles';
+import { useThemeContext } from '../context/ThemeContextProvider';
+import { usePlatformContext } from '@context/PlatformContextProvider';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const languages = [
+  { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
+  { id: 'es', value: 'es', label: 'Español', flag: Image.resolveAssetSource(esFlag).uri },
+  { id: 'en', value: 'en', label: 'English', flag: Image.resolveAssetSource(enFlag).uri },
+];
 
 const ParticipatoryItemScreen = () => {
   const styles = participatoryItemStyles();
-  const navigation = useNavigation<any>();
+  const themeStyles = subsciptionStyles();
+  const { selectedPlatform } = usePlatformContext();
+  const navigation = useNavigation();
   const { id } = useLocalSearchParams();
-  const {
-    components,
-    loading,
-    error,
-    getParticipatoryProcessComponents,
-    updateComponentsInStorage,
-  } = useDecidimData();
+  const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
+  const { capitoSimplify ,capitoAssistanceScores} = useCapitoService();
   const [modalVisible, setModalVisible] = useState(false);
   const [newComment, setNewComment] = useState("");
   const [selectedNode, setSelectedNode] = useState(null);
@@ -51,19 +57,39 @@ const ParticipatoryItemScreen = () => {
   const scrollViewRef = useRef(null);
   const scrollToEndRef = useRef(false);
   const [currentPosition, setCurrentPosition] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
+  const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
+
+  const [inputValue, setInputValue] = useState('');
+  const [focusedInputName, setFocusedInputName] = useState('');
+  const [focusedInputIndex, setFocusedInputIndex] = useState(-1);
+  const [a1Score, seta1Score] = useState(0);
+  const [a2Score, seta2Score] = useState(0);
+  const [b1Score, setb1Score] = useState(0);
+  const [ttlScore, setttlScore] = useState(0);
+  const screenHeight = Dimensions.get('window').height;
+  const modalHeight = screenHeight * 0.7;
 
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
+  let bannerImageUri = '';
+  if (selectedPlatform?.webview) {
+    bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+  } else {
+    bannerImageUri = Image.resolveAssetSource(decidimbannerImage).uri;
+  }
 
-  console.log("ParticipatoryItemScreen ID:", id);
-
-  useEffect(() => {
-    if (id && isMounted) {
-      console.log("Fetching participatory process components for ID:", id);
-      getParticipatoryProcessComponents(id);
-    }
-  }, [id, isMounted]);
+  useFocusEffect(
+    useCallback(() => {
+      if (id && isMounted) {
+        console.log('Fetching participatory process components for ID:', id);
+        getParticipatoryProcessComponents(id);
+      }
+    }, [id, isMounted])
+  );
 
   useEffect(() => {
     if (components.length > 0) {
@@ -79,22 +105,55 @@ const ParticipatoryItemScreen = () => {
     setIsMounted(true);
   }, []);
 
-  const removeHtmlTags = (text: any) => {
+  useEffect(() => {
+    let isActive = true;
+    const fetchScores = async () => {
+      try {
+        if (newComment.length > 0) {
+          const score = await capitoAssistanceScores(newComment, "en");
+          if (isActive) {
+            seta1Score(score.a1.combined);
+            seta2Score(score.a2.combined);
+            setb1Score(score.b1.combined);
+            setttlScore(100 - Math.ceil((score.a1.combined + score.a2.combined + score.b1.combined) / 3));
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    fetchScores();
+    return () => { isActive = false; }; // Cleanup function to avoid setting state on unmounted component
+  }, [newComment]);
+
+  useEffect(() => {
+    if (voicestate.results.length > 0) {
+      if (newComment != voicestate.results[0])
+        setNewComment(voicestate.results[0]); // Set the first result as the text
+    } else {
+      if (voicestate.partialResults.length > 0) {
+        setNewComment(voicestate.partialResults[0]); // Set the first result as the text
+      }
+    }
+  }, [voicestate.results, voicestate.partialResults]); // Depend on results and setText function
+
+  const removeHtmlTags = (text) => {
     return text.replace(/<\/?[^>]+(>|$)/g, "");
   };
 
   const translateText = async (text: any, languageFrom: any) => {
     try {
       text = removeHtmlTags(text);
-      console.log("Translating text:", text, "Language:", languageFrom);
+      console.log('Translating text:', text, 'Language:', languageFrom);
 
       const blockSize = 500;
       const textBlocks = [];
 
-      // Split the text into blocks of less than 500 characters
       for (let i = 0; i < text.length; i += blockSize) {
         textBlocks.push(text.substring(i, i + blockSize));
       }
+
 
       const translatedBlocks = await Promise.all(
         textBlocks.map(async (block) => {
@@ -109,16 +168,17 @@ const ParticipatoryItemScreen = () => {
         })
       );
 
-      const translatedText = translatedBlocks.join(" ");
+      const translatedText = translatedBlocks.join(' ');
       console.log(`Reconstructed translated text: "${translatedText}"`);
       return translatedText;
+
     } catch (error) {
-      console.error("Translation error:", error);
-      return text; // Fallback to original text if translation fails
+      console.error('Translation error:', error);
+      return text;
     }
   };
 
-  const handleTranslate = async (id: any, title: any, body: any) => {
+  const handleTranslate = async (id, title, body) => {
     setIsTranslating(true);
     const langCodeTitle = franc(title);
     const langCodeBody = franc(body);
@@ -126,10 +186,9 @@ const ParticipatoryItemScreen = () => {
     console.log("Detected language code for body:", langCodeBody);
 
     const languageMapping = {
-      cat: "ca",
-      spa: "es",
-      eng: "en",
-      // Add other languages as necessary
+      'cat': 'ca',
+      'spa': 'es',
+      'eng': 'en'
     };
 
     const detectedLangTitle = languageMapping[langCodeTitle] || "en";
@@ -153,19 +212,23 @@ const ParticipatoryItemScreen = () => {
     }
   };
 
-  const handleSimplify = (id: any, level: any) => {
+  const handleSimplify = async (id, level, description) => {
     setIsSimplifying(true);
-    const simplifiedTextMap = {
-      a1: "Simplified A1 text",
-      a2: "Simplified A2 text",
-      b1: "Simplified B1 text",
-    };
+    const detectedLanguage = detectLanguage(description);
+    console.log('Simplifying:', description, 'Detected language:', detectedLanguage, 'Proficiency level:', level);
+
+    if (detectedLanguage === 'ca') {
+      Alert.alert('Language Not Supported', 'Please translate to English or Spanish first, then simplify.');
+      setIsSimplifying(false);
+      return;
+    }
+
+    const simplifiedText = await simplifyText(description, level);
     setSimplifiedItems((prev) => ({
       ...prev,
       [id]: {
-        simplifiedTitle: `Simplified ${level} Title`,
-        simplifiedBody: simplifiedTextMap[level] || "Simplified text",
-      },
+        simplifiedBody: simplifiedText,
+      }
     }));
     setIsSimplifying(false);
   };
@@ -198,11 +261,10 @@ const ParticipatoryItemScreen = () => {
     }
   }, [isPlaying, currentTextToSpeak]);
 
-  const handlePressComments = (node: any) => {
-    console.log("Navigating to comments for node:", node.id);
-    navigation.navigate("pages/ParticipatoryCommentScreen", {
-      proposal: JSON.stringify(node),
-    });
+  const handlePressComments = (node) => {
+    console.log('Navigating to comments for node:', node.id);
+    console.log('Current node data:', JSON.stringify(node, null, 2));
+    navigation.navigate('pages/ParticipatoryCommentScreen', { id, itemId: node.id });
   };
 
   const handlePublish = (node: any) => {
@@ -212,6 +274,7 @@ const ParticipatoryItemScreen = () => {
   };
 
   const handleSubmitComment = async () => {
+    console.log('Publishing comment for node:!!!!!!!!!');
     if (newComment.trim()) {
       console.log("Submitting new comment:", newComment);
       const newCommentObject = {
@@ -219,26 +282,17 @@ const ParticipatoryItemScreen = () => {
         id: uuid.v4().toString(),
         createdAt: new Date().toISOString(),
       };
-
+      console.log('1');
       const updatedComments = [...selectedNode.comments, newCommentObject];
-      console.log(
-        "Updated comments:",
-        JSON.stringify(updatedComments, null, 2)
-      );
-
       const updatedNode = {
         ...selectedNode,
         comments: updatedComments,
       };
+      console.log('2');
 
-      console.log("Updated node:", JSON.stringify(updatedNode, null, 2));
-
-      // Update the local state immediately
-      setLocalComponents((prevComponents: any) =>
-        prevComponents.map((component: any) =>
-          component.proposals.edges.some(
-            (edge: any) => edge.node.id === selectedNode.id
-          )
+      setLocalComponents(prevComponents =>
+        prevComponents.map(component =>
+          component.proposals.edges.some(edge => edge.node.id === selectedNode.id)
             ? {
                 ...component,
                 proposals: {
@@ -253,23 +307,48 @@ const ParticipatoryItemScreen = () => {
             : component
         )
       );
+      console.log('3');
 
-      console.log(
-        "Updated local components:",
-        JSON.stringify(localComponents, null, 2)
-      );
-
-      // Update AsyncStorage with the new comment
       await updateComponentsInStorage(updatedNode, id);
-
-      setNewComment("");
+      console.log('4');
+      setNewComment('');
       setModalVisible(false);
     } else {
-      console.log("New comment is empty, not submitting.");
+      console.log('New comment is empty, not submitting.');
     }
   };
 
-  const renderItem = ({ item }: any) => {
+  const simplifyText = async (text, proficiency) => {
+    setIsLoading(true);
+    const detectedLanguage = detectLanguage(text);
+
+    try {
+      console.log(text + ' ' + ' detectedLanguage ' + detectedLanguage + ' proficiency ' + proficiency);
+      const result = await capitoSimplify(text, detectedLanguage === 'und' ? 'en' : detectedLanguage, proficiency);
+      return result.content;
+    } catch (error) {
+      console.error('Error simplifying text:', error);
+      return text;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const detectLanguage = (text) => {
+    console.log(text);
+    const langCode = franc(text);
+    console.log("Detected language code:", langCode);
+
+    const languageMapping = {
+      'cat': 'ca',
+      'spa': 'es',
+      'eng': 'en'
+    };
+    console.log('!!!!!!!! ' + languageMapping[langCode] + ' langcode ' + langCode);
+    return languageMapping[langCode] || 'und';
+  };
+
+  const renderItem = ({ item }) => {
     const node = item.node;
     const translatedItem = translatedItems[node.id] || {};
     const simplifiedItem = simplifiedItems[node.id] || {};
@@ -285,10 +364,18 @@ const ParticipatoryItemScreen = () => {
       "No description available";
     const commentCount = node?.comments?.length || 0;
 
+    const detectedLanguage = detectLanguage(description);
+    const language = languages.find(lang => lang.id === detectedLanguage);
+    console.log(`Language: ${detectedLanguage}, Flag URI: ${language ? language.flag : 'Not found'}`);
+
     return (
       <View style={styles.itemContainer}>
-        <Text style={styles.itemTitle}>{title}</Text>
+        <View style={styles.itemHeader}>
+          <Text style={styles.itemTitle}>{title}</Text>
+          {language && <Image source={{ uri: language.flag }} style={themeStyles.flagIcon} />}
+        </View>
         <Text style={styles.itemDescription}>{description}</Text>
+
 
         <View style={styles.buttonRow}>
           <TouchableOpacity
@@ -300,15 +387,15 @@ const ParticipatoryItemScreen = () => {
           <View style={styles.buttonGroup}>
             <CustomButtonComponent
               iconUri={b1ImageUri}
-              onPress={() => handleSimplify(node.id, "b1")}
+              onPress={() => handleSimplify(node.id, 'b1', description)}
             />
             <CustomButtonComponent
               iconUri={a2ImageUri}
-              onPress={() => handleSimplify(node.id, "a2")}
+              onPress={() => handleSimplify(node.id, 'a2', description)}
             />
             <CustomButtonComponent
               iconUri={a1ImageUri}
-              onPress={() => handleSimplify(node.id, "a1")}
+              onPress={() => handleSimplify(node.id, 'a1', description)}
             />
           </View>
           <TouchableOpacity
@@ -329,20 +416,69 @@ const ParticipatoryItemScreen = () => {
           <TouchableOpacity onPress={() => handlePressComments(node)}>
             <Text style={styles.commentButton}>Comments: {commentCount}</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.publishButton}
-            onPress={() => handlePublish(node)}
-          >
-            <Text style={styles.publishButtonText}>Publish</Text>
+          <TouchableOpacity style={styles.publishButton} onPress={() => handlePublish(node)}>
+            <Text style={styles.publishButtonText}>Participate</Text>
           </TouchableOpacity>
         </View>
-        {(isTranslating || isSimplifying) && (
-          <View style={styles.activityIndicatorContainer}>
-            <ActivityIndicator size="small" color={Colors.lightBlue} />
-          </View>
-        )}
       </View>
     );
+  };
+
+  const handleTranslateInput = async () => {
+    setIsLoading(true);
+    try {
+      const apiUrl = `https://api.mymemory.translated.net/get?q=${newComment}&langpair=${encodeURIComponent(languageFrom)}|en`;
+      const response = await fetch(apiUrl);
+      const data = await response.json();
+      setNewComment(data.responseData.translatedText);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      if (showCamera) {
+        setModalVisible(false);
+      } else if (recognisedText.length > 0) {
+        setModalVisible(true);
+        setNewComment(recognisedText);
+        resetImageSource(); // Clear the recognised text after setting it
+      }
+
+      return () => {
+        // Cleanup if needed
+      };
+    }, [showCamera, recognisedText])
+  );
+
+  const clearState = () => {
+    console.log("CLEAR STATE !!!!");
+    seta1Score(0);
+    seta2Score(0);
+    setb1Score(0);
+    setttlScore(0);
+  };
+
+  const toggleCamera = () => {
+    resetImageSource();
+    resetPhotoPath();
+    setEnableCamera(!showCamera);
+    setModalVisible(false);
+    navigation.navigate('pages/CameraScreen');
+  };
+
+  const handleCancel = () => {
+    stopRecognizing();
+    setModalVisible(false);
+    setNewComment('');
+  };
+
+  const handleSubmit = () => {
+    stopRecognizing();
+    handleSubmitComment();
   };
 
   return (
@@ -371,32 +507,103 @@ const ParticipatoryItemScreen = () => {
           contentContainerStyle={styles.listContainer}
         />
       )}
-
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalContent}>
+            {(loading || isSimplifying || isTranslating) && (
+        <View style={themeStyles.activityIndicatorOverlay}>
+          <ActivityIndicator size="large" color="#48cee1" />
+        </View>
+      )}
+      <Modal isVisible={modalVisible}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={themeStyles.modalContainer}>
+          <View style={themeStyles.modalContent}>
+            <View style={themeStyles.bannerModal}>
+              <Image style={{ width: 140, height: 45 }} source={{ uri: selectedPlatform?.webview ? Image.resolveAssetSource(decidimbannerImage).uri : Image.resolveAssetSource(bannerImage).uri }} />
+            </View>
+            {newComment.length > 0 && (
+              <AnimatedProgressBar
+                percentage={ttlScore}
+                colors={['#72e88b', '#F6C658', '#E76262']}
+                duration={500}
+              />
+            )}
             <TextInput
-              style={styles.textInput}
-              placeholder="Enter your comment"
-              placeholderTextColor={Colors.grey}
+              placeholder="Enter text"
               value={newComment}
               onChangeText={setNewComment}
+              style={themeStyles.modalInput}
+              multiline={true}
             />
-            <View style={styles.modalFooter}>
-              <Button title="Cancel" onPress={() => setModalVisible(false)} />
-              <Button title="Submit" onPress={handleSubmitComment} />
+            <View style={themeStyles.buttonRow}>
+              <TouchableOpacity style={themeStyles.iconButton} onPress={handleTranslateInput}>
+                <MaterialIcons name="translate" size={30} color="black" />
+              </TouchableOpacity>
+              <View style={themeStyles.buttonGroup}>
+                <CustomButtonComponent
+                  iconUri={b1ImageUri}
+                  onPress={() => simplifyText(true, newComment, 'b1')}
+                />
+                <CustomButtonComponent
+                  iconUri={a2ImageUri}
+                  onPress={() => simplifyText(true, newComment, 'a2')}
+                />
+                <CustomButtonComponent
+                  iconUri={a1ImageUri}
+                  onPress={() => simplifyText(true, newComment, 'a1')}
+                />
+              </View>
+              <TouchableOpacity style={themeStyles.iconButton} onPress={() => setNewComment('')}>
+                <MaterialIcons name="close" size={30} color="black" />
+              </TouchableOpacity>
             </View>
+
+            <View style={{ flex: 1 }} />
+
+            <View style={themeStyles.buttonsInputRow}>
+              <View style={themeStyles.buttonInputContainer}>
+                <Pressable onPress={() => { clearState(); openGallery(); }} style={themeStyles.iconAlignCenter}>
+                  <Ionicons name="images" size={40} color="#48cee1" />
+                </Pressable>
+              </View>
+              <View style={[themeStyles.buttonInputContainer, themeStyles.middleButtonContainer]}>
+                <Pressable
+                  style={themeStyles.toolbar}
+                  onPress={() => {
+                    if (voicestate.isRecording) {
+                      console.log('Stop Recognizing');
+                      stopRecognizing();
+                    } else {
+                      clearState();
+                      startRecognizing();
+                    }
+                  }}
+                >
+                  <Ionicons
+                    name={voicestate.isRecording ? "stop-circle-outline" : "mic-circle-outline"}
+                    size={60}
+                    color="#48cee1"
+                  />
+                </Pressable>
+              </View>
+              <View style={themeStyles.buttonInputContainer}>
+                <Pressable onPress={() => { clearState(); toggleCamera(); }} style={themeStyles.iconAlignCenter}>
+                  <Ionicons name="camera" size={40} color="#48cee1" />
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={themeStyles.modalFooter}>
+              <TouchableOpacity style={themeStyles.footerButton} onPress={handleCancel}>
+                <Text style={themeStyles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={themeStyles.footerButton} onPress={handleSubmit}>
+                <Text style={themeStyles.submitButtonText}>Submit</Text>
+              </TouchableOpacity>
+            </View>
+
+
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
 };
-
-
 export default ParticipatoryItemScreen;
