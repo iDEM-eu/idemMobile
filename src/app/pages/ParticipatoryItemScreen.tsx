@@ -45,8 +45,10 @@ const ParticipatoryItemScreen = () => {
   const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
   const { capitoSimplify ,capitoAssistanceScores} = useCapitoService();
   const [modalVisible, setModalVisible] = useState(false);
+  const [refresh, setRefresh] = useState(false);
   const [newComment, setNewComment] = useState("");
   const [selectedNode, setSelectedNode] = useState(null);
+  const [copyComponents, setCopyComponents] = useState([]);
   const [localComponents, setLocalComponents] = useState([]);
   const [translatedItems, setTranslatedItems] = useState({});
   const [simplifiedItems, setSimplifiedItems] = useState({});
@@ -91,8 +93,21 @@ const ParticipatoryItemScreen = () => {
       }
     }, [id, isMounted])
   );
-
-  useEffect(() => {
+  useFocusEffect(
+    useCallback(() => {
+      console.log("Focus Ref " + refresh );
+      if(refresh == false){
+      if (components.length > 0) {
+        console.log(
+          "Setting local components with fetched components:",
+          components
+        );
+        setLocalComponents(components);
+      }}
+    }, [components,refresh])
+  );
+  
+ /* useEffect(() => {
     if (components.length > 0) {
       console.log(
         "Setting local components with fetched components:",
@@ -100,45 +115,9 @@ const ParticipatoryItemScreen = () => {
       );
       setLocalComponents(components);
     }
-  }, [components]);
+  }, [components]);*/
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  useEffect(() => {
-    let isActive = true;
-    const fetchScores = async () => {
-      try {
-        if (newComment.length > 0) {
-          const score = await capitoAssistanceScores(newComment, "en");
-          if (isActive) {
-            seta1Score(score.a1.combined);
-            seta2Score(score.a2.combined);
-            setb1Score(score.b1.combined);
-            setttlScore(100 - Math.ceil((score.a1.combined + score.a2.combined + score.b1.combined) / 3));
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    };
-
-    fetchScores();
-    return () => { isActive = false; }; // Cleanup function to avoid setting state on unmounted component
-  }, [newComment]);
-
-  useEffect(() => {
-    if (voicestate.results.length > 0) {
-      if (newComment != voicestate.results[0])
-        setNewComment(voicestate.results[0]); // Set the first result as the text
-    } else {
-      if (voicestate.partialResults.length > 0) {
-        setNewComment(voicestate.partialResults[0]); // Set the first result as the text
-      }
-    }
-  }, [voicestate.results, voicestate.partialResults]); // Depend on results and setText function
-
+ 
   const removeHtmlTags = (text) => {
     return text.replace(/<\/?[^>]+(>|$)/g, "");
   };
@@ -146,7 +125,7 @@ const ParticipatoryItemScreen = () => {
   const translateText = async (text: any, languageFrom: any) => {
     try {
       text = removeHtmlTags(text);
-      console.log('Translating text:', text, 'Language:', languageFrom);
+     // console.log('Translating text:', text, 'Language:', languageFrom);
 
       const blockSize = 500;
       const textBlocks = [];
@@ -189,12 +168,17 @@ const ParticipatoryItemScreen = () => {
     const languageMapping = {
       'cat': 'ca',
       'spa': 'es',
-      'eng': 'en'
+      'eng': 'en',
+      'fra': 'fr',
+      'und': 'en'
     };
 
-    const detectedLangTitle = languageMapping[langCodeTitle] || "en";
-    const detectedLangBody = languageMapping[langCodeBody] || "en";
-
+    let detectedLangTitle = languageMapping[langCodeTitle] || "en";
+    let detectedLangBody = languageMapping[langCodeBody] || "en";
+    if(detectedLangTitle != detectedLangBody)
+      {
+        detectedLangTitle = detectedLangBody;
+      }
     try {
       const translatedTitle = await translateText(title, detectedLangTitle);
       const translatedBody = await translateText(body, detectedLangBody);
@@ -212,7 +196,37 @@ const ParticipatoryItemScreen = () => {
       setIsTranslating(false);
     }
   };
+  const handleTranslateModal = async () => {
+    setIsTranslating(true);
+    const langCodeTitle = franc(newComment);
 
+    console.log("Detected language code for title:", langCodeTitle);
+
+
+    const languageMapping = {
+      'cat': 'ca',
+      'spa': 'es',
+      'eng': 'en',
+      'fra': 'fr',
+      'und': 'en'
+    };
+
+    const detectedLangTitle = languageMapping[langCodeTitle] || "en";
+
+
+    try {
+      if(detectedLangTitle != 'en'){
+      const translatedTitle = await translateText(newComment, detectedLangTitle);
+
+
+      setNewComment(translatedTitle);
+      }
+    } catch (error) {
+      console.error("Translation failed:", error);
+    } finally {
+      setIsTranslating(false);
+    }
+  };
   const handleSimplify = async (id, level, description) => {
     setIsSimplifying(true);
     const detectedLanguage = detectLanguage(description);
@@ -271,11 +285,14 @@ const ParticipatoryItemScreen = () => {
   const handlePublish = (node: any) => {
     console.log("Publishing comment for node:", node.id);
     setSelectedNode(node);
+    setLocalComponents([]);
     setModalVisible(true);
+    //setCopyComponents(localComponents);
+
   };
 
   const handleSubmitComment = async () => {
-    console.log('Publishing comment for node:!!!!!!!!!');
+    //console.log('Publishing comment for node:!!!!!!!!!');
     if (newComment.trim()) {
       console.log("Submitting new comment:", newComment);
       const newCommentObject = {
@@ -311,9 +328,20 @@ const ParticipatoryItemScreen = () => {
       console.log('3');
 
       await updateComponentsInStorage(updatedNode, id);
+      getParticipatoryProcessComponents(id);
       console.log('4');
       setNewComment('');
       setModalVisible(false);
+      setTimeout(() => {
+        setIsTranslating(true);
+      }, 200); // 2000 milliseconds = 2 seconds
+      setTimeout(() => {
+     
+        setTimeout(() => {
+          setIsTranslating(false);
+        }, 500); // 2000 milliseconds = 2 seconds
+        setRefresh(false);
+      }, 500); // 2000 milliseconds = 2 seconds
     } else {
       console.log('New comment is empty, not submitting.');
     }
@@ -336,20 +364,25 @@ const ParticipatoryItemScreen = () => {
   };
 
   const detectLanguage = (text) => {
-    console.log(text);
+   // console.log(text);
     const langCode = franc(text);
-    console.log("Detected language code:", langCode);
+   // console.log("Detected language code:", langCode);
 
-    const languageMapping = {
-      'cat': 'ca',
-      'spa': 'es',
-      'eng': 'en'
-    };
-    console.log('!!!!!!!! ' + languageMapping[langCode] + ' langcode ' + langCode);
+   const languageMapping = {
+    'cat': 'ca',
+    'spa': 'es',
+    'eng': 'en',
+    'fra': 'fr',
+    'und': 'en'
+  };
+    //console.log('!!!!!!!! ' + languageMapping[langCode] + ' langcode ' + langCode);
     return languageMapping[langCode] || 'und';
   };
 
   const renderItem = ({ item }) => {
+    if(modalVisible){
+      return null;
+    }
     const node = item.node;
     const translatedItem = translatedItems[node.id] || {};
     const simplifiedItem = simplifiedItems[node.id] || {};
@@ -367,7 +400,7 @@ const ParticipatoryItemScreen = () => {
 
     const detectedLanguage = detectLanguage(description);
     const language = languages.find(lang => lang.id === detectedLanguage);
-    console.log(`Language: ${detectedLanguage}, Flag URI: ${language ? language.flag : 'Not found'}`);
+    //console.log(`Language: ${detectedLanguage}, Flag URI: ${language ? language.flag : 'Not found'}`);
 
     return (
       <View style={styles.itemContainer}>
@@ -425,22 +458,47 @@ const ParticipatoryItemScreen = () => {
     );
   };
 
-  const handleTranslateInput = async () => {
-    setIsLoading(true);
-    try {
-      const apiUrl = `https://api.mymemory.translated.net/get?q=${newComment}&langpair=${encodeURIComponent(languageFrom)}|en`;
-      const response = await fetch(apiUrl);
-      const data = await response.json();
-      setNewComment(data.responseData.translatedText);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    let isActive = true;
+    const fetchScores = async () => {
+      try {
+        if (newComment.length > 0) {
+          const score = await capitoAssistanceScores(newComment, "en");
+          if (isActive) {
+            seta1Score(score.a1.combined);
+            seta2Score(score.a2.combined);
+            setb1Score(score.b1.combined);
+            setttlScore(100 - Math.ceil((score.a1.combined + score.a2.combined + score.b1.combined) / 3));
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    fetchScores();
+    return () => { isActive = false; }; // Cleanup function to avoid setting state on unmounted component
+  }, [newComment]);
+
+  useEffect(() => {
+    if (voicestate.results.length > 0) {
+      if (newComment != voicestate.results[0])
+        setNewComment(voicestate.results[0]); // Set the first result as the text
+    } else {
+      if (voicestate.partialResults.length > 0) {
+        setNewComment(voicestate.partialResults[0]); // Set the first result as the text
+      }
     }
-  };
+  }, [voicestate.results, voicestate.partialResults]); // Depend on results and setText function
+
 
   useFocusEffect(
     useCallback(() => {
+      console.log(' is Recognising ' + isRecognising  );
       if (showCamera) {
         setModalVisible(false);
       } else if (recognisedText.length > 0) {
@@ -448,11 +506,14 @@ const ParticipatoryItemScreen = () => {
         setNewComment(recognisedText);
         resetImageSource(); // Clear the recognised text after setting it
       }
+      if(isRecognising == false){
+        setIsLoading(false);
+      }
 
       return () => {
         // Cleanup if needed
       };
-    }, [showCamera, recognisedText])
+    }, [showCamera, recognisedText,isRecognising])
   );
 
   const clearState = () => {
@@ -472,13 +533,27 @@ const ParticipatoryItemScreen = () => {
   };
 
   const handleCancel = () => {
+    setRefresh(true);
     stopRecognizing();
     setModalVisible(false);
     setNewComment('');
+    setTimeout(() => {
+      setIsTranslating(true);
+    }, 200); // 2000 milliseconds = 2 seconds
+    setTimeout(() => {
+   
+      setTimeout(() => {
+        setIsTranslating(false);
+      }, 500); // 2000 milliseconds = 2 seconds
+      setRefresh(false);
+    }, 500); // 2000 milliseconds = 2 seconds
+
+   // setLocalComponents(copyComponents);
   };
 
   const handleSubmit = () => {
     stopRecognizing();
+    setRefresh(true);
     handleSubmitComment();
   };
 
@@ -496,19 +571,14 @@ const ParticipatoryItemScreen = () => {
           <Text style={styles.headerTitle}>Let's Participate</Text>
         </View>
       </View>
-      {loading ? (
-        <ActivityIndicator size="large" color={Colors.lightBlue} />
-      ) : error ? (
-        <Text>Error loading data</Text>
-      ) : (
+
         <FlatList
           data={localComponents[0]?.proposals?.edges || []}
           keyExtractor={(item) => item.node.id}
           renderItem={renderItem}
           contentContainerStyle={styles.listContainer}
         />
-      )}
-            {(loading || isSimplifying || isTranslating) && (
+            {(loading || isSimplifying || isTranslating ) && (
         <View style={themeStyles.activityIndicatorOverlay}>
           <ActivityIndicator size="large" color="#48cee1" />
         </View>
@@ -534,21 +604,21 @@ const ParticipatoryItemScreen = () => {
               multiline={true}
             />
             <View style={themeStyles.buttonRow}>
-              <TouchableOpacity style={themeStyles.iconButton} onPress={handleTranslateInput}>
+              <TouchableOpacity style={themeStyles.iconButton} onPress={handleTranslateModal}>
                 <MaterialIcons name="translate" size={30} color="black" />
               </TouchableOpacity>
               <View style={themeStyles.buttonGroup}>
                 <CustomButtonComponent
                   iconUri={b1ImageUri}
-                  onPress={() => simplifyText(true, newComment, 'b1')}
+                  onPress={() => simplifyText( newComment, 'b1')}
                 />
                 <CustomButtonComponent
                   iconUri={a2ImageUri}
-                  onPress={() => simplifyText(true, newComment, 'a2')}
+                  onPress={() => simplifyText(newComment, 'a2')}
                 />
                 <CustomButtonComponent
                   iconUri={a1ImageUri}
-                  onPress={() => simplifyText(true, newComment, 'a1')}
+                  onPress={() => simplifyText( newComment, 'a1')}
                 />
               </View>
               <TouchableOpacity style={themeStyles.iconButton} onPress={() => setNewComment('')}>
@@ -560,7 +630,7 @@ const ParticipatoryItemScreen = () => {
 
             <View style={themeStyles.buttonsInputRow}>
               <View style={themeStyles.buttonInputContainer}>
-                <Pressable onPress={() => { clearState(); openGallery(); }} style={themeStyles.iconAlignCenter}>
+                <Pressable onPress={() => { clearState();setIsLoading(true); openGallery(); }} style={themeStyles.iconAlignCenter}>
                   <Ionicons name="images" size={40} color="#48cee1" />
                 </Pressable>
               </View>
@@ -600,7 +670,11 @@ const ParticipatoryItemScreen = () => {
               </TouchableOpacity>
             </View>
 
-
+            {isLoading  && (
+              <View style={themeStyles.activityIndicatorStyle}>
+                <ActivityIndicator size="large" color="#48cee1" />
+              </View>
+            )}
           </View>
         </KeyboardAvoidingView>
       </Modal>

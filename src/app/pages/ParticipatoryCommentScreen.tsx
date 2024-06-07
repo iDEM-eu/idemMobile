@@ -97,7 +97,25 @@ const ParticipatoryCommentScreen = () => {
   useEffect(() => {
     setIsMounted(true);
   }, []);
+  useFocusEffect(
+    useCallback(() => {
+      console.log(' is Recognising ' + isRecognising  );
+      if (showCamera) {
+        setModalVisible(false);
+      } else if (recognisedText.length > 0) {
+        setModalVisible(true);
+        setNewComment(recognisedText);
+        resetImageSource(); // Clear the recognised text after setting it
+      }
+      if(isRecognising == false){
+        setIsLoading(false);
+      }
 
+      return () => {
+        // Cleanup if needed
+      };
+    }, [showCamera, recognisedText,isRecognising])
+  );
   useEffect(() => {
     let isActive = true;
     const fetchScores = async () => {
@@ -184,14 +202,15 @@ const ParticipatoryCommentScreen = () => {
       'cat': 'ca',
       'spa': 'es',
       'eng': 'en',
-      'und': 'en',
+      'fra': 'fr',
+      'und': 'en'
     };
 
     const detectedLang = languageMapping[langCodeBody] || 'en';
 
     try {
       console.log('Comment text:', text, 'Language:', detectedLang);
-
+      if(detectedLang != 'en'){  
       const translatedText = await translateText(text, detectedLang);
 
       console.log('Translated Comment:', translatedText);
@@ -202,6 +221,7 @@ const ParticipatoryCommentScreen = () => {
           translatedBody: translatedText
         }
       }));
+    }
     } catch (error) {
       console.error('Translation failed:', error);
     } finally {
@@ -269,7 +289,9 @@ const ParticipatoryCommentScreen = () => {
     const languageMapping = {
       'cat': 'ca',
       'spa': 'es',
-      'eng': 'en'
+      'eng': 'en',
+      'fra': 'fr',
+      'und': 'en'
     };
 
     const language = languageMapping[detectedLanguage] || 'en';
@@ -403,6 +425,7 @@ const ParticipatoryCommentScreen = () => {
       'cat': 'ca',
       'spa': 'es',
       'eng': 'en',
+      'fra': 'fr',
       'und': 'en'
     };
     return languageMapping[langCode] || 'und';
@@ -562,15 +585,15 @@ const ParticipatoryCommentScreen = () => {
               <View style={themeStyles.buttonGroup}>
                 <CustomButtonComponent
                   iconUri={b1ImageUri}
-                  onPress={() => simplifyText(true, newComment, 'b1')}
+                  onPress={() => simplifyText( newComment, 'b1')}
                 />
                 <CustomButtonComponent
                   iconUri={a2ImageUri}
-                  onPress={() => simplifyText(true, newComment, 'a2')}
+                  onPress={() => simplifyText( newComment, 'a2')}
                 />
                 <CustomButtonComponent
                   iconUri={a1ImageUri}
-                  onPress={() => simplifyText(true, newComment, 'a1')}
+                  onPress={() => simplifyText( newComment, 'a1')}
                 />
               </View>
               <TouchableOpacity style={themeStyles.iconButton} onPress={() => setNewComment('')}>
@@ -580,8 +603,8 @@ const ParticipatoryCommentScreen = () => {
             <View style={{ flex: 1 }} />
             <View style={themeStyles.buttonsInputRow}>
               <View style={themeStyles.buttonInputContainer}>
-                <Pressable onPress={() => { openGallery(); }} style={themeStyles.iconAlignCenter}>
-                  <MaterialIcons name="image" size={40} color="#48cee1" />
+                <Pressable onPress={() => { setIsLoading(true);openGallery(); }} style={themeStyles.iconAlignCenter}>
+                <Ionicons name="images" size={40} color="#48cee1" />
                 </Pressable>
               </View>
               <View style={[themeStyles.buttonInputContainer, themeStyles.middleButtonContainer]}>
