@@ -3,8 +3,8 @@ import { View, Text, TouchableOpacity, Switch } from "react-native";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { platformScreenStyles } from "@styles/SettingsStyles";
-import { colorTheme } from "@styles/ColorTheme";
 import Colors from "@styles/Colors";
+import { colorTheme } from "@styles/ColorTheme";
 import Platform from "@customTypes/platform";
 
 interface HeaderProps {
@@ -24,7 +24,7 @@ const Header: React.FC<HeaderProps> = ({
 }) => {
   const navigation = useNavigation();
   const styles = platformScreenStyles();
-
+  const themeColors = colorTheme();
   console.log("Header - selectedPlatform:", selectedPlatform);
 
   return (
@@ -33,11 +33,11 @@ const Header: React.FC<HeaderProps> = ({
         onPress={() => navigation.goBack()}
         style={styles.backButton}
       >
-        <Feather name="chevron-left" size={36} color={colorTheme().border} />
+        <Feather name="chevron-left" size={36} color={themeColors.border} />
       </TouchableOpacity>
 
-      <View style={styles.row}>
-        <Text style={styles.rowLabel}>Enable Web View</Text>
+      <View style={[styles.row,{      backgroundColor: themeColors.card}]}>
+        <Text style={[styles.rowLabel,{      color: themeColors.text}]}>Enable Web View</Text>
         <View style={styles.rowSpacer} />
         <Switch
           onValueChange={(newValue) => {
@@ -54,13 +54,13 @@ const Header: React.FC<HeaderProps> = ({
         <View style={styles.headerContainer}>
           {isDeleteMode ? (
             <TouchableOpacity
-              style={[styles.addIcon, styles.icons]}
+              style={[styles.addIcon, styles.icons,{      backgroundColor: themeColors.addButtonPress,}]}
               onPress={onCancel}
             >
-              <Ionicons name="close" color={styles.icons.color} size={30} />
+              <Ionicons name="close" color={themeColors.text} size={30} />
             </TouchableOpacity>
           ) : (
-            <Text style={styles.headerText}>Choose a platform</Text>
+            <Text style={[styles.headerText,{      color: themeColors.text,}]}>Choose a platform</Text>
           )}
           <TouchableOpacity
             style={[styles.addIcon, styles.icons]}

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Animated, View, Text } from "react-native";
 import { progressBarStyles } from "@styles/ProgressBarStyles";
-
+import Colors from "@styles/Colors";
+import { colorTheme } from "@styles/ColorTheme";
 interface ProgressBarProps {
   percentage: number;
   colors: string[];
@@ -30,9 +31,9 @@ const AnimatedProgressBar: React.FC<ProgressBarProps> = ({
   };
 
   const styles = progressBarStyles();
-
+  const themeColors = colorTheme();
   return (
-    <View style={styles.progressBarContainer}>
+    <View style={[styles.progressBarContainer,{backgroundColor:themeColors.card}]}>
       <View style={styles.progressBarBackground}>
         <Animated.View
           style={[
@@ -48,7 +49,7 @@ const AnimatedProgressBar: React.FC<ProgressBarProps> = ({
         />
       </View>
       <View style={styles.textContainer}>
-        <Text style={styles.text}>Text Difficulty {`${percentage}%`}</Text>
+        <Text style={[styles.text,{color:themeColors.progressBar}]}>Text Difficulty {`${percentage}%`}</Text>
       </View>
     </View>
   );

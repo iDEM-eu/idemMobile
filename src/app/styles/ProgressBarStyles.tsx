@@ -1,6 +1,5 @@
 import { StyleSheet } from "react-native";
-import Colors from "@styles/Colors";
-import { colorTheme } from "@styles/ColorTheme";
+
 
 /* ----------------------------- FULL SCREEN STYLES ----------------------------- */
 
@@ -11,7 +10,6 @@ export const progressBarStyles = () => {
       width: "90%",
       height: 20,
       justifyContent: "center",
-      backgroundColor: colorTheme().card,
       borderRadius: 20,
       overflow: "hidden",
       marginVertical: 10,
@@ -36,7 +34,6 @@ export const progressBarStyles = () => {
     text: {
       fontSize: 12,
       fontWeight: "bold",
-      color: colorTheme().progressBar,
     },
   });
 };
