@@ -24,11 +24,13 @@ import AnimatedProgressBar from '@/components/progressBar/ProgressBar';
 import { usePlatformContext } from '@context/PlatformContextProvider';
 import useDecidimData from '@hooks/useDecidimData';
 import { subsciptionStyles } from '../styles/SubscriptionStyles';
+import Colors from "@styles/Colors";
+import { colorTheme } from "@styles/ColorTheme";
 
 const ParticipatoryCommentScreen = () => {
   const styles = participatoryCommentStyles();
   const themeStyles = subsciptionStyles();
-  const { selectedPlatform } = usePlatformContext();
+  const themeColors = colorTheme();
   const navigation = useNavigation();
   const { id, itemId } = useLocalSearchParams();
   const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
@@ -67,12 +69,9 @@ const ParticipatoryCommentScreen = () => {
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
-  let bannerImageUri = '';
-  if (selectedPlatform?.webview) {
-    bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
-  } else {
-    bannerImageUri = Image.resolveAssetSource(decidimbannerImage).uri;
-  }
+
+  const   bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+
 
   useEffect(() => {
     if (id && isMounted) {
@@ -381,10 +380,10 @@ const ParticipatoryCommentScreen = () => {
   // Ensure proposal is defined before rendering its properties
   if (!proposal) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container,{backgroundColor:themeColors.background}]}>
               <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
-      <View style={styles.header}>
+      <View style={[styles.header,{backgroundColor:themeColors.background}]}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.backButton}

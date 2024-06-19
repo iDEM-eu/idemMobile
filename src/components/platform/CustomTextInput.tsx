@@ -43,7 +43,7 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
   const animatedIsFocused = useRef(new Animated.Value(value ? 1 : 0)).current;
   const iconOpacity = useRef(new Animated.Value(value ? 1 : 0)).current;
   const textInputRef = useRef<TextInput>(null);
-
+  const themeColors = colorTheme();
   /* ------------------------------ ANIMATIONS ------------------------------ */
   // Animation for FOCUS
   useEffect(() => {
@@ -110,7 +110,7 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
     color: animatedIsFocused.interpolate({
       inputRange: [0, 1],
       outputRange: [
-        colorTheme().text,
+        themeColors.text,
         errorMessage ? Colors.red : Colors.lightBlue,
       ],
     }),
@@ -121,7 +121,7 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
     borderColor: animatedIsFocused.interpolate({
       inputRange: [0, 1],
       outputRange: [
-        colorTheme().border,
+        themeColors.border,
         errorMessage ? Colors.red : Colors.lightBlue,
       ],
     }),
@@ -138,7 +138,7 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
     <View style={[styles.container, containerStyle]}>
       <TouchableWithoutFeedback onPress={handleContainerPress}>
         <Animated.View
-          style={[styles.animatedContainer, containerStyleWithBorder]}
+          style={[styles.animatedContainer,{      backgroundColor: themeColors.textInput,}, containerStyleWithBorder]}
         >
           <Animated.View style={{ opacity: iconOpacity }}>
             {/* Icons regarding the Label */}
@@ -157,7 +157,9 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
           <TextInput
             {...rest}
             ref={textInputRef}
-            style={[styles.textInput, inputStyle]}
+            style={[styles.textInput, inputStyle, {borderColor: themeColors.border,
+              backgroundColor: themeColors.textInput,
+              color: themeColors.text}]}
             onFocus={handleFocus}
             onBlur={(e) => {
               handleBlur(e);
@@ -169,7 +171,7 @@ const CustomTextInput: React.FC<CustomTextInputProps> = ({
       </TouchableWithoutFeedback>
 
       {/* Error Message if YUP detects an invalid input */}
-      {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : ""}
+      {errorMessage ? <Text style={[styles.errorText,{color: Colors.red}]}>{errorMessage}</Text> : ""}
     </View>
   );
 };

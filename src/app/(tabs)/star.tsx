@@ -16,6 +16,7 @@ import { useStarFilters } from "@context/StarFiltersContextProvider";
 import { Starred } from "@customTypes/starred";
 import { favsStyles } from "@styles/FavsStyles";
 import { Stack } from "expo-router";
+import Colors from "@styles/Colors";
 import { colorTheme } from "@styles/ColorTheme";
 
 export default function StarScreen() {
@@ -29,6 +30,7 @@ export default function StarScreen() {
   /* ----------------------------------------- Styles ----------------------------------------- */
   // Mueve la declaración de estilos dentro del componente funcional
   const styles = favsStyles();
+  const themeColors = colorTheme();
 
   /* -------------------------------------------------------------------------------------------------- */
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function StarScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
       {/* ----------------------------------------- Search Bar ----------------------------------------- */}
       <SearchBar ref={sheetRef} />
 
@@ -46,10 +48,10 @@ export default function StarScreen() {
         <Stack.Screen
           options={{
             title: "Favourites",
-            headerStyle: { backgroundColor: colorTheme().stackScreen },
+            headerStyle: { backgroundColor: themeColors.stackScreen },
             headerTitleStyle: {
               fontWeight: "bold",
-              color: colorTheme().text,
+              color: themeColors.text,
             },
           }}
         />
@@ -62,7 +64,7 @@ export default function StarScreen() {
           refreshing={isRefreshing}
           onRefresh={handleRefresh}
           ListEmptyComponent={
-            <Text style={styles.emptyListText}>No favourites</Text>
+            <Text style={[styles.emptyListText, { color: themeColors.text }]}>No favourites</Text>
           } // A display message if there isn't any favourites on the list
         />
       </View>

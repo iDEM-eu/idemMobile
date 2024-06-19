@@ -30,7 +30,7 @@ export default function SettingsScreen() {
   const toggleSwitch = () => setIsEnabled((previousState) => !previousState);
 
   const styles = settingsStyles();
-
+  const themeColors = colorTheme();
   const [form, setForm] = useState({
     darkMode: false,
     emailNotifications: true,
@@ -39,30 +39,30 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <View style={styles.container}>
+      <View style={[styles.container,{backgroundColor: themeColors.background,}]}>
         <Stack.Screen
           options={{
             // https://reactnavigation.org/docs/headers#setting-the-header-title
             title: "Settings",
             // https://reactnavigation.org/docs/headers#adjusting-header-styles
-            headerStyle: { backgroundColor: colorTheme().stackScreen },
+            headerStyle: { backgroundColor: themeColors.stackScreen },
             headerTitleStyle: {
               fontWeight: "bold",
-              color: colorTheme().text,
+              color: themeColors.text,
             },
             // https://reactnavigation.org/docs/headers#replacing-the-title-with-a-custom-component
           }}
         />
         <ScrollView>
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Preferences</Text>
+            <Text style={[styles.sectionTitle,{color: Colors.sectionTitles}]}>Preferences</Text>
 
             <TouchableOpacity
               onPress={() => {
                 // handle onPress
                 router.push("/pages/LanguageScreen");
               }}
-              style={styles.row}
+              style={[styles.row,{backgroundColor:themeColors.card}]}
             >
               <View
                 style={[styles.rowIcon, { backgroundColor: Colors.orange }]}
@@ -70,7 +70,7 @@ export default function SettingsScreen() {
                 <FeatherIcon color={Colors.white} name="globe" size={20} />
               </View>
 
-              <Text style={styles.rowLabel}>Language</Text>
+              <Text style={[styles.rowLabel,{color: themeColors.text,}]}>Language</Text>
 
               <View style={styles.rowSpacer} />
 

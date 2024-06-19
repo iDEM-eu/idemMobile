@@ -51,7 +51,10 @@ import AnimatedProgressBar from "@/components/progressBar/ProgressBar";
 import Constants from "expo-constants";
 import { useThemeContext, useThemeUpdate } from "@context/ThemeContextProvider";
 import { indexStyles } from "@styles/IndexStyles";
-import Colors from "../styles/Colors";
+import Colors from "@styles/Colors";
+import { colorTheme } from "@styles/ColorTheme";
+
+
 
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
@@ -173,9 +176,9 @@ export default function HomeScreen() {
       setb1Score(scores.b1.combined);
       setttlScore(
         100 -
-          Math.ceil(
-            (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
-          )
+        Math.ceil(
+          (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
+        )
       );
 
       setMySimplify((prevData) => {
@@ -215,7 +218,7 @@ export default function HomeScreen() {
               b1score: scores.b1.combined,
               ttlscore: Math.ceil(
                 (scores.a1.combined + scores.a2.combined + scores.b1.combined) /
-                  3
+                3
               ),
             },
           },
@@ -272,9 +275,9 @@ export default function HomeScreen() {
           setb1Score(score.b1.combined);
           setttlScore(
             100 -
-              Math.ceil(
-                (score.a1.combined + score.a2.combined + score.b1.combined) / 3
-              )
+            Math.ceil(
+              (score.a1.combined + score.a2.combined + score.b1.combined) / 3
+            )
           );
         }
       } catch (e) {
@@ -336,14 +339,15 @@ export default function HomeScreen() {
 
       updateRecognisedText();
 
-      return () => {};
+      return () => { };
     }, [recognisedText])
   );
   //Dark Mode Context
   const theme = useThemeContext();
+  const themeColors = colorTheme();
   return (
     <>
-      <SafeAreaView style={styles.page}>
+      <SafeAreaView style={[styles.page, { backgroundColor: themeColors.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar style={theme === "light" ? "dark" : "light"} />
         <View style={styles.banner}>
@@ -353,7 +357,7 @@ export default function HomeScreen() {
           />
         </View>
         <View style={styles.header}>
-          <Text style={styles.title}>{i18n?.translate("aitextsimplify")}</Text>
+          <Text style={[styles.title, { color: themeColors.text }]}>{i18n?.translate("aitextsimplify")}</Text>
           {text.length > 0 && (
             <AnimatedProgressBar
               percentage={ttlScore}
@@ -363,11 +367,11 @@ export default function HomeScreen() {
           )}
         </View>
 
-        <View style={styles.containerInput}>
+        <View style={[styles.containerInput, { backgroundColor: themeColors.card }]}>
           <TextInput
             ref={inputRef}
             editable={true}
-            style={styles.textInput}
+            style={[styles.textInput, { backgroundColor: themeColors.card, color: themeColors.text }]}
             multiline={true}
             value={text}
             onChangeText={setText}
@@ -375,7 +379,7 @@ export default function HomeScreen() {
           />
           {translate && (
             <>
-              <View style={styles.bottomColumn}>
+              <View style={[styles.bottomColumn, { backgroundColor: themeColors.card }]}>
                 <Link
                   href={{
                     pathname: "/pages/FullScreen",
@@ -397,17 +401,17 @@ export default function HomeScreen() {
                   />
                 </TouchableOpacity>
               </View>
-              <View style={styles.rightTopColumn}>
+              <View style={[styles.rightTopColumn, { backgroundColor: themeColors.background }]}>
                 {(!mySimplify ||
                   (mySimplify && mySimplify.originalText.text !== text)) && (
-                  <TouchableOpacity onPress={showOriginalText}>
-                    <Ionicons
-                      name="arrow-undo-circle-outline"
-                      size={35}
-                      color="#48cee1"
-                    />
-                  </TouchableOpacity>
-                )}
+                    <TouchableOpacity onPress={showOriginalText}>
+                      <Ionicons
+                        name="arrow-undo-circle-outline"
+                        size={35}
+                        color="#48cee1"
+                      />
+                    </TouchableOpacity>
+                  )}
               </View>
             </>
           )}
@@ -421,8 +425,8 @@ export default function HomeScreen() {
         </View>
 
         {!hideControls && (
-          <View style={styles.buttonToolbar}>
-            <View style={styles.buttonsAIRow}>
+          <View style={[styles.buttonToolbar, { backgroundColor: themeColors.background }]}>
+            <View style={[styles.buttonsAIRow, { backgroundColor: themeColors.background }]}>
               <View style={styles.buttonTextContainer}>
                 <CustomButtonComponent
                   iconUri={b1ImageUri}
@@ -458,23 +462,23 @@ export default function HomeScreen() {
         )}
 
         {!hideControls && (
-          <View style={styles.buttonsRow}>
-            <View style={styles.buttonContainer}>
+          <View style={[styles.buttonsRow, { backgroundColor: themeColors.background }]}>
+            <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
               <TouchableOpacity
                 onPress={() => {
                   clearState();
                   openGallery();
                 }}
-                style={styles.iconAlignCenter}
+
               >
                 <Ionicons name="images" size={40} color="#48cee1" />
               </TouchableOpacity>
             </View>
             <View
-              style={[styles.buttonContainer, styles.middleButtonContainer]}
+              style={[styles.buttonContainer]}
             >
               <TouchableOpacity
-                style={styles.toolbar}
+                style={[styles.toolbar, { backgroundColor: themeColors.card }]}
                 onPress={() => {
                   if (voicestate.isRecording) {
                     stopRecognizing();
@@ -501,7 +505,6 @@ export default function HomeScreen() {
                   clearState();
                   toggleCamera();
                 }}
-                style={styles.iconAlignCenter}
               >
                 <Ionicons name="camera" size={48} color="#48cee1" />
               </TouchableOpacity>
@@ -510,7 +513,7 @@ export default function HomeScreen() {
         )}
 
         {(isSimplify || isRecognising) && (
-          <View style={styles.activityIndicatorStyle}>
+          <View style={[styles.activityIndicatorStyle, { backgroundColor: themeColors.actIndicator }]}>
             <ActivityIndicator size="large" color="#48cee1" />
           </View>
         )}
