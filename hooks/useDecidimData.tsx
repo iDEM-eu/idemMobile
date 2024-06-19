@@ -124,9 +124,9 @@ const useDecidimData = () => {
           );
 
           if (existingProcess) {
-            console.log(
+           /* console.log(
               `Process with ID ${process.id} already exists in storage.`
-            );
+            );*/
             return existingProcess;
           }
 
@@ -205,22 +205,32 @@ const useDecidimData = () => {
   };
   
   
-
   const updateComponentsInStorage = async (updatedNode, processId) => {
     try {
+      console.log('Updating storage for processId:', processId);
+  
+      // Retrieve the stored components
       const storedComponents = await AsyncStorage.getItem(`components_${processId}`);
+      console.log('Stored components raw data:', storedComponents);
+  
       const parsedStoredComponents = storedComponents ? JSON.parse(storedComponents) : [];
+      console.log('Parsed stored components:', parsedStoredComponents);
   
-      console.log('Stored Components before update:', JSON.stringify(parsedStoredComponents, null, 2));
+      console.log('Number of components before update:', parsedStoredComponents.length);
   
+      // Update the components
       const updatedComponents = parsedStoredComponents.map(component => {
-        if (component.proposals.edges.some(edge => edge.node.id === updatedNode.id)) {
-          const updatedProposals = component.proposals.edges.map(edge => 
+        const matchingEdges = component.proposals.edges.filter(edge => edge.node.id === updatedNode.id);
+        if (matchingEdges.length > 0) {
+          const updatedProposals = component.proposals.edges.map(edge =>
             edge.node.id === updatedNode.id
               ? { ...edge, node: updatedNode }
               : edge
           );
-          console.log('Updated Proposals:', JSON.stringify(updatedProposals, null, 2));
+  
+          console.log('Number of comments in matching edge before update:', matchingEdges[0].node.comments.length);
+          console.log('Number of comments in updated node:', updatedNode.comments.length);
+  
           return {
             ...component,
             proposals: {
@@ -232,15 +242,30 @@ const useDecidimData = () => {
         return component;
       });
   
+      console.log('Updated components:', updatedComponents);
+  
+      // Store the updated components
       await AsyncStorage.setItem(`components_${processId}`, JSON.stringify(updatedComponents));
-      console.log('Updated Components in Storage:', JSON.stringify(updatedComponents, null, 2));
+  
+      // Verify that the data is stored correctly
+      const verifyStoredComponents = await AsyncStorage.getItem(`components_${processId}`);
+      const parsedVerifyStoredComponents = verifyStoredComponents ? JSON.parse(verifyStoredComponents) : [];
+      console.log('Number of components after update:', parsedVerifyStoredComponents.length);
+  
+      // Log the number of comments in the updated node after storage
+      const matchingEdgesAfterUpdate = parsedVerifyStoredComponents.flatMap(component =>
+        component.proposals.edges.filter(edge => edge.node.id === updatedNode.id)
+      );
+      if (matchingEdgesAfterUpdate.length > 0) {
+        console.log('Number of comments in matching edge after update:', matchingEdgesAfterUpdate[0].node.comments.length);
+      } else {
+        console.log('No matching edges found after update');
+      }
     } catch (error) {
       console.error('Error updating components in storage:', error);
     }
   };
   
-  
-
   return {
     processes,
     components,

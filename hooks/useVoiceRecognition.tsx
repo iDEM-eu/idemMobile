@@ -24,11 +24,11 @@ export const useVoiceRecognition = () => {
 
   const onSpeechEnd = useCallback(() => {
     console.log("onSpeechEnd");
+    setVoiceState((prevState) => ({ ...prevState, isRecording: false }));
     if (stopInitiated.current) {
-      console.log("we have intiated a stop");
-      setVoiceState((prevState) => ({ ...prevState, isRecording: false }));
+      console.log("we have initiated a stop");
     } else {
-      console.log("!stopInitiated.current " + stopInitiated.current);
+      console.log("Speech ended without manual stop, likely due to no input");
     }
   }, []);
 
@@ -44,11 +44,11 @@ export const useVoiceRecognition = () => {
       console.error("onSpeechError", e.error);
       if (e.error.code === "7" && !stopInitiated.current) {
         console.log("Restarting recognition due to no match.");
-        startRecognizing();
+        //startRecognizing();
       }
       setVoiceState((prevState) => ({ ...prevState, isRecording: false }));
     },
-    [startRecognizing]
+    []
   );
 
   useEffect(() => {
@@ -72,6 +72,11 @@ export const useVoiceRecognition = () => {
   const startRecognizing = useCallback(async () => {
     stopInitiated.current = false; // Ensure flag is reset when starting
     console.log("startRecognizing");
+    setVoiceState((prevState) => ({
+      ...prevState,
+      results: [],
+      partialResults: [],
+    }));
     try {
       await Voice.start("en-US");
     } catch (e) {

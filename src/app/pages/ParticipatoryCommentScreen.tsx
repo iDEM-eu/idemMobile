@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, TextInput, Image, SafeAreaView, StatusBar, Dimensions, KeyboardAvoidingView, Pressable, Platform, Keyboard, Alert } from 'react-native';
-import { Stack, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
+import { Stack, router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import Modal from 'react-native-modal';
 import { participatoryCommentStyles } from '@styles/ParticipatoryCommentStyles';
 import FeatherIcon from '@expo/vector-icons/Feather';
@@ -80,7 +80,13 @@ const ParticipatoryCommentScreen = () => {
       getParticipatoryProcessComponents(id);
     }
   }, [id, isMounted]);
-
+  useFocusEffect(
+    useCallback(() => {
+      if (id) {
+        getParticipatoryProcessComponents(id);
+      }
+    }, [id])
+  );
   useEffect(() => {
     if (components.length > 0) {
       console.log('Setting local components with fetched components:', components);
@@ -97,57 +103,9 @@ const ParticipatoryCommentScreen = () => {
   useEffect(() => {
     setIsMounted(true);
   }, []);
-  useFocusEffect(
-    useCallback(() => {
-      console.log(' is Recognising ' + isRecognising  );
-      if (showCamera) {
-        setModalVisible(false);
-      } else if (recognisedText.length > 0) {
-        setModalVisible(true);
-        setNewComment(recognisedText);
-        resetImageSource(); // Clear the recognised text after setting it
-      }
-      if(isRecognising == false){
-        setIsLoading(false);
-      }
+ 
 
-      return () => {
-        // Cleanup if needed
-      };
-    }, [showCamera, recognisedText,isRecognising])
-  );
-  useEffect(() => {
-    let isActive = true;
-    const fetchScores = async () => {
-      try {
-        if (newComment.length > 0) {
-          const score = await capitoAssistanceScores(newComment, "en");
-          if (isActive) {
-            seta1Score(score.a1.combined);
-            seta2Score(score.a2.combined);
-            setb1Score(score.b1.combined);
-            setttlScore(100 - Math.ceil((score.a1.combined + score.a2.combined + score.b1.combined) / 3));
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    };
 
-    fetchScores();
-    return () => { isActive = false; }; // Cleanup function to avoid setting state on unmounted component
-  }, [newComment]);
-
-  useEffect(() => {
-    if (voicestate.results.length > 0) {
-      if (newComment !== voicestate.results[0])
-        setNewComment(voicestate.results[0]); // Set the first result as the text
-    } else {
-      if (voicestate.partialResults.length > 0) {
-        setNewComment(voicestate.partialResults[0]); // Set the first result as the text
-      }
-    }
-  }, [voicestate.results, voicestate.partialResults]); // Depend on results and setText function
 
   const removeHtmlTags = (text) => {
     return text.replace(/<\/?[^>]+(>|$)/g, "");
@@ -353,71 +311,19 @@ const ParticipatoryCommentScreen = () => {
     navigation.navigate('pages/ParticipatoryCommentScreen', { id, proposalId: node.id });
   };
 
-  const handlePublish = (node) => {
-    console.log('Publishing comment for node:', node.id);
-    setSelectedNode(node);
-    setModalVisible(true);
+
+
+
+
+  const handlePublish = () => {
+    router.push({
+      pathname: "/pages/IdemToolsScreen",
+      params: {id,
+        itemId: itemId
+      },  
+    });
   };
 
-  const handleCancel = () => {
-    stopRecognizing();
-    setModalVisible(false);
-    setNewComment('');
-  };
-
-  const handleSubmit = () => {
-    stopRecognizing();
-    handleSubmitComment();
-  };
-
-  const handleSubmitComment = async () => {
-    console.log('Publishing comment for node:!!!!!!!!!');
-    if (newComment.trim()) {
-      console.log('Submitting new comment:', newComment);
-      const newCommentObject = {
-        body: newComment,
-        id: uuid.v4().toString(),
-        createdAt: new Date().toISOString(),
-      };
-      console.log('1');
-      const updatedComments = [...selectedNode.comments, newCommentObject];
-      const updatedNode = {
-        ...selectedNode,
-        comments: updatedComments,
-      };
-      console.log('2');
-      // Update the proposal object directly
-      setProposal(prevProposal => ({
-        ...prevProposal,
-        comments: [...prevProposal.comments, newCommentObject],
-      }));
-      setLocalComponents(prevComponents =>
-        prevComponents.map(component =>
-          component.proposals.edges.some(edge => edge.node.id === selectedNode.id)
-            ? {
-                ...component,
-                proposals: {
-                  ...component.proposals,
-                  edges: component.proposals.edges.map(edge =>
-                    edge.node.id === selectedNode.id
-                      ? { ...edge, node: updatedNode }
-                      : edge
-                  ),
-                },
-              }
-            : component
-        )
-      );
-      console.log('3');
-
-      await updateComponentsInStorage(updatedNode, id);
-      console.log('4');
-      setNewComment('');
-      setModalVisible(false);
-    } else {
-      console.log('New comment is empty, not submitting.');
-    }
-  };
 
   const detectLanguage = (text) => {
     const langCode = franc(text);
@@ -476,7 +382,22 @@ const ParticipatoryCommentScreen = () => {
   if (!proposal) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text>Loading...</Text>
+              <Stack.Screen options={{ headerShown: false }} />
+      <StatusBar style="dark" />
+      <View style={styles.header}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}
+        >
+          <FeatherIcon name="chevron-left" size={36} color="#000" />
+        </TouchableOpacity>
+        <View style={styles.headerTextContainer}>
+          <Text style={styles.headerTitle}>Comments</Text>
+        </View>
+      </View>
+               <View style={themeStyles.activityIndicatorContainer}>
+          <ActivityIndicator size="large" color="#48cee1" />
+        </View>
       </SafeAreaView>
     );
   }
@@ -557,96 +478,6 @@ const ParticipatoryCommentScreen = () => {
           <ActivityIndicator size="large" color="#48cee1" />
         </View>
       )}
-
-      <Modal isVisible={modalVisible}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={themeStyles.modalContainer}>
-          <View style={themeStyles.modalContent}>
-            <View style={themeStyles.bannerModal}>
-              <Image style={{ width: 140, height: 45 }} source={{ uri: selectedPlatform?.webview ? Image.resolveAssetSource(decidimbannerImage).uri : Image.resolveAssetSource(bannerImage).uri }} />
-            </View>
-            {newComment.length > 0 && (
-              <AnimatedProgressBar
-                percentage={ttlScore}
-                colors={['#72e88b', '#F6C658', '#E76262']}
-                duration={500}
-              />
-            )}
-            <TextInput
-              placeholder="Enter text"
-              value={newComment}
-              onChangeText={setNewComment}
-              style={themeStyles.modalInput}
-              multiline={true}
-            />
-            <View style={themeStyles.buttonRow}>
-              <TouchableOpacity style={themeStyles.iconButton} onPress={handleTranslateTitleBody}>
-                <MaterialIcons name="translate" size={24} color="black" />
-              </TouchableOpacity>
-              <View style={themeStyles.buttonGroup}>
-                <CustomButtonComponent
-                  iconUri={b1ImageUri}
-                  onPress={() => simplifyText( newComment, 'b1')}
-                />
-                <CustomButtonComponent
-                  iconUri={a2ImageUri}
-                  onPress={() => simplifyText( newComment, 'a2')}
-                />
-                <CustomButtonComponent
-                  iconUri={a1ImageUri}
-                  onPress={() => simplifyText( newComment, 'a1')}
-                />
-              </View>
-              <TouchableOpacity style={themeStyles.iconButton} onPress={() => setNewComment('')}>
-                <MaterialIcons name="close" size={24} color="black" />
-              </TouchableOpacity>
-            </View>
-            <View style={{ flex: 1 }} />
-            <View style={themeStyles.buttonsInputRow}>
-              <View style={themeStyles.buttonInputContainer}>
-                <Pressable onPress={() => { setIsLoading(true);openGallery(); }} style={themeStyles.iconAlignCenter}>
-                <Ionicons name="images" size={40} color="#48cee1" />
-                </Pressable>
-              </View>
-              <View style={[themeStyles.buttonInputContainer, themeStyles.middleButtonContainer]}>
-                <Pressable
-                  style={themeStyles.toolbar}
-                  onPress={() => {
-                    if (voicestate.isRecording) {
-                      stopRecognizing();
-                    } else {
-                      startRecognizing();
-                    }
-                  }}
-                >
-                  <Ionicons
-                    name={voicestate.isRecording ? "stop-circle-outline" : "mic-circle-outline"}
-                    size={60}
-                    color="#48cee1"
-                  />
-                </Pressable>
-              </View>
-              <View style={themeStyles.buttonInputContainer}>
-                <Pressable onPress={() => { clearState(); toggleCamera(); }} style={themeStyles.iconAlignCenter}>
-                  <Ionicons name="camera" size={40} color="#48cee1" />
-                </Pressable>
-              </View>
-            </View>
-            <View style={themeStyles.modalFooter}>
-              <TouchableOpacity style={themeStyles.footerButton} onPress={handleCancel}>
-                <Text style={themeStyles.cancelButtonText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={themeStyles.footerButton} onPress={handleSubmit}>
-                <Text style={themeStyles.submitButtonText}>Submit</Text>
-              </TouchableOpacity>
-            </View>
-            {isLoading && (
-              <View style={themeStyles.activityIndicatorStyle}>
-                <ActivityIndicator size="large" color="#48cee1" />
-              </View>
-            )}
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
     </SafeAreaView>
   );
 };
