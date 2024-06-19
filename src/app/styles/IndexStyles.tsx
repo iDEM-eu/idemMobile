@@ -125,8 +125,9 @@ export const indexStyles = () => {
       paddingLeft: 10,
       fontSize: 15,
       fontFamily: "InterSemi",
-      minHeight: 100, // Starting height of the TextInput
-      maxHeight: 360,
+      textAlignVertical: 'top',
+      minHeight: 300, // Starting height of the TextInput
+      maxHeight: 370,
       paddingTop: 50,
       paddingBottom: 30,
       borderRadius: 10,
@@ -261,7 +262,35 @@ export const indexStyles = () => {
     container: {
       flex: 1, // Make sure this view takes up the full screen
     },
-
+    modalFooter: {
+      width: '100%',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingHorizontal: 20,
+      paddingVertical: 10,
+      backgroundColor: 'white', // Ensures the footer is distinct
+      borderBottomLeftRadius: 10,
+      borderBottomRightRadius: 10,
+    },
+    footerButton: {
+      flex: 1,
+      marginHorizontal: 5,
+      backgroundColor: 'blue',
+      paddingVertical: 15,
+      borderRadius: 5,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    submitButtonText: {
+      color: 'white',
+      fontSize: 16,
+      fontWeight: 'bold',
+    },
+    cancelButtonText: {
+      color: 'white',
+      fontSize: 16,
+      fontWeight: 'bold',
+    },
     // inputWrapper: {
     //     backgroundColor: "red",
     //     flex: 1
