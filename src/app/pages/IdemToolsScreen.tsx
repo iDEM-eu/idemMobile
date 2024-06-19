@@ -1,0 +1,670 @@
+import { Link, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  Text,
+  View,
+  StyleSheet,
+  SafeAreaView,
+  TouchableWithoutFeedback,
+  Image,
+  TextInput,
+  ActivityIndicator,
+  Keyboard,
+  Share,
+  TouchableOpacity,
+  InputAccessoryView,
+  Dimensions,
+  Button,
+  Platform,
+} from "react-native";
+import Toast from "react-native-root-toast";
+import { StatusBar } from "expo-status-bar";
+import bannerImage from "@assets/images/bannerlogo.png";
+import a1Image from "@assets/iconLanguages/a1.png";
+import a2Image from "@assets/iconLanguages/a2.png";
+import b1Image from "@assets/iconLanguages/b1.png";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { I18nContext } from "@app/_layout";
+import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
+import { useCapitoService } from "@hooks/useCapitoService";
+import { useCamera } from "@context/OCRContextProvider";
+import { useFavs } from "@context/FavsContextProvider";
+import { Starred } from "@customTypes/starred";
+import uuid from "react-native-uuid";
+import { Audio } from "expo-av";
+import CustomButtonComponent from "@/components/screen/CustomButtonComponent";
+import AnimatedProgressBar from "@/components/progressBar/ProgressBar";
+import Constants from "expo-constants";
+import { useThemeContext } from "@context/ThemeContextProvider";
+import Colors from "@styles/Colors";
+import { colorTheme } from "@styles/ColorTheme";
+import useDecidimData from "@hooks/useDecidimData";
+
+Audio.setAudioModeAsync({
+  allowsRecordingIOS: false,
+  staysActiveInBackground: false,
+  playsInSilentModeIOS: true,
+  shouldDuckAndroid: true,
+  playThroughEarpieceAndroid: false,
+});
+
+export default function IdemToolsScreen() {
+  const inputAccessoryViewID = "uniqueID";
+
+
+
+  const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
+  const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
+  const { capitoSimplify, capitoAssistanceScores } = useCapitoService();
+  const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
+  const [textInputKey, setTextInputKey] = useState(0);
+  const [a1Score, seta1Score] = useState(0);
+  const [a2Score, seta2Score] = useState(0);
+  const [b1Score, setb1Score] = useState(0);
+  const [ttlScore, setttlScore] = useState(0);
+  const [isSimplify, setIsSimplify] = useState(false);
+  const [mySimplify, setMySimplify] = useState<Starred | null>(null);
+  const [hideControls, setHideControls] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+  const [localComponents, setLocalComponents] = useState([]);
+  const [selectedNode, setSelectedNode] = useState(null);
+  const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+  const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
+  const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
+  const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
+  const i18n = useContext(I18nContext);
+  const { bottom } = useSafeAreaInsets();
+  const router = useRouter();
+  const { id, itemId } = useLocalSearchParams();
+
+  const [text, setText] = useState("");
+  const [translate, setTranslate] = useState(false);
+
+  const inputRef = useRef<TextInput>(null);
+
+
+  useEffect(() => {
+    if (id && isMounted) {
+      console.log('Fetching participatory process components for ID:', id);
+      getParticipatoryProcessComponents(id);
+    }
+  }, [id, isMounted]);
+
+  useEffect(() => {
+    if (components.length > 0) {
+        setLocalComponents(components);
+        const foundProposal = components
+        .flatMap(component => component.proposals.edges)
+        .find(edge => edge.node.id === itemId)?.node;
+        setSelectedNode(foundProposal);
+    }
+  }, [components, itemId]);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+
+  const dismissKeyboard = () => {
+    Keyboard.dismiss();
+  };
+
+  const toggleCamera = () => {
+    resetImageSource();
+    resetPhotoPath();
+    setEnableCamera(!showCamera);
+    router.push("/pages/CameraScreen"); // Navigate to InformationScreen
+  };
+
+  const handleSubmit = async () => {
+    if (text.trim()) {
+      const newCommentObject = {
+        body: text,
+        id: uuid.v4().toString(),
+        createdAt: new Date().toISOString(),
+      };
+  
+     // const currentCommentsCount = selectedNode.comments.length;
+     // console.log('Number of comments before adding new one:', currentCommentsCount);
+     // console.log('Node : ' , selectedNode.id);
+  
+      const updatedComments = [...selectedNode.comments, newCommentObject];
+      const updatedNode = { ...selectedNode, comments: updatedComments };
+  
+     // const newCommentsCount = updatedComments.length;
+     // console.log('Number of comments after adding new one:', newCommentsCount);
+  
+      // Update the components in storage
+      await updateComponentsInStorage(updatedNode, id);
+  
+      // Go back to the previous screen
+      router.back();
+    } else {
+      console.log('New comment is empty, not submitting.');
+    }
+  };
+  
+
+  const clearState = () => {
+    setIsPlaying(false);
+    setText("");
+    setTranslate(false);
+    setMySimplify(null);
+    seta1Score(0);
+    seta2Score(0);
+    setb1Score(0);
+    setttlScore(0);
+  };
+
+  const simplifyText = async (proficiency: string) => {
+    if (!text.trim()) {
+      Toast.show("Must provide input text.", {
+        duration: Toast.durations.SHORT,
+      });
+      return;
+    }
+
+    setIsSimplify(true);
+    const proficiencyMap = {
+      a1: "easyRead",
+      a2: "easyLanguage",
+      b1: "simpleLanguage",
+    };
+    const proficiencyField = proficiencyMap[proficiency] || "easyRead";
+
+    if (
+      mySimplify &&
+      mySimplify[proficiencyField] &&
+      mySimplify[proficiencyField].text
+    ) {
+      setText(mySimplify[proficiencyField].text);
+      seta1Score(mySimplify[proficiencyField].scores.a1score);
+      seta2Score(mySimplify[proficiencyField].scores.a2score);
+      setb1Score(mySimplify[proficiencyField].scores.b1score);
+      setttlScore(mySimplify[proficiencyField].scores.ttlscore);
+      setIsSimplify(false);
+      return;
+    }
+
+    try {
+      const result = await capitoSimplify(text, "en", proficiency);
+      const capitioResponse = result.content;
+      const scores = await capitoAssistanceScores(result.content, "en");
+
+      seta1Score(scores.a1.combined);
+      seta2Score(scores.a2.combined);
+      setb1Score(scores.b1.combined);
+      setttlScore(
+        100 -
+          Math.ceil(
+            (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
+          )
+      );
+
+      setMySimplify((prevData) => {
+        const safePrevData = prevData ?? {
+          id: uuid.v4() as string,
+          date: new Date().toISOString(),
+          originalText: {
+            text: text,
+            scores: {
+              a1score: a1Score,
+              a2score: a2Score,
+              b1score: b1Score,
+              ttlscore: ttlScore,
+            },
+          },
+          easyRead: {
+            text: "",
+            scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+          },
+          easyLanguage: {
+            text: "",
+            scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+          },
+          simpleLanguage: {
+            text: "",
+            scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+          },
+        };
+
+        return {
+          ...safePrevData,
+          [proficiencyField]: {
+            text: capitioResponse,
+            scores: {
+              a1score: scores.a1.combined,
+              a2score: scores.a2.combined,
+              b1score: scores.b1.combined,
+              ttlscore: Math.ceil(
+                (scores.a1.combined + scores.a2.combined + scores.b1.combined) /
+                  3
+              ),
+            },
+          },
+        };
+      });
+
+      setText(capitioResponse);
+      setTranslate(true);
+    } catch (error) {
+      console.error("Error in capitoSimplify:", error);
+    } finally {
+      setIsSimplify(false);
+    }
+  };
+
+  const showOriginalText = async () => {
+    if (mySimplify && mySimplify.originalText) {
+      setText(mySimplify.originalText.text);
+      seta1Score(mySimplify.originalText.scores.a1score);
+      seta2Score(mySimplify.originalText.scores.a2score);
+      setb1Score(mySimplify.originalText.scores.b1score);
+      setttlScore(mySimplify.originalText.scores.ttlscore);
+    }
+  };
+
+  const saveToFavourites = async () => {
+    addFav(mySimplify);
+    Toast.show("Added to favourites.", {
+      duration: Toast.durations.LONG,
+    });
+  };
+
+  const hideKeyBoard = async () => {
+    Keyboard.dismiss();
+  };
+
+  const DismissKeyboard = ({ children }) => (
+    <TouchableWithoutFeedback onPress={() => { Keyboard.dismiss(); }}>
+      {children}
+    </TouchableWithoutFeedback>
+  );
+
+  useEffect(() => {
+    const fetchScores = async () => {
+      try {
+        if (text.length > 0 && !translate) {
+          const score = await capitoAssistanceScores(text, "en");
+          seta1Score(score.a1.combined);
+          seta2Score(score.a2.combined);
+          setb1Score(score.b1.combined);
+          setttlScore(
+            100 -
+              Math.ceil(
+                (score.a1.combined + score.a2.combined + score.b1.combined) / 3
+              )
+          );
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    fetchScores();
+  }, [text, translate]);
+
+  const navigatetoFullScreen = () => {
+    setIsPlaying(false);
+    router.push({
+      pathname: "/pages/FullScreen",
+      params: {
+        simplifyObject: JSON.stringify(mySimplify),
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (voicestate.results.length > 0) {
+      setText(voicestate.results[0]);
+    } else if (voicestate.partialResults.length > 0) {
+      setText(voicestate.partialResults[0]);
+    }
+  }, [voicestate.results, voicestate.partialResults]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const keyboardShowSub = Keyboard.addListener("keyboardDidShow", () => {
+        setHideControls(true);
+      });
+
+      const keyboardHideSub = Keyboard.addListener("keyboardDidHide", () => {
+        hideKeyBoard();
+        setHideControls(false);
+      });
+
+      return () => {
+        keyboardShowSub.remove();
+        keyboardHideSub.remove();
+      };
+    }, [])
+  );
+
+  useEffect(() => {
+    try {
+      console.log("---" + recognisedText + "---");
+      if (recognisedText && recognisedText.length > 0) {
+        setText(recognisedText);
+        resetImageSource();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, [recognisedText]);
+
+  //Dark Mode Context
+  const theme = useThemeContext();
+
+  return (
+    <>
+      <SafeAreaView style={styles.page}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <StatusBar style={theme === "light" ? "dark" : "light"} />
+        <View style={styles.banner}>
+          <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
+        </View>
+        <View style={styles.header}>
+          <Text style={styles.title}>{i18n?.translate("aitextsimplify")}</Text>
+          {text.length > 0 && (
+            <AnimatedProgressBar
+              percentage={ttlScore}
+              colors={[Colors.lightGreen, Colors.yellow, Colors.lightRed]}
+              duration={500}
+            />
+          )}
+        </View>
+        <View style={styles.containerInput}>
+          <TextInput
+            ref={inputRef}
+            editable={true}
+            style={styles.textInput}
+            multiline={true}
+            value={text}
+            onChangeText={setText}
+            inputAccessoryViewID={inputAccessoryViewID}
+          />
+          {translate && (
+            <>
+              <View style={styles.bottomColumn}>
+                <Link
+                  href={{
+                    pathname: "/pages/FullScreen",
+                    params: {
+                      simplifyObject: JSON.stringify(mySimplify),
+                    },
+                  }}
+                >
+                  <Ionicons name="resize-outline" size={35} color="#48cee1" />
+                </Link>
+              </View>
+              <View style={styles.rightTopColumn}>
+                {(!mySimplify || (mySimplify && mySimplify.originalText.text !== text)) && (
+                  <TouchableOpacity onPress={showOriginalText}>
+                    <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
+                  </TouchableOpacity>
+                )}
+              </View>
+            </>
+          )}
+          {text.length > 0 && (
+            <View style={styles.rightColumn}>
+              <TouchableOpacity onPress={clearState}>
+                <Ionicons name="close-circle" size={35} color="#48cee1" />
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+        {!hideControls && (
+
+            <View style={styles.buttonsAIRow}>
+              <View style={styles.buttonContainer}>
+                <CustomButtonComponent
+                  iconUri={b1ImageUri}
+                  shadowColor="grey"
+                  onPress={() => simplifyText("b1")}
+                />
+              </View>
+              <View style={styles.buttonContainer}>
+                <CustomButtonComponent
+                  iconUri={a2ImageUri}
+                  shadowColor="grey"
+                  onPress={() => simplifyText("a2")}
+                />
+  
+              </View>
+              <View style={styles.buttonContainer}>
+                <CustomButtonComponent
+                  iconUri={a1ImageUri}
+                  shadowColor="grey"
+                  onPress={() => simplifyText("a1")}
+                />
+
+              </View>
+            </View>
+        )}
+        {!hideControls && text.length === 0 && !voicestate.isRecording && (
+          <View style={styles.buttonsRow}>
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                onPress={() => {
+                  clearState();
+                  openGallery();
+                }}
+              >
+                <Ionicons name="images" size={40} color="#48cee1" />
+              </TouchableOpacity>
+            </View>
+            <View style={[styles.buttonContainer]}>
+              <TouchableOpacity
+                style={styles.toolbar}
+                onPress={() => {
+                  if (voicestate.isRecording) {
+                    stopRecognizing();
+                  } else {
+                    clearState();
+                    startRecognizing();
+                  }
+                }}
+              >
+                <Ionicons
+                  name={
+                    voicestate.isRecording
+                      ? "stop-circle-outline"
+                      : "mic-circle-outline"
+                  }
+                  size={90}
+                  color="#48cee1"
+                />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                onPress={() => {
+                  clearState();
+                  toggleCamera();
+                }}
+              >
+                <Ionicons name="camera" size={48} color="#48cee1" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+        {(isSimplify || isRecognising) && (
+          <View style={styles.activityIndicatorStyle}>
+            <ActivityIndicator size="large" color="#48cee1" />
+          </View>
+        )}
+        <View style={styles.modalFooter}>
+          <TouchableOpacity style={styles.footerButton} onPress={() => router.back()}>
+            <Text style={styles.cancelButtonText}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.footerButton}
+            onPress={() => {
+              // Implement your submit logic here
+              handleSubmit();
+            }}
+          >
+            <Text style={styles.submitButtonText}>Submit</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+      {Platform.OS === "ios" && (
+        <InputAccessoryView nativeID={inputAccessoryViewID}>
+          <Button onPress={() => hideKeyBoard()} title="Done" />
+        </InputAccessoryView>
+      )}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: {
+    flex: 1,
+    paddingTop: Constants.statusBarHeight,
+    backgroundColor: colorTheme().background,
+    justifyContent: "space-between", // Ensure footer stays at the bottom
+  },
+  banner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 10,
+  },
+  header: {
+    backgroundColor: "transparent",
+    marginTop: 5,
+    marginBottom: 5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  title: {
+    color: colorTheme().text,
+    fontSize: 30,
+    fontFamily: "InterSemi",
+    letterSpacing: 3.0,
+    paddingTop: 5,
+  },
+  containerInput: {
+    position: "relative",
+    backgroundColor: colorTheme().card,
+    flexDirection: "row",
+    borderRadius: 10,
+    marginLeft: 10,
+    marginRight: 10,
+    flex: 1, // Ensure text input expands to fill available space
+  },
+  textInput: {
+    flex: 1,
+    paddingLeft: 10,
+    fontSize: 15,
+    fontFamily: "InterSemi",
+    textAlignVertical: 'top',
+    minHeight: 300,
+    maxHeight: 370,
+    paddingTop: 50,
+    paddingBottom: 30,
+    borderRadius: 10,
+    backgroundColor: colorTheme().card,
+    color: colorTheme().text,
+  },
+  bottomColumn: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: colorTheme().card,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 20,
+    borderRadius: 10,
+  },
+  rightTopColumn: {
+    position: "absolute",
+    right: 0,
+    top: 0,
+    backgroundColor: colorTheme().background,
+  },
+  rightColumn: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+  },
+  buttonsRow: {
+    flexDirection: "row",
+    backgroundColor: colorTheme().background,
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 10,
+  },
+  buttonContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colorTheme().background,
+  },
+  toolbar: {
+    backgroundColor: colorTheme().card,
+    borderRadius: 55,
+    marginBottom: 10,
+  },
+  buttonsAIRow: {
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    backgroundColor: colorTheme().background,
+    paddingTop: 10,
+    borderRadius: 20,
+  },
+  buttonTextContainer: {
+    alignItems: "center",
+  },
+  buttonAIText: {
+    fontSize: 14,
+    paddingTop: 0,
+    fontFamily: "InterSemi",
+    textAlign: "center",
+    color: "white",
+  },
+  activityIndicatorStyle: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colorTheme().actIndicator,
+  },
+  modalFooter: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    backgroundColor: 'white',
+    borderBottomLeftRadius: 10,
+    borderBottomRightRadius: 10,
+  },
+  footerButton: {
+    flex: 1,
+    marginHorizontal: 5,
+    backgroundColor: 'blue',
+    paddingVertical: 15,
+    borderRadius: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  cancelButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+});
