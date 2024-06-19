@@ -7,6 +7,7 @@ import CustomTextInput from "@components/platform/CustomTextInput";
 import { platformScreenStyles } from "@styles/SettingsStyles";
 import { Ionicons } from "@expo/vector-icons";
 import Colors from "@styles/Colors";
+import { colorTheme } from "@styles/ColorTheme";
 import Platform from "@customTypes/platform";
 
 interface PlatformModalProps {
@@ -23,10 +24,10 @@ const PlatformModal: React.FC<PlatformModalProps> = ({
   platforms,
 }) => {
   const styles = platformScreenStyles();
-
+  const themeColors = colorTheme();
   return (
     <Modal isVisible={isVisible}>
-      <View style={styles.modalContainer}>
+      <View style={[styles.modalContainer,{      backgroundColor: themeColors.card,}]}>
         <Formik
           initialValues={{ label: "", url: "" }}
           validationSchema={Yup.object({

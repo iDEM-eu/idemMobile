@@ -1,7 +1,6 @@
 import { StyleSheet } from "react-native";
 import Constants from "expo-constants";
-import Colors from "@styles/Colors";
-import { colorTheme } from "@styles/ColorTheme";
+
 
 /* ----------------------------- FULL SCREEN STYLES ----------------------------- */
 
@@ -13,7 +12,6 @@ export const fullScreenStyles = () => {
       paddingTop: Constants.statusBarHeight + 30,
       justifyContent: "center",
       flex: 1,
-      backgroundColor: colorTheme().background,
     },
 
     pageContent: {
@@ -28,7 +26,6 @@ export const fullScreenStyles = () => {
     },
 
     title: {
-      color: Colors.lightBlue,
       fontSize: 30,
       fontFamily: "InterBlack",
       letterSpacing: 1.1,
@@ -39,7 +36,6 @@ export const fullScreenStyles = () => {
     },
 
     description: {
-      color: colorTheme().text,
       letterSpacing: 1.1,
       fontSize: 20,
       fontFamily: "Inter",

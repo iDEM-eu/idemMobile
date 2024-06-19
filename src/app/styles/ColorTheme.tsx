@@ -42,5 +42,6 @@ const lightTheme = {
 };
 
 export const colorTheme = () => {
-  return useThemeContext() === "light" ? lightTheme : darkTheme;
+  const theme = useThemeContext();
+  return theme === "light" ? lightTheme : darkTheme;
 };

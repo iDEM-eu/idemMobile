@@ -1,6 +1,5 @@
 import { Dimensions, StyleSheet } from "react-native";
-import Colors from "@styles/Colors";
-import { colorTheme } from "@styles/ColorTheme";
+
 
 const screenWidth = Dimensions.get("window").width;
 /* ----------------------------- MAIN PAGE FOR FAVOURITES STYLES ----------------------------- */
@@ -11,7 +10,6 @@ export const favsStyles = () => {
   return StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colorTheme().background,
     },
 
     emptyListText: {
@@ -19,7 +17,6 @@ export const favsStyles = () => {
       textAlign: "center",
       marginTop: 20,
       marginBottom: 20,
-      color: colorTheme().text,
     },
   });
 };
@@ -37,14 +34,10 @@ export const searchBarStyles = () => {
       flexDirection: "row",
       alignItems: "center",
 
-      /* --------- Styling  --------- */
-      //Colors
-      backgroundColor: colorTheme().card,
 
       //Border
       borderRadius: 50,
       borderWidth: 0.5,
-      borderColor: colorTheme().border,
 
       //Padding
       paddingVertical: screenWidth * 0.01,
@@ -67,16 +60,12 @@ export const searchBarStyles = () => {
       paddingBottom: 10,
       paddingLeft: 10,
 
-      //Color
-      color: colorTheme().text,
     },
 
     filtersButton: {
       padding: screenWidth * 0.03,
-      backgroundColor: Colors.lightBlue,
       borderRadius: 10,
       borderWidth: 0.5,
-      borderColor: colorTheme().border,
     },
 
     header: {
@@ -92,14 +81,11 @@ export const bottomSheetStyles = () => {
   return StyleSheet.create({
     bottomSheet: {
       borderWidth: 0.5,
-      borderColor: colorTheme().border,
       borderRadius: 15,
       padding: 10,
-      backgroundColor: colorTheme().card,
     },
 
     indicator: {
-      backgroundColor: colorTheme().border,
     },
 
     closeButton: {
@@ -107,7 +93,6 @@ export const bottomSheetStyles = () => {
       //left: 350,
       top: screenWidth * 0.04,
       right: screenWidth * 0.04,
-      color: colorTheme().border,
     },
 
     bottomSheetHeadline: {
@@ -115,14 +100,12 @@ export const bottomSheetStyles = () => {
       fontWeight: "600",
       padding: 20,
       textAlign: "center",
-      color: colorTheme().text,
     },
 
     bottomSheetText: {
       fontSize: 16,
       fontWeight: "700",
       paddingLeft: 10,
-      color: colorTheme().text,
     },
 
     languageContainer: {
@@ -134,14 +117,11 @@ export const bottomSheetStyles = () => {
 
     languageButtons: {
       borderWidth: 0.5,
-      borderColor: colorTheme().border,
-      backgroundColor: colorTheme().lvlButton,
       borderRadius: 35,
       padding: 10,
     },
 
     languageButtonsPressed: {
-      backgroundColor: colorTheme().lvlButtonPress,
     },
 
     datePickerContainer: {
@@ -149,15 +129,12 @@ export const bottomSheetStyles = () => {
       alignItems: "center",
       borderRadius: 20,
       borderWidth: 0.5,
-      borderColor: colorTheme().border,
       margin: 10,
-      color: colorTheme().text,
-      backgroundColor: colorTheme().bgDatePicker,
       width: "65%",
     },
 
     datePickerLines: {
-      backgroundColor: colorTheme().border,
+
     },
 
     buttonsForm: {
@@ -169,7 +146,6 @@ export const bottomSheetStyles = () => {
 
     buttonFormat: {
       borderWidth: 0.5,
-      borderColor: colorTheme().border,
       borderRadius: 30,
     },
 
@@ -179,7 +155,7 @@ export const bottomSheetStyles = () => {
       padding: 15,
       paddingLeft: 20,
       paddingRight: 20,
-      color: Colors.white,
+     
     },
   });
 };
@@ -193,9 +169,7 @@ export const favsCardStyles = () => {
     favsCard: {
       flexDirection: "column",
       alignItems: "center",
-      backgroundColor: colorTheme().card,
       borderWidth: 0.5,
-      borderColor: colorTheme().border,
       borderRadius: 20,
       padding: 15,
       justifyContent: "flex-start",
@@ -205,7 +179,6 @@ export const favsCardStyles = () => {
       flexDirection: "row",
       textAlign: "justify",
       margin: 10,
-      color: colorTheme().text,
     },
 
     ogText: {
@@ -213,7 +186,7 @@ export const favsCardStyles = () => {
       alignItems: "center",
       justifyContent: "flex-start",
       width: "100%",
-      color: colorTheme().text,
+    
     },
 
     arrow: {
@@ -226,7 +199,6 @@ export const favsCardStyles = () => {
       margin: 10,
       fontSize: 18,
       fontWeight: "700",
-      color: colorTheme().text,
     },
   });
 };
@@ -234,7 +206,6 @@ export const favsCardStyles = () => {
 export const swipeableStyles = () => {
   return StyleSheet.create({
     rightView: {
-      backgroundColor: Colors.red,
       alignItems: "center",
       alignSelf: "center",
       justifyContent: "center",

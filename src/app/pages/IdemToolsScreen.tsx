@@ -52,7 +52,7 @@ Audio.setAudioModeAsync({
 export default function IdemToolsScreen() {
   const inputAccessoryViewID = "uniqueID";
 
-
+  const themeColors = colorTheme();
 
   const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
   const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
@@ -359,14 +359,14 @@ export default function IdemToolsScreen() {
 
   return (
     <>
-      <SafeAreaView style={styles.page}>
+      <SafeAreaView style={[styles.page,{    backgroundColor: themeColors.background,}]}>
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar style={theme === "light" ? "dark" : "light"} />
         <View style={styles.banner}>
           <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
         </View>
         <View style={styles.header}>
-          <Text style={styles.title}>{i18n?.translate("aitextsimplify")}</Text>
+          <Text style={[styles.title,{    color: themeColors.text}]}>{i18n?.translate("aitextsimplify")}</Text>
           {text.length > 0 && (
             <AnimatedProgressBar
               percentage={ttlScore}
@@ -375,11 +375,12 @@ export default function IdemToolsScreen() {
             />
           )}
         </View>
-        <View style={styles.containerInput}>
+        <View style={[styles.containerInput,{    backgroundColor: themeColors.card}]}>
           <TextInput
             ref={inputRef}
             editable={true}
-            style={styles.textInput}
+            style={[styles.textInput,{    backgroundColor: themeColors.card,
+              color: themeColors.text,}]}
             multiline={true}
             value={text}
             onChangeText={setText}
@@ -387,7 +388,7 @@ export default function IdemToolsScreen() {
           />
           {translate && (
             <>
-              <View style={styles.bottomColumn}>
+              <View style={[styles.bottomColumn,{    backgroundColor: themeColors.card,}]}>
                 <Link
                   href={{
                     pathname: "/pages/FullScreen",
@@ -399,7 +400,7 @@ export default function IdemToolsScreen() {
                   <Ionicons name="resize-outline" size={35} color="#48cee1" />
                 </Link>
               </View>
-              <View style={styles.rightTopColumn}>
+              <View style={[styles.rightTopColumn,{    backgroundColor: themeColors.background,}]}>
                 {(!mySimplify || (mySimplify && mySimplify.originalText.text !== text)) && (
                   <TouchableOpacity onPress={showOriginalText}>
                     <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
@@ -418,24 +419,24 @@ export default function IdemToolsScreen() {
         </View>
         {!hideControls && (
 
-            <View style={styles.buttonsAIRow}>
-              <View style={styles.buttonContainer}>
+            <View style={[styles.buttonsAIRow,{    backgroundColor: themeColors.background,}]}>
+              <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
                 <CustomButtonComponent
                   iconUri={b1ImageUri}
                   shadowColor="grey"
                   onPress={() => simplifyText("b1")}
                 />
               </View>
-              <View style={styles.buttonContainer}>
-                <CustomButtonComponent
+              <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
+              <CustomButtonComponent
                   iconUri={a2ImageUri}
                   shadowColor="grey"
                   onPress={() => simplifyText("a2")}
                 />
   
               </View>
-              <View style={styles.buttonContainer}>
-                <CustomButtonComponent
+              <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
+              <CustomButtonComponent
                   iconUri={a1ImageUri}
                   shadowColor="grey"
                   onPress={() => simplifyText("a1")}
@@ -445,8 +446,9 @@ export default function IdemToolsScreen() {
             </View>
         )}
         {!hideControls && text.length === 0 && !voicestate.isRecording && (
-          <View style={styles.buttonsRow}>
-            <View style={styles.buttonContainer}>
+          <View style={[styles.buttonsRow,{ backgroundColor: themeColors.background,}]}>
+   <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
+ 
               <TouchableOpacity
                 onPress={() => {
                   clearState();
@@ -456,9 +458,10 @@ export default function IdemToolsScreen() {
                 <Ionicons name="images" size={40} color="#48cee1" />
               </TouchableOpacity>
             </View>
-            <View style={[styles.buttonContainer]}>
+            <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
+ 
               <TouchableOpacity
-                style={styles.toolbar}
+                style={[styles.toolbar,{    backgroundColor: themeColors.card,}]}
                 onPress={() => {
                   if (voicestate.isRecording) {
                     stopRecognizing();
@@ -479,7 +482,8 @@ export default function IdemToolsScreen() {
                 />
               </TouchableOpacity>
             </View>
-            <View style={styles.buttonContainer}>
+            <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
+ 
               <TouchableOpacity
                 onPress={() => {
                   clearState();
@@ -492,7 +496,7 @@ export default function IdemToolsScreen() {
           </View>
         )}
         {(isSimplify || isRecognising) && (
-          <View style={styles.activityIndicatorStyle}>
+          <View style={[styles.activityIndicatorStyle,{    backgroundColor: themeColors.actIndicator,}]}>
             <ActivityIndicator size="large" color="#48cee1" />
           </View>
         )}
@@ -524,7 +528,6 @@ const styles = StyleSheet.create({
   page: {
     flex: 1,
     paddingTop: Constants.statusBarHeight,
-    backgroundColor: colorTheme().background,
     justifyContent: "space-between", // Ensure footer stays at the bottom
   },
   banner: {
@@ -541,7 +544,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   title: {
-    color: colorTheme().text,
     fontSize: 30,
     fontFamily: "InterSemi",
     letterSpacing: 3.0,
@@ -549,7 +551,6 @@ const styles = StyleSheet.create({
   },
   containerInput: {
     position: "relative",
-    backgroundColor: colorTheme().card,
     flexDirection: "row",
     borderRadius: 10,
     marginLeft: 10,
@@ -567,15 +568,12 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     paddingBottom: 30,
     borderRadius: 10,
-    backgroundColor: colorTheme().card,
-    color: colorTheme().text,
   },
   bottomColumn: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
-    backgroundColor: colorTheme().card,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
@@ -586,7 +584,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 0,
     top: 0,
-    backgroundColor: colorTheme().background,
+
   },
   rightColumn: {
     position: "absolute",
@@ -595,7 +593,6 @@ const styles = StyleSheet.create({
   },
   buttonsRow: {
     flexDirection: "row",
-    backgroundColor: colorTheme().background,
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 10,
@@ -604,17 +601,14 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colorTheme().background,
   },
   toolbar: {
-    backgroundColor: colorTheme().card,
     borderRadius: 55,
     marginBottom: 10,
   },
   buttonsAIRow: {
     flexDirection: "row",
     justifyContent: "space-evenly",
-    backgroundColor: colorTheme().background,
     paddingTop: 10,
     borderRadius: 20,
   },
@@ -636,7 +630,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colorTheme().actIndicator,
+
   },
   modalFooter: {
     width: '100%',

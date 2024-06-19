@@ -26,9 +26,11 @@ import { participatoryStyles } from "@styles/ParticipatoryStyles";
 import { useThemeContext } from "../context/ThemeContextProvider";
 import { usePlatformContext } from "@context/PlatformContextProvider";
 import { Colors } from "react-native/Libraries/NewAppScreen";
+import { colorTheme } from "@styles/ColorTheme";
 
 const SubscriptionScreen = () => {
   const styles = participatoryStyles();
+  const themeColors = colorTheme();
   const { selectedPlatform } = usePlatformContext();
   const webRefer = useRef(null);
   const slideAnim = useRef(new Animated.Value(-150)).current; // Initial position off-screen
@@ -762,10 +764,10 @@ useFocusEffect(
   }, [inputValue]); // Dependency on 'text' ensures this effect runs every time 'text' changes
   const theme = useThemeContext();
   return (
-    <SafeAreaView style={styles.page}>
+    <SafeAreaView style={[styles.page,{backgroundColor:themeColors.background}]}>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={[styles.container,{backgroundColor:themeColors.background}]}>
+      <View style={[styles.header,{backgroundColor:themeColors.background}]}>
   {canGoBack && (
     <TouchableOpacity onPress={goBack} style={styles.backButton}>
       <FeatherIcon name="chevron-left" size={36} color={theme === 'light'?  "#000" : "#fff"} />
@@ -819,8 +821,8 @@ useFocusEffect(
           enablePanDownToClose={true}
           onChange={handleBottomSheetChange}
           onClose={handleCloseStart}
-          backgroundStyle={[styles.bottomSheetBackground]} // Dynamic opacity
-          handleIndicatorStyle={styles.handleIndicator}
+          backgroundStyle={[styles.bottomSheetBackground,{backgroundColor:themeColors.border}]} // Dynamic opacity
+         
         >
           <View style={styles.contentContainer}>
             <View style={styles.bannerModal}>

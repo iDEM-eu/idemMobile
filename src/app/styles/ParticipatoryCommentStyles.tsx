@@ -1,6 +1,5 @@
 import { StyleSheet } from "react-native";
 import Constants from "expo-constants";
-import { colorTheme } from "@styles/ColorTheme";
 
 export const participatoryCommentStyles = () => {
   return (
@@ -8,11 +7,9 @@ export const participatoryCommentStyles = () => {
       page: {
         paddingTop: Constants.statusBarHeight,
         flex: 1,
-        backgroundColor: colorTheme().background,
       },
       container: {
         flex: 1,
-        backgroundColor: colorTheme().background,
         padding: 10,
       },
       screenTitle: {

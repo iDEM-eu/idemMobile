@@ -4,10 +4,11 @@ import { View, FlatList, Text, ActivityIndicator } from "react-native";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { languageScreenStyles } from "@/app/styles/SettingsStyles";
-import { colorTheme } from "@styles/ColorTheme";
 import { HeaderBackButton } from "@react-navigation/elements";
 import { useNavigation } from "expo-router";
 import { Languages } from "@/customTypes/languages";
+import { Colors } from "react-native/Libraries/NewAppScreen";
+import { colorTheme } from "@styles/ColorTheme";
 
 const languages: Languages[] = [
   { id: 'en', value: 'en', label: 'English', flag: require('@assets/flags/en.png') },
@@ -25,7 +26,7 @@ const LanguageScreen = () => {
 
   // Styles
   const styles = languageScreenStyles();
-
+  const themeColors = colorTheme();
   // Navigation
   const navigation = useNavigation<any>();
 
@@ -34,14 +35,14 @@ const LanguageScreen = () => {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container,{backgroundColor: themeColors.background,}]}>
       <Stack.Screen
         options={{
           title: "Language Settings",
-          headerStyle: { backgroundColor: colorTheme().stackScreen }, // #fff4e5 -> Blanched Almond
+          headerStyle: { backgroundColor:themeColors.stackScreen }, // #fff4e5 -> Blanched Almond
           headerTitleStyle: {
             fontWeight: "bold",
-            color: colorTheme().text,
+            color: themeColors.text,
           },
           headerTitleAlign: "center",
           headerLeft: (
@@ -49,14 +50,14 @@ const LanguageScreen = () => {
           ) => (
             <HeaderBackButton
               {...props}
-              tintColor={colorTheme().border}
+              tintColor={themeColors.border}
               onPress={() => navigation.goBack()}
             />
           ),
         }}
       />
 
-      <Text style={styles.titleDefaultAppLanguage}>Default Language</Text>
+      <Text style={[styles.titleDefaultAppLanguage,{color: themeColors.text}]}>Default Language</Text>
       <FlatList
         data={languages}
         renderItem={({ item }) => <LanguageItem language={item} />}
@@ -64,7 +65,7 @@ const LanguageScreen = () => {
         contentContainerStyle={styles.flatListDefaultAppLanguage}
       />
 
-      <Text style={styles.titleChangeLanguages}>Input Language ⬅️</Text>
+      <Text style={[styles.titleChangeLanguages,{  color: themeColors.text,}]}>Input Language ⬅️</Text>
       <FlatList
         data={languages}
         renderItem={({ item }) => <LanguageItem language={item} />}

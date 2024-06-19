@@ -6,7 +6,7 @@ import { useStarFilters } from "@context/StarFiltersContextProvider";
 import { useBottomSheet } from "@hooks/useBottomSheet";
 import { searchBarStyles } from "@styles/FavsStyles";
 import BottomSheet from "@gorhom/bottom-sheet";
-
+import { colorTheme } from "@styles/ColorTheme";
 interface SearchBarProps {
   //filteredData: Starred,
   //userInput: string,
@@ -28,10 +28,10 @@ const SearchBar = forwardRef<Ref, SearchBarProps>((props, ref) => {
 
   /* -------------------------------------------------------------------------------------------------- */
   const styles = searchBarStyles();
-
+  const themeColors = colorTheme();
   return (
     <View style={styles.header}>
-      <View style={styles.searchBar}>
+      <View style={[styles.searchBar, { backgroundColor: themeColors.card,borderColor:themeColors.border }]}>
         {/* Search Icon */}
         <Pressable>
           <Ionicons name="search-outline" size={30} color={Colors.lightBlue} />
@@ -43,7 +43,7 @@ const SearchBar = forwardRef<Ref, SearchBarProps>((props, ref) => {
           placeholderTextColor={Colors.grey}
           value={userInput}
           onChangeText={(text) => setUserInput(text)}
-          style={styles.input}
+          style={[styles.input, { color: themeColors.text}]}
         />
 
         {/* Delete User Input */}
@@ -56,7 +56,7 @@ const SearchBar = forwardRef<Ref, SearchBarProps>((props, ref) => {
       </View>
 
       {/* Filters Icon */}
-      <Pressable onPress={handleOpenPress} style={styles.filtersButton}>
+      <Pressable onPress={handleOpenPress} style={[styles.filtersButton, { backgroundColor: Colors.lightBlue,borderColor:themeColors.border}]}>
         <Ionicons name="options-outline" size={30} color={Colors.white} />
       </Pressable>
     </View>

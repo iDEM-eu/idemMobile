@@ -31,7 +31,7 @@ import { useThemeContext } from "@context/ThemeContextProvider";
 //Styles
 import { bottomSheetStyles } from "@styles/FavsStyles";
 import Colors from "@styles/Colors";
-
+import { colorTheme } from "@styles/ColorTheme";
 // Custom Bottom Sheet Interface
 interface CustomBottomSheetProps {
   title: string;
@@ -44,6 +44,7 @@ const CustomBottomSheet = forwardRef<Ref | null, CustomBottomSheetProps>(
     // Screen Width for diferent phone sizes
     /* ----------------------------------------- Styles ----------------------------------------- */
     const styles = bottomSheetStyles();
+    const themeColors = colorTheme();
     /* ----------------------------------------- Bottom Sheet variables ----------------------------------------- */
     const { setIsOpen, snapPoints, handleClosePress, renderBackdrop } =
       useBottomSheet(ref);
@@ -68,19 +69,20 @@ const CustomBottomSheet = forwardRef<Ref | null, CustomBottomSheetProps>(
         enablePanDownToClose={true}
         onClose={() => setIsOpen(false)}
         backdropComponent={renderBackdrop}
-        style={styles.bottomSheet}
-        backgroundStyle={styles.bottomSheet}
-        handleIndicatorStyle={styles.indicator}
+        style={[styles.bottomSheet, { backgroundColor: themeColors.card,borderColor:themeColors.border }]}
+        backgroundStyle={[styles.bottomSheet,{ backgroundColor: themeColors.card,borderColor:themeColors.border }]}
+        handleIndicatorStyle={[styles.indicator, { backgroundColor: themeColors.border }]}
       >
         {/* Headline Text */}
-        <Text style={styles.bottomSheetHeadline}>{props.title}</Text>
+        <Text style={[styles.bottomSheetHeadline, { color:themeColors.text }]}>{props.title}</Text>
 
         {/* Close Bottom Sheet Icon */}
-        <Pressable onPress={handleClosePress} style={styles.closeButton}>
+        <Pressable onPress={handleClosePress} style={[styles.closeButton, { backgroundColor:themeColors.border }]}
+      >
           <Ionicons
             name="close-circle-outline"
             size={35}
-            color={styles.closeButton.color}
+            color={themeColors.border}
           />
         </Pressable>
 
@@ -88,7 +90,7 @@ const CustomBottomSheet = forwardRef<Ref | null, CustomBottomSheetProps>(
 
         {/* ----------------------------------------- Type of Language Section ----------------------------------------- */}
 
-        <Text style={styles.bottomSheetText}>{"\n"}Type of language</Text>
+        <Text  style={[styles.bottomSheetText, { color:themeColors.text }]}>{"\n"}Type of language</Text>
 
         <View style={styles.languageContainer}>
           {["easyRead", "easyLanguage", "simpleLanguage"].map((key) => (
@@ -96,7 +98,8 @@ const CustomBottomSheet = forwardRef<Ref | null, CustomBottomSheetProps>(
               onPress={() => handleButtonPress(key)}
               style={() => [
                 styles.languageButtons,
-                pressedButtons.includes(key) && styles.languageButtonsPressed,
+                { borderColor: themeColors.border,backgroundColor:themeColors.lvlButton },
+                pressedButtons.includes(key) &&  { backgroundColor:themeColors.lvlButtonPress },
               ]}
               key={key}
             >
@@ -126,9 +129,9 @@ const CustomBottomSheet = forwardRef<Ref | null, CustomBottomSheetProps>(
         <View style={styles.buttonsForm}>
           <Pressable
             onPress={resetData}
-            style={[styles.buttonFormat, { backgroundColor: Colors.red }]}
+            style={[styles.buttonFormat, { borderColor: themeColors.border,backgroundColor: Colors.red }]}
           >
-            <Text style={styles.buttonsText}>Reset</Text>
+            <Text style={[styles.buttonsText, {color: Colors.white }]}>Reset</Text>
           </Pressable>
 
           <Pressable

@@ -17,7 +17,7 @@ import { Swipeable } from "react-native-gesture-handler";
 import Divider from "@components/favsScreen/Divider";
 import Colors from "@styles/Colors";
 import { favsCardStyles, swipeableStyles } from "@styles/FavsStyles";
-
+import { colorTheme } from "@styles/ColorTheme";
 interface FavsCardProps {
   fav: Starred;
   index: number;
@@ -28,7 +28,7 @@ const FavsCard = ({ fav, index }: FavsCardProps) => {
 
   const styleFavs = favsCardStyles();
   const styleSwipeable = swipeableStyles();
-
+  const themeColors = colorTheme();
   /* ----------------------------------------- Star Filters Functions ----------------------------------------- */
 
   const { filteredData, onDeleteHandler, formattedDate, filterData } =
@@ -39,7 +39,7 @@ const FavsCard = ({ fav, index }: FavsCardProps) => {
     return (
       <Pressable
         onPress={() => onDeleteHandler(id)}
-        style={styleSwipeable.rightView}
+        style={[styleSwipeable.rightView,{ backgroundColor: Colors.red}]}
       >
         <Ionicons name="trash-outline" size={30} color={Colors.white} />
       </Pressable>
@@ -61,7 +61,7 @@ const FavsCard = ({ fav, index }: FavsCardProps) => {
       {(index === 0 ||
         formattedDate(new Date(fav.date)) !==
           formattedDate(new Date(filteredData[index - 1].date))) && (
-        <Text style={styleFavs.dateStyle}>
+        <Text  style={[styleFavs.dateStyle, { color:themeColors.text }]}>
           {formattedDate(new Date(fav.date))}
         </Text>
       )}
@@ -75,7 +75,7 @@ const FavsCard = ({ fav, index }: FavsCardProps) => {
         >
           {/* ----------------------------------------- Favourites Card ----------------------------------------- */}
           <Pressable
-            style={styleFavs.favsCard}
+           style={[styleFavs.favsCard, { backgroundColor:themeColors.card,borderColor:themeColors.border }]}
             onLongPress={() => {
               console.log("Long Press");
             }}
@@ -90,7 +90,7 @@ const FavsCard = ({ fav, index }: FavsCardProps) => {
               <Text
                 numberOfLines={3}
                 ellipsizeMode="tail"
-                style={[styleFavs.favsText, { fontWeight: "600" }]}
+                style={[styleFavs.favsText, { fontWeight: "600",      color: themeColors.text, }]}
               >
                 {fav.originalText.text}
               </Text>
@@ -103,7 +103,7 @@ const FavsCard = ({ fav, index }: FavsCardProps) => {
             {["easyRead", "easyLanguage", "simpleLanguage"]
               .filter((key) => fav[key as keyof Starred]?.text)
               .map((key) => (
-                <View style={styleFavs.ogText} key={key}>
+                <View  style={[styleFavs.ogText]}key={key}>
                   <Image
                     source={
                       key === "easyRead"

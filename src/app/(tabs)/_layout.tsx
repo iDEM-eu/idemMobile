@@ -7,13 +7,15 @@ import { KeyboardAvoidingView, Platform } from "react-native";
 import { colorTheme } from "@styles/ColorTheme";
 
 export default function TabLayout() {
+
+  const themeColors = colorTheme();
   return (
     //  ,tabBarHideOnKeyboard: true
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colorTheme().tabBarColor,
-        tabBarActiveBackgroundColor: colorTheme().tabBarActive,
-        tabBarInactiveBackgroundColor: colorTheme().tabBar,
+        tabBarActiveTintColor: themeColors.tabBarColor,
+        tabBarActiveBackgroundColor: themeColors.tabBarActive,
+        tabBarInactiveBackgroundColor: themeColors.tabBar,
         tabBarHideOnKeyboard: true,
         tabBarStyle: { borderTopWidth: 0 },
       }}
