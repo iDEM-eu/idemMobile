@@ -6,9 +6,13 @@ import PlatformModal from "@components/platform/PlatformModal";
 import Header from "@components/platform/Header";
 import { platformScreenStyles } from "@styles/SettingsStyles";
 import { usePlatformContext } from "@context/PlatformContextProvider";
+import Colors from "@styles/Colors";
+import { colorTheme } from "@styles/ColorTheme";
+
 
 const PlatformScreen = () => {
   const styles = platformScreenStyles();
+  const themeColors = colorTheme();
   const {
     platforms,
     selectedForDelete,
@@ -26,7 +30,7 @@ const PlatformScreen = () => {
   } = usePlatformContext();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container,{      backgroundColor: themeColors.background,}]}>
       <Stack.Screen options={{ headerShown: false }} />
       <Header
         onAdd={isDeleteMode ? deleteSelectedPlatforms : toggleModal}

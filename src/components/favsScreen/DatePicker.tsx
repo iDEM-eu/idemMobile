@@ -14,7 +14,8 @@ import { useStarFilters } from "@context/StarFiltersContextProvider";
 import { useThemeContext } from "@context/ThemeContextProvider";
 //Styles
 import { bottomSheetStyles } from "@styles/FavsStyles";
-
+import Colors from "@styles/Colors";
+import { colorTheme } from "@styles/ColorTheme";
 // Custom Bottom Sheet Interface
 interface CustomBottomSheetProps {
   title: string;
@@ -26,7 +27,7 @@ const CustomDatePicker = () => {
   // Screen Width for diferent phone sizes
   /* ----------------------------------------- Styles ----------------------------------------- */
   const styles = bottomSheetStyles();
-
+  const themeColors = colorTheme();
   /* ----------------------------------------- Star Screen Filters ----------------------------------------- */
   const { date, handleDateChange } = useStarFilters();
 
@@ -42,7 +43,7 @@ const CustomDatePicker = () => {
   /* -------------------------------------------------------------------------------------------------- */
 
   return (
-    <View style={styles.datePickerContainer}>
+    <View style={[styles.datePickerContainer, { borderColor:themeColors.border,backgroundColor:themeColors.bgDatePicker }]}>
       <DatePicker
         key={key}
         date={date}
@@ -51,7 +52,6 @@ const CustomDatePicker = () => {
         //minimumDate={minDate}
         //maximumDate={new Date()}
         theme={theme}
-        dividerColor={styles.datePickerLines.backgroundColor}
       />
     </View>
   );

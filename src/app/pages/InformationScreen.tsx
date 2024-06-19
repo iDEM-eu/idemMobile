@@ -15,6 +15,9 @@ import bannerImage from "@assets/images/idemlogotrans.png";
 import euImage from "@assets/flags/euflag.png";
 import { Stack } from "expo-router";
 import * as Application from "expo-application";
+import { Colors } from "react-native/Libraries/NewAppScreen";
+import { colorTheme } from "@styles/ColorTheme";
+
 
 const InformationScreen = () => {
   const navigation = useNavigation();

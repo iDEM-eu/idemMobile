@@ -17,24 +17,19 @@ export const useThemeUpdate = () => {
 
 export const ThemeProvider = ({ children }: any) => {
   const userColorScheme = useColorScheme();
+  const initialTheme: Theme = userColorScheme || "light"; 
 
-  const [theme, setTheme] = useState<Theme>(() => {
-    // Use a callback to ensure userColorScheme is available
-    return userColorScheme || "light";
-  });
+  const [theme, setTheme] = useState<Theme>(initialTheme);
 
   const toggleTheme: ToggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
   };
 
-  // Only render children if userColorScheme is available
-  if (userColorScheme) {
-    return (
-      <ThemeContext.Provider value={theme}>
-        <ThemeUpdateContext.Provider value={toggleTheme}>
-          {children}
-        </ThemeUpdateContext.Provider>
-      </ThemeContext.Provider>
-    );
-  }
+  return (
+    <ThemeContext.Provider value={theme}>
+      <ThemeUpdateContext.Provider value={toggleTheme}>
+        {children}
+      </ThemeUpdateContext.Provider>
+    </ThemeContext.Provider>
+  );
 };

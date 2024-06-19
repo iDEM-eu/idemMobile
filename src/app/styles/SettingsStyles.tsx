@@ -1,6 +1,5 @@
 import { StyleSheet } from "react-native";
-import Colors from "@styles/Colors";
-import { colorTheme } from "@styles/ColorTheme";
+
 
 /* ----------------------------- MAIN PAGE FOR SETTINGS STYLES ----------------------------- */
 
@@ -12,7 +11,7 @@ export const settingsStyles = () => {
       flexGrow: 1,
       flexShrink: 1,
       flexBasis: 0,
-      backgroundColor: colorTheme().background,
+      
     },
     // /** Profile */
     // profile: {
@@ -63,7 +62,6 @@ export const settingsStyles = () => {
       paddingVertical: 12,
       fontSize: 12,
       fontWeight: "600",
-      color: Colors.sectionTitles,
       textTransform: "uppercase",
       letterSpacing: 1.1,
     },
@@ -74,7 +72,6 @@ export const settingsStyles = () => {
       alignItems: "center",
       justifyContent: "flex-start",
       height: 50,
-      backgroundColor: colorTheme().card,
       borderRadius: 8,
       marginBottom: 12,
       paddingLeft: 12,
@@ -94,7 +91,6 @@ export const settingsStyles = () => {
     rowLabel: {
       fontSize: 17,
       fontWeight: "400",
-      color: colorTheme().text,
     },
 
     rowSpacer: {
@@ -110,7 +106,7 @@ export const infoScreenStyles = () => {
   return StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colorTheme().background,
+     
     },
 
     header: {
@@ -133,12 +129,12 @@ export const infoScreenStyles = () => {
     headerTitle: {
       fontWeight: "bold",
       fontSize: 18,
-      color: colorTheme().text,
+
     },
 
     headerVersion: {
       fontSize: 12,
-      color: colorTheme().text,
+
     },
 
     banner: {
@@ -164,7 +160,6 @@ export const infoScreenStyles = () => {
       fontSize: 13,
       textAlign: "justify",
       lineHeight: 30,
-      color: colorTheme().text,
     },
   });
 };
@@ -178,7 +173,7 @@ export const languageScreenStyles = () => {
       padding: 10,
       justifyContent: "center",
       alignItems: "center",
-      backgroundColor: colorTheme().background,
+ 
     },
 
     titleDefaultAppLanguage: {
@@ -186,7 +181,7 @@ export const languageScreenStyles = () => {
       fontFamily: "Archivo-Regular",
       marginBottom: 10,
       marginTop: 10,
-      color: colorTheme().text,
+
     },
 
     titleChangeLanguages: {
@@ -194,7 +189,7 @@ export const languageScreenStyles = () => {
       fontFamily: "Archivo-Regular",
       marginTop: 10,
       marginBottom: 10,
-      color: colorTheme().text,
+    
     },
 
     flatListDefaultAppLanguage: {
@@ -233,8 +228,6 @@ export const languageItemStyles = () => {
       paddingHorizontal: 20,
       borderRadius: 10,
       borderWidth: 0.5,
-      borderColor: colorTheme().border,
-      backgroundColor: colorTheme().card,
       shadowColor: "black",
       shadowOffset: {
         width: 0,
@@ -251,8 +244,6 @@ export const languageItemStyles = () => {
       marginBottom: 10,
       borderRadius: 20,
       borderWidth: 1.5,
-      borderColor: colorTheme().border,
-      shadowColor: colorTheme().border,
       shadowOffset: {
         width: 0,
         height: 2,
@@ -265,7 +256,6 @@ export const languageItemStyles = () => {
     label: {
       fontSize: 14,
       fontWeight: "bold",
-      color: colorTheme().text,
       textAlign: "center",
     },
   });
@@ -279,11 +269,9 @@ export const platformScreenStyles = () => {
       paddingLeft: 20,
       paddingRight: 20,
       paddingTop: 50,
-      backgroundColor: colorTheme().background,
     },
 
     headerText: {
-      color: colorTheme().text,
       fontSize: 20,
       alignSelf: "center",
       fontWeight: "700",
@@ -292,22 +280,6 @@ export const platformScreenStyles = () => {
     backButton: {
       width: 36, // Define width similar to the icon size for symmetry
     },
-
-    radioGroup: {
-      marginTop: 20,
-      borderRadius: 8,
-      backgroundColor: colorTheme().card,
-      padding: 16,
-      elevation: 4,
-      shadowColor: colorTheme().border,
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.25,
-      shadowRadius: 3.84,
-    },
-
     radioButton: {
       flexDirection: "row",
       alignItems: "center",
@@ -316,7 +288,7 @@ export const platformScreenStyles = () => {
     radioLabel: {
       marginLeft: 8,
       fontSize: 16,
-      color: colorTheme().text,
+
     },
 
     flag: {
@@ -333,8 +305,7 @@ export const platformScreenStyles = () => {
     icons: {
       padding: 5,
       borderRadius: 20,
-      backgroundColor: colorTheme().addButtonPress,
-      color: colorTheme().text,
+
     },
 
     headerContainer: {
@@ -344,7 +315,6 @@ export const platformScreenStyles = () => {
     },
 
     emptyArrayText: {
-      color: colorTheme().text,
       alignSelf: "center",
       fontWeight: "400",
     },
@@ -352,21 +322,10 @@ export const platformScreenStyles = () => {
     flatListContainer: {
       padding: 10,
       margin: 5,
-      backgroundColor: colorTheme().card,
       borderRadius: 30,
     },
-
-    radioChecked: {
-      color: Colors.lightBlue,
-    },
-
-    radioUnchecked: {
-      color: colorTheme().text,
-    },
-
     /* MODAL STYLES */
     modalContainer: {
-      backgroundColor: colorTheme().card,
       borderRadius: 20,
       margin: 10,
       padding: 20,
@@ -378,13 +337,6 @@ export const platformScreenStyles = () => {
       marginTop: 20,
     },
 
-    modalLabel: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colorTheme().text,
-      margin: 5,
-      textAlign: "center",
-    },
     noWebViewContainer: {
       flex: 1,
       justifyContent: "center",
@@ -401,11 +353,8 @@ export const platformScreenStyles = () => {
 
     textInput: {
       borderWidth: 0.5,
-      borderColor: colorTheme().border,
       borderRadius: 40,
       padding: 15,
-      backgroundColor: colorTheme().textInput,
-      color: colorTheme().text,
     },
     /** Row */
     row: {
@@ -413,7 +362,7 @@ export const platformScreenStyles = () => {
       alignItems: "center",
       justifyContent: "flex-start",
       height: 50,
-      backgroundColor: colorTheme().card,
+
       borderRadius: 8,
       marginBottom: 12,
       paddingLeft: 12,
@@ -433,7 +382,7 @@ export const platformScreenStyles = () => {
     rowLabel: {
       fontSize: 17,
       fontWeight: "400",
-      color: colorTheme().text,
+
     },
 
     rowSpacer: {
@@ -457,7 +406,7 @@ export const customTextInputStyles = () => {
       borderWidth: 1,
       padding: 10,
       position: "relative",
-      backgroundColor: colorTheme().textInput,
+
     },
     icon: {
       marginRight: 8,
@@ -465,11 +414,9 @@ export const customTextInputStyles = () => {
     textInput: {
       flex: 1,
       fontSize: 16,
-      color: colorTheme().text,
       height: 40,
     },
     errorText: {
-      color: Colors.red,
       margin: 5,
       fontSize: 12,
     },

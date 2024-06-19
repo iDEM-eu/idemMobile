@@ -16,7 +16,9 @@ import a1Image from '@assets/iconLanguages/a1.png';
 import a2Image from '@assets/iconLanguages/a2.png';
 import b1Image from '@assets/iconLanguages/b1.png';
 import bannerImage from '@assets/images/bannerlogo.png';
+
 import { colorTheme } from "@styles/ColorTheme";
+import { participatoryItemStyles } from '@styles/ParticipatoryItemStyles';
 import { useLanguageService } from '@hooks/useLanguageService';
 
 const languages = [
@@ -31,6 +33,7 @@ const ParticipatoryItemScreen = () => {
   const { components, loading, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
 
 
+  const themeColors = colorTheme();
   const [selectedNode, setSelectedNode] = useState(null);
   const [translatedItems, setTranslatedItems] = useState({});
   const [simplifiedItems, setSimplifiedItems] = useState({});
@@ -45,6 +48,7 @@ const ParticipatoryItemScreen = () => {
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
+  const styles = participatoryItemStyles();
 
   useEffect(() => {
     if (id) {
@@ -116,21 +120,21 @@ const ParticipatoryItemScreen = () => {
     const language = languages.find(lang => lang.id === detectedLanguage);
 
     return (
-      <View style={participatoryItemStyles.itemContainer}>
-        <View style={participatoryItemStyles.itemHeader}>
-          <Text style={participatoryItemStyles.itemTitle}>{title}</Text>
+      <View style={[styles.itemContainer,{backgroundColor:themeColors.card}]}>
+        <View style={styles.itemHeader}>
+          <Text style={[styles.itemTitle,{color:themeColors.text}]}>{title}</Text>
           {language && <Image source={{ uri: language.flag }} style={participatoryItemStyles.flagIcon} />}
         </View>
-        <Text style={participatoryItemStyles.itemDescription}>{description}</Text>
+        <Text style={[styles.itemDescription,{color:themeColors.partText}]}>{description}</Text>
 
-        <View style={participatoryItemStyles.buttonRow}>
+        <View style={styles.buttonRow}>
           <TouchableOpacity
-            style={participatoryItemStyles.iconButton}
+            style={styles.iconButton}
             onPress={() => handleTranslate(node.id, title, description, setTranslatedItems)}
           >
             <MaterialIcons name="translate" size={38} color="black" />
           </TouchableOpacity>
-          <View style={participatoryItemStyles.buttonGroup}>
+          <View style={styles.buttonGroup}>
             <CustomButtonComponent
               iconUri={b1ImageUri}
               onPress={() => handleSimplify(node.id, 'b1', description, setSimplifiedItems)}
@@ -145,7 +149,7 @@ const ParticipatoryItemScreen = () => {
             />
           </View>
           <TouchableOpacity
-            style={participatoryItemStyles.iconButton}
+            style={styles.iconButton}
             onPress={() => handlePlayStop(`${title}. ${description}`)}
           >
             <MaterialIcons
@@ -156,14 +160,14 @@ const ParticipatoryItemScreen = () => {
           </TouchableOpacity>
         </View>
 
-        <View style={participatoryItemStyles.divider} />
+        <View style={styles.divider} />
 
-        <View style={participatoryItemStyles.footerContainer}>
+        <View style={styles.footerContainer}>
           <TouchableOpacity onPress={() => handlePressComments(node)}>
-            <Text style={participatoryItemStyles.commentButton}>Comments: {commentCount}</Text>
+            <Text style={styles.commentButton}>Comments: {commentCount}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={participatoryItemStyles.publishButton} onPress={() => handlePublish(node)}>
-            <Text style={participatoryItemStyles.publishButtonText}>Participate</Text>
+          <TouchableOpacity style={styles.publishButton} onPress={() => handlePublish(node)}>
+            <Text style={styles.publishButtonText}>Participate</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -171,24 +175,24 @@ const ParticipatoryItemScreen = () => {
   };
 
   return (
-    <SafeAreaView style={participatoryItemStyles.container}>
+    <SafeAreaView style={[styles.container,{backgroundColor:themeColors.background}]}>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={participatoryItemStyles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={participatoryItemStyles.backButton}>
+      <View style={[styles.header,{backgroundColor:themeColors.card}]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <FeatherIcon name="chevron-left" size={36} color="#000" />
         </TouchableOpacity>
-        <View style={participatoryItemStyles.headerTextContainer}>
-          <Text style={participatoryItemStyles.headerTitle}>Let's Participate</Text>
+        <View style={styles.headerTextContainer}>
+          <Text style={[styles.headerTitle,{color:themeColors.text}]}>Let's Participate</Text>
         </View>
       </View>
       <FlatList
         data={localComponents[0]?.proposals?.edges || []}
         keyExtractor={(item) => item.node.id}
         renderItem={renderItem}
-        contentContainerStyle={participatoryItemStyles.listContainer}
+        contentContainerStyle={styles.listContainer}
       />
       {(loading || isSimplifying || isTranslating) && (
-        <View style={participatoryItemStyles.activityIndicatorOverlay}>
+        <View style={styles.activityIndicatorOverlay}>
           <ActivityIndicator size="large" color="#48cee1" />
         </View>
       )}
@@ -196,118 +200,5 @@ const ParticipatoryItemScreen = () => {
   );
 };
 
-const participatoryItemStyles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colorTheme().background,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-start",
-    backgroundColor: colorTheme().card,
-    height: 45,
-  },
-  backButton: {
-    width: 36,
-    marginLeft: 10,
-  },
-  headerTextContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color:  colorTheme().text,
-  },
-  listContainer: {
-    paddingVertical: 10,
-  },
-  activityIndicatorOverlay: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.8)",
-  },
-  itemContainer: {
-    backgroundColor:  colorTheme().card,
-    padding: 15,
-    marginVertical: 8,
-    borderRadius: 5,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
-  },
-  itemHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 5,
-  },
-  itemTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    flex: 1, // Ensure title text does not overflow
-    color:  colorTheme().text,
-  },
-  flagIcon: {
-    width: 24,
-    height: 24,
-    marginLeft: 10
-  },
-  itemDescription: {
-    fontSize: 14,
-    color:  colorTheme().partText,
-  },
-  buttonRow: {
-    flexDirection: "row",
-    justifyContent: "space-evenly",
-    width: "100%",
-    paddingTop: 10,
-    paddingBottom: 10,
-    backgroundColor: "transparent",
-  },
-  iconButton: {
-    alignItems: "center",
-    padding: 10,
-  },
-  buttonGroup: {
-    flexDirection: "row",
-    position: "relative",
-  },
-  divider: {
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-    marginVertical: 10,
-  },
-  footerContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 10,
-  },
-  commentButton: {
-    color: "blue",
-    fontSize: 16,
-  },
-  publishButton: {
-    backgroundColor: "blue",
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 5,
-  },
-  publishButtonText: {
-    color: "white",
-    fontSize: 16,
-  },
-});
 
 export default ParticipatoryItemScreen;

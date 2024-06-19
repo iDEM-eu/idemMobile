@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
 import Constants from "expo-constants";
-import Colors from '@styles/Colors';
-import { colorTheme } from '@styles/ColorTheme';
+
 
 /* ----------------------------- MAIN PAGE FOR SETTINGS STYLES ----------------------------- */
 
@@ -12,11 +11,10 @@ export const subsciptionStyles = () => {
       page: {
         paddingTop: Constants.statusBarHeight,
         flex: 1,
-        backgroundColor: colorTheme().background,
       },
       container: {
         flex: 1,
-        backgroundColor: colorTheme().background,
+
       },
       bannerModal: {
         flexDirection: 'row',
@@ -25,7 +23,6 @@ export const subsciptionStyles = () => {
         padding: 10,
       },
       bottomSheetBackground: {
-        backgroundColor: colorTheme().border,
         opacity: 0.8
       },
       footerButton: {
@@ -107,7 +104,6 @@ export const subsciptionStyles = () => {
         alignItems: 'center',
         justifyContent: 'flex-start',
         position: 'relative',
-        backgroundColor: colorTheme().background,
         height: 45,
       },
       backButton: {

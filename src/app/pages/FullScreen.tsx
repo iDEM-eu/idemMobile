@@ -55,6 +55,7 @@ export default function FullScreen() {
   // Declare an empty array of OnpagingStep objects
   const onpageSteps: OnPageStep[] = [];
   const styles = fullScreenStyles();
+  const themeColors = colorTheme();
   let Simplify: Starred | null = null;
   //console.log(item?.simplifyObject);
   if (
@@ -169,7 +170,7 @@ export default function FullScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.page}>
+    <SafeAreaView  style={[styles.page, { backgroundColor: themeColors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       {/* <StatusBar style={theme === 'light'?  "dark" : "light"} /> */}
 
@@ -215,7 +216,7 @@ export default function FullScreen() {
             />
           </ScrollView>
           <LinearGradient
-            colors={[colorTheme().background, Colors.tLightBlue2]} // Gradient colors with opacity
+            colors={[themeColors.background, Colors.tLightBlue2]} // Gradient colors with opacity
             start={{ x: 0, y: 0 }} // Gradient starts at the top
             end={{ x: 0, y: 1 }} // Gradient ends at the bottom
             style={styles.footer}

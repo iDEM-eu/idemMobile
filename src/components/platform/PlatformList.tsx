@@ -29,7 +29,7 @@ const PlatformList: React.FC<PlatformListProps> = ({
   selectedPlatform, // Add selectedPlatform to destructured props
 }) => {
   const styles = platformScreenStyles();
-
+  const themeColors = colorTheme();
   const getFlag = (label: string) => {
     switch (label) {
       case "Decide Madrid":
@@ -57,7 +57,7 @@ const PlatformList: React.FC<PlatformListProps> = ({
             }
             onPress={() => onSelectForDelete(item.id)}
             color={Colors.lightBlue}
-            uncheckedColor={styles.radioUnchecked.color}
+            uncheckedColor={themeColors.text}
           />
         ) : (
           <RadioButton
@@ -68,11 +68,11 @@ const PlatformList: React.FC<PlatformListProps> = ({
                 : "unchecked"
             } // Check if the platform is selected
             onPress={() => onSelectPlatform(item)}
-            color={styles.radioChecked.color}
-            uncheckedColor={styles.radioUnchecked.color}
+            color={Colors.lightBlue}
+            uncheckedColor={themeColors.text}
           />
         )}
-        <Text style={styles.radioLabel}>{item.label}</Text>
+        <Text style={[styles.radioLabel,{      color: themeColors.text,}]}>{item.label}</Text>
         <Image source={getFlag(item.label)} style={styles.flag} />
       </TouchableOpacity>
     </View>
@@ -84,7 +84,7 @@ const PlatformList: React.FC<PlatformListProps> = ({
       renderItem={renderItem}
       keyExtractor={(item) => item.id}
       ListEmptyComponent={
-        <Text style={[styles.emptyArrayText, styles.flatListContainer]}>
+        <Text style={[styles.emptyArrayText,{   color: themeColors.text,}, styles.flatListContainer,{      backgroundColor: themeColors.card,}]}>
           No platforms available
         </Text>
       }

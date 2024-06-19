@@ -1,7 +1,6 @@
 import { StyleSheet } from "react-native";
 import Constants from "expo-constants";
-import Colors from "@styles/Colors";
-import { colorTheme } from "@styles/ColorTheme";
+
 
 /* ----------------------------- MAIN PAGE FOR SETTINGS STYLES ----------------------------- */
 
@@ -12,11 +11,9 @@ export const participatoryStyles = () => {
     page: {
       paddingTop: Constants.statusBarHeight,
       flex: 1,
-      backgroundColor: colorTheme().background,
     },
     container: {
       flex: 1,
-      backgroundColor: colorTheme().background,
     },
     bannerModal: {
       flexDirection: "row",
@@ -25,7 +22,6 @@ export const participatoryStyles = () => {
       padding: 10,
     },
     bottomSheetBackground: {
-      backgroundColor: colorTheme().border,
       opacity: 0.8,
     },
     footerButton: {
@@ -38,7 +34,7 @@ export const participatoryStyles = () => {
       justifyContent: "center",
     },
     handleIndicator: {
-      backgroundColor: Colors.grey,
+     
     },
     contentContainer: {
       flex: 1,
@@ -71,9 +67,7 @@ export const participatoryStyles = () => {
       alignItems: "center",
       padding: 10,
     },
-    iconColor: {
-      color: colorTheme().text,
-    },
+   
     activityIndicatorStyle: {
       position: "absolute",
       left: 0,
@@ -110,7 +104,6 @@ export const participatoryStyles = () => {
       alignItems: "center",
       justifyContent: "flex-start",
       position: "relative",
-      backgroundColor: colorTheme().background,
       height: 45,
     },
     backButton: {
@@ -275,38 +268,8 @@ export const participatoryStyles = () => {
     listContainer: {
       paddingVertical: 10,
     },
-    itemContainer: {
-      backgroundColor: colorTheme().card,
-      padding: 15,
-      marginVertical: 8,
-      borderRadius: 5,
-      shadowColor: "#000",
-      shadowOpacity: 0.1,
-      shadowRadius: 5,
-      shadowOffset: { width: 0, height: 2 },
-      elevation: 3,
-    },
-    itemHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 5,
-    },
-    itemTitle: {
-      fontSize: 18,
-      fontWeight: "bold",
-      flex: 1, // Ensure title text does not overflow
-      color: colorTheme().text,
-    },
-    daysToGo: {
-      fontSize: 14,
-      color: Colors.lightBlue,
-      marginLeft: 10,
-    },
-    itemDescription: {
-      fontSize: 14,
-      color: colorTheme().partText,
-    },
+   
+   
     divider: {
       borderBottomWidth: 1,
       borderBottomColor: "#ccc",
