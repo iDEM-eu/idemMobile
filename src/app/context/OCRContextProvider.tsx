@@ -12,7 +12,7 @@ const OCRContext = createContext<OCRContextType | undefined>(undefined);
 
 export const OCRContextProvider = ({ children }: PropsWithChildren<{}>) => {
   const camera = useCameraOCR();
-
+  console.log("OCRContextProvider");
   return <OCRContext.Provider value={camera}>{children}</OCRContext.Provider>;
 };
 

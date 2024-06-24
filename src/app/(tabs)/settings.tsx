@@ -88,7 +88,7 @@ export default function SettingsScreen() {
                 <FeatherIcon color={Colors.white} name="moon" size={20} />
               </View>
 
-              <Text style={styles.rowLabel}>Dark Mode</Text>
+              <Text style={[styles.rowLabel,{color:themeColors.text}]}>Dark Mode</Text>
 
               <View style={styles.rowSpacer} />
 
@@ -117,7 +117,7 @@ export default function SettingsScreen() {
                 <FeatherIcon name="layers" size={20} color={Colors.white} />
               </View>
 
-              <Text style={styles.rowLabel}>Platform</Text>
+              <Text style={[styles.rowLabel,{color:themeColors.text}]}>Platform</Text>
 
               <View style={styles.rowSpacer} />
 
@@ -130,7 +130,7 @@ export default function SettingsScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Resources</Text>
+          <Text style={[styles.sectionTitle,{color: Colors.sectionTitles}]}>Resources</Text>
             <TouchableOpacity
               onPress={() => {
                 // handle onPress
@@ -142,7 +142,7 @@ export default function SettingsScreen() {
                 <FeatherIcon color={Colors.white} name="info" size={20} />
               </View>
 
-              <Text style={styles.rowLabel}>About</Text>
+              <Text style={[styles.rowLabel,{color:themeColors.text}]}>About</Text>
 
               <View style={styles.rowSpacer} />
 

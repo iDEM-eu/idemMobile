@@ -70,6 +70,7 @@ const ParticipatoryProcessList = () => {
     navigation.navigate('pages/ParticipatoryItemScreen', {
       id: item.id
     });
+    //router.push({ pathname: '/pages/ParticipatoryItemScreen', params: { id: item.id } });
   };
 
   const removeHtmlTags = (text) => {

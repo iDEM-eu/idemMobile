@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, SafeAreaView, StyleSheet, Image } from 'react-native';
+import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, SafeAreaView, StatusBar, Image } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import useDecidimData from '@hooks/useDecidimData';
 import FeatherIcon from '@expo/vector-icons/Feather';
@@ -75,6 +75,7 @@ const ParticipatoryItemScreen = () => {
   };
 
   const handlePublish = (node) => {
+    console.log('particpiate');
     setSelectedNode(node);
     router.push({
       pathname: "/pages/IdemToolsScreen",
@@ -177,6 +178,7 @@ const ParticipatoryItemScreen = () => {
   return (
     <SafeAreaView style={[styles.container,{backgroundColor:themeColors.background}]}>
       <Stack.Screen options={{ headerShown: false }} />
+      <StatusBar style="dark" />
       <View style={[styles.header,{backgroundColor:themeColors.card}]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <FeatherIcon name="chevron-left" size={36} color="#000" />
