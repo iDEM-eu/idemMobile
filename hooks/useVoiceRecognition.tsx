@@ -7,6 +7,8 @@ export const useVoiceRecognition = () => {
     partialResults: [],
     isRecording: false,
   });
+  const [isReady, setIsReady] = useState(false); // Add isReady state
+  const [isResetting, setIsResetting] = useState(false); // Add isResetting state
   const stopInitiated = useRef(false); // Tracks if stop was manually initiated
 
   const onSpeechStart = useCallback(() => {
@@ -24,11 +26,12 @@ export const useVoiceRecognition = () => {
 
   const onSpeechEnd = useCallback(() => {
     console.log("onSpeechEnd");
-    setVoiceState((prevState) => ({ ...prevState, isRecording: false }));
     if (stopInitiated.current) {
       console.log("we have initiated a stop");
+      setVoiceState((prevState) => ({ ...prevState, isRecording: false }));
     } else {
-      console.log("Speech ended without manual stop, likely due to no input");
+      console.log("!stopInitiated.current " + stopInitiated.current);
+      setVoiceState((prevState) => ({ ...prevState, isRecording: false }));
     }
   }, []);
 
@@ -94,9 +97,29 @@ export const useVoiceRecognition = () => {
     }
   }, []);
 
+  const resetState = useCallback(() => {
+    console.log("RESET STATE");
+    setIsResetting(true); // Start reset process
+    setVoiceState({
+      results: [],
+      partialResults: [],
+      isRecording: false,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (isResetting && voicestate.partialResults.length === 0 && voicestate.results.length === 0) {
+      console.log("isReady set to true");
+      setIsReady(true); // Set isReady to true when partialResults and results are both empty
+      setIsResetting(false); // Reset the isResetting flag
+    }
+  }, [isResetting, voicestate.partialResults, voicestate.results]);
+
   return {
     voicestate,
     startRecognizing,
     stopRecognizing,
+    resetState,
+    isReady // Expose isReady
   };
 };

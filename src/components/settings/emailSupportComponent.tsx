@@ -10,7 +10,7 @@ import {
 import FeatherIcon from "@expo/vector-icons/Feather";
 import Colors from "@styles/Colors";
 import { settingsStyles } from "@/app/styles/SettingsStyles";
-
+import { colorTheme } from "@styles/ColorTheme";
 const idemSupport = "contact@idemSupport.ie"; // Example email direction
 const idemBugReport = "contact@idemBugReport.ie"; // Example email direction
 
@@ -21,7 +21,7 @@ const EmailSupport = ({
   backgroundColor,
 }: any) => {
   const styles = settingsStyles();
-
+  const themeColors = colorTheme();
   const handlePress = () => {
     const email = isBugReport ? idemBugReport : idemSupport;
     Linking.openURL(`mailto:${email}`);
@@ -33,7 +33,7 @@ const EmailSupport = ({
         <FeatherIcon color={iconColor} name={iconName} size={20} />
       </View>
 
-      <Text style={styles.rowLabel}>
+      <Text style={[styles.rowLabel,{color:themeColors.text}]}>
         {isBugReport ? "Report Issue" : "Contact Us"}
       </Text>
 

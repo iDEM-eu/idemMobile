@@ -37,9 +37,9 @@ import b1Image from "@assets/iconLanguages/b1.png";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { I18nContext } from "@app/_layout";
-import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useCamera } from "@context/OCRContextProvider";
+import {useVoice} from "@context/VoiceContextProvider";
 import { useFavs } from "@context/FavsContextProvider";
 import { Starred } from "@customTypes/starred";
 import uuid from "react-native-uuid";
@@ -68,8 +68,8 @@ export default function HomeScreen() {
   const styles = indexStyles();
   const screenWidth = Dimensions.get("window").width;
   const inputAccessoryViewID = "uniqueID";
-  const { voicestate, startRecognizing, stopRecognizing } =
-    useVoiceRecognition();
+  const { voicestate, startRecognizing, stopRecognizing,resetState,isReady } =
+    useVoice();
   const {
     openGallery,
     resetPhotoPath,
@@ -90,6 +90,8 @@ export default function HomeScreen() {
   const [isSimplify, setIsSimplify] = useState(false);
   const [mySimplify, setMySimplify] = useState<Starred | null>(null);
   const [hideControls, setHideControls] = useState(false);
+  const [hideToolBar, setHideToolBar] = useState(false);
+  const [hideSimplify, setHideSimplify] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
 
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
@@ -105,6 +107,8 @@ export default function HomeScreen() {
   const [translate, setTranslate] = useState(false);
 
   const inputRef = useRef<TextInput>(null);
+
+
   const dismissKeyboard = () => {
     Keyboard.dismiss();
   };
@@ -126,15 +130,19 @@ export default function HomeScreen() {
   };
 
   const clearState = () => {
+    console.log('START CLEAR STATE  !!!');
+    setText('');
     setIsPlaying(false);
-    setText("");
+    setHideToolBar(false);
     setTranslate(false);
     setMySimplify(null);
     seta1Score(0);
     seta2Score(0);
     setb1Score(0);
     setttlScore(0);
-  };
+    
+    console.log('CLEAR STATE  !!!');
+   };
 
   const simplifyText = async (proficiency: string) => {
     if (!text.trim()) {
@@ -264,8 +272,17 @@ export default function HomeScreen() {
       {children}
     </TouchableWithoutFeedback>
   );
+  useEffect(() => {
+    console.log('useEffect 1');
+    if (text.length > 0) {
+        setHideToolBar(true);
+    }else{
+      setHideToolBar(false);
+    }
+  }, [text]);
 
   useEffect(() => {
+    console.log('useEffect 2');
     const fetchScores = async () => {
       try {
         if (text.length > 0 && !translate) {
@@ -284,6 +301,14 @@ export default function HomeScreen() {
         console.error(e);
       }
     };
+    if(text.length > 0)
+      {
+        if(voicestate.isRecording == false) 
+        setHideSimplify(false);
+      }
+      else{
+        setHideSimplify(true);
+      }
 
     fetchScores();
   }, [text, translate]);
@@ -297,15 +322,59 @@ export default function HomeScreen() {
       },
     });
   };
+  useFocusEffect(
+    useCallback(() => {
+      console.log('index reset');
+      stopRecognizing();
+      resetState();
+      clearState();
+    }, [])
+  );
+  
+  
+  useEffect(() => {
+    if (isReady) {  // Check if isReady is true
+      const updateVoiceText = async () => {
+        try {
+          if (voicestate.partialResults.length) {
+            console.log('Toolsscreen updateVoiceText ' + voicestate.partialResults[0]);
+
+            if (voicestate.results.length > 0) {
+              setText(voicestate.results[0]);
+            } else if (voicestate.partialResults.length > 0) {
+              setText(voicestate.partialResults[0]);
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+      updateVoiceText();
+    }
+  }, [voicestate.results, voicestate.partialResults, isReady]);
 
   useEffect(() => {
-    if (voicestate.results.length > 0) {
-      setText(voicestate.results[0]);
-    } else if (voicestate.partialResults.length > 0) {
-      setText(voicestate.partialResults[0]);
-    }
-  }, [voicestate.results, voicestate.partialResults]);
+    if (isReady) {  // Check if isReady is true
+      const updateVoiceState = async () => {
+        try {
+          console.log('tools voicestate isrecording ' + voicestate.isRecording);
 
+          if (!voicestate.isRecording) {
+            if (text.length > 0) {
+              setHideToolBar(true);
+              setHideSimplify(false);
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+      updateVoiceState();
+    }
+  }, [voicestate.isRecording, isReady]);
+  
   useFocusEffect(
     useCallback(() => {
       const keyboardShowSub = Keyboard.addListener("keyboardDidShow", () => {
@@ -331,6 +400,8 @@ export default function HomeScreen() {
         try {
           if (recognisedText && recognisedText.length > 0) {
             setText(recognisedText);
+            setHideSimplify(false);
+            setHideToolBar(true);
           }
         } catch (e) {
           console.error(e);
@@ -371,7 +442,7 @@ export default function HomeScreen() {
           <TextInput
             ref={inputRef}
             editable={true}
-            style={[styles.textInput, { backgroundColor: themeColors.card, color: themeColors.text }]}
+            style={[styles.textInput, { backgroundColor: themeColors.backgroundColor, color: themeColors.text }]}
             multiline={true}
             value={text}
             onChangeText={setText}
@@ -424,7 +495,7 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {!hideControls && (
+        {!hideControls && !hideSimplify && (
           <View style={[styles.buttonToolbar, { backgroundColor: themeColors.background }]}>
             <View style={[styles.buttonsAIRow, { backgroundColor: themeColors.background }]}>
               <View style={styles.buttonTextContainer}>
@@ -461,24 +532,23 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {!hideControls && (
-          <View style={[styles.buttonsRow, { backgroundColor: themeColors.background }]}>
-            <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
+        {!hideControls && !hideToolBar && (
+          <View style={[styles.buttonsRow, { backgroundColor: themeColors.background, }]}>
+            <View style={[styles.buttonContainer, { backgroundColor: themeColors.background, }]}>
+
               <TouchableOpacity
                 onPress={() => {
                   clearState();
                   openGallery();
                 }}
-
               >
                 <Ionicons name="images" size={40} color="#48cee1" />
               </TouchableOpacity>
             </View>
-            <View
-              style={[styles.buttonContainer]}
-            >
+            <View style={[styles.buttonContainer, { backgroundColor: themeColors.background, }]}>
+
               <TouchableOpacity
-                style={[styles.toolbar, { backgroundColor: themeColors.card }]}
+                style={[styles.toolbar, { backgroundColor: themeColors.card, }]}
                 onPress={() => {
                   if (voicestate.isRecording) {
                     stopRecognizing();
@@ -499,7 +569,8 @@ export default function HomeScreen() {
                 />
               </TouchableOpacity>
             </View>
-            <View style={styles.buttonContainer}>
+            <View style={[styles.buttonContainer, { backgroundColor: themeColors.background, }]}>
+
               <TouchableOpacity
                 onPress={() => {
                   clearState();
@@ -511,7 +582,6 @@ export default function HomeScreen() {
             </View>
           </View>
         )}
-
         {(isSimplify || isRecognising) && (
           <View style={[styles.activityIndicatorStyle, { backgroundColor: themeColors.actIndicator }]}>
             <ActivityIndicator size="large" color="#48cee1" />

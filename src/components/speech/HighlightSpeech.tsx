@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Text, View, TextStyle, StyleSheet, ScrollView } from "react-native";
 import * as Speech from "expo-speech";
-
+import { colorTheme } from "@styles/ColorTheme";
 interface SpeechComponentProps {
   text: string;
   isPlaying: boolean;
@@ -28,6 +28,7 @@ const HighlightSpeech: React.FC<SpeechComponentProps> = ({
     from: 0,
     to: 0,
   });
+  const themeColors = colorTheme();
   // Correctly typing the ref as a ScrollView
   const scrollViewRef = useRef<ScrollView>(null);
   const [currentPosition, setCurrentPosition] = useState(0);
@@ -103,7 +104,7 @@ const HighlightSpeech: React.FC<SpeechComponentProps> = ({
     const after = text.substring(highlightSection.to);
 
     return (
-      <Text style={textStyle}>
+      <Text style={[textStyle,{color:themeColors.text}]}>
         {before}
         <Text style={highlightStyle}>{highlight}</Text>
         {after}

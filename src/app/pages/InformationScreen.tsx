@@ -17,7 +17,7 @@ import { Stack } from "expo-router";
 import * as Application from "expo-application";
 import { Colors } from "react-native/Libraries/NewAppScreen";
 import { colorTheme } from "@styles/ColorTheme";
-
+import { useThemeContext, useThemeUpdate } from "@context/ThemeContextProvider";
 
 const InformationScreen = () => {
   const navigation = useNavigation();
@@ -25,20 +25,23 @@ const InformationScreen = () => {
   const euImageUri = Image.resolveAssetSource(euImage).uri;
   const appVersion = Application.nativeApplicationVersion;
   const buildVersion = Application.nativeBuildVersion;
+  const theme = useThemeContext();
+  const themeColors = colorTheme();
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style="dark" />
-      <View style={styles.header}>
+      <StatusBar style={theme === "light" ? "dark" : "light"} />
+      <View style={[styles.header, { backgroundColor: themeColors.background }]}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.backButton}
         >
-          <FeatherIcon name="chevron-left" size={36} color="#000" />
-        </TouchableOpacity>
-        <View style={styles.headerTextContainer}>
-          <Text style={styles.headerTitle}>idemMobile</Text>
-          <Text style={styles.headerVersion}>
+       <FeatherIcon name="chevron-left" size={36} color={theme === "light" ? "#000" : "#fff"} />
+       </TouchableOpacity>
+        <View  style={[styles.headerTextContainer, { backgroundColor: themeColors.background}]}>
+          <Text  style={[styles.headerTitle, { backgroundColor: themeColors.background,color:themeColors.text }]}>idemMobile</Text>
+          <Text  style={[styles.headerVersione, { backgroundColor: themeColors.background,color:themeColors.text }]}>
             Version {appVersion} Build {buildVersion}
           </Text>
         </View>
@@ -50,7 +53,7 @@ const InformationScreen = () => {
         <Image style={styles.bannerImage} source={{ uri: bannerImageUri }} />
       </View>
       <ScrollView style={styles.textContainer}>
-        <Text style={styles.TextInfo}>
+        <Text style={[styles.TextInfo, { backgroundColor: themeColors.background,color:themeColors.text }]}>
           This iDEM Mobile App is a prototype text simplification system to
           support inclusive access and engagement in Democratic Spaces for
           Deliberation and Participation. There is much R&D to be done on the
