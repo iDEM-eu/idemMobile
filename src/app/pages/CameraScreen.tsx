@@ -31,7 +31,7 @@ const CameraScreen = () => {
       <SafeAreaView style={styles.container}>
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar style="dark" />
-        <CameraComponent />
+        <CameraComponent allowNavigation={true}/>
       </SafeAreaView>
     </View>
   );

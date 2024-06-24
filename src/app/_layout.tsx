@@ -12,7 +12,7 @@ import { OCRContextProvider } from "@context/OCRContextProvider";
 import { ThemeProvider } from "@context/ThemeContextProvider";
 import { PlatformProvider } from "@context/PlatformContextProvider";
 import FavsContextProvider from "@context/FavsContextProvider";
-
+import {VoiceProvider } from "@context/VoiceContextProvider"
 import {
   useFonts,
   Inter_900Black,
@@ -123,18 +123,19 @@ export default function RootLayout() {
             <GestureHandlerRootView style={{ flex: 1 }}>
               <RootSiblingParent>
                 <Animated.View style={{ flex: 1 }} entering={FadeIn}>
+                <VoiceProvider>
                   <OCRContextProvider>
                     <ApolloClientProvider>
                       <I18nContext.Provider value={i18n}>
                         <Stack>
-                          <Stack.Screen
-                            name="(tabs)"
-                            options={{ headerShown: false }}
-                          />
-                        </Stack>
+                        <Stack.Screen name="pages/IdemToolsScreen" options={{ headerShown: false }} />
+                        <Stack.Screen name="pages/CameraScreen" options={{ headerShown: false }} />
+                        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                                                </Stack>
                       </I18nContext.Provider>
                     </ApolloClientProvider>
                   </OCRContextProvider>
+                  </VoiceProvider>
                 </Animated.View>
               </RootSiblingParent>
             </GestureHandlerRootView>

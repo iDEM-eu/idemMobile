@@ -26,7 +26,7 @@ import b1Image from "@assets/iconLanguages/b1.png";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { I18nContext } from "@app/_layout";
-import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
+import {useVoice} from "@context/VoiceContextProvider";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useCamera } from "@context/OCRContextProvider";
 import { useFavs } from "@context/FavsContextProvider";
@@ -54,7 +54,7 @@ export default function IdemToolsScreen() {
 
   const themeColors = colorTheme();
 
-  const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
+  const { voicestate, startRecognizing, stopRecognizing } = useVoice();
   const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
   const { capitoSimplify, capitoAssistanceScores } = useCapitoService();
   const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
@@ -66,6 +66,8 @@ export default function IdemToolsScreen() {
   const [isSimplify, setIsSimplify] = useState(false);
   const [mySimplify, setMySimplify] = useState<Starred | null>(null);
   const [hideControls, setHideControls] = useState(false);
+  const [hideToolBar, setHideToolBar] = useState(false);
+  const [hideSimplify, setHideSimplify] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [localComponents, setLocalComponents] = useState([]);
@@ -83,6 +85,8 @@ export default function IdemToolsScreen() {
   const [translate, setTranslate] = useState(false);
 
   const inputRef = useRef<TextInput>(null);
+
+  const [isReset, setIsReset] = useState(false);
 
 
   useEffect(() => {
@@ -150,6 +154,7 @@ export default function IdemToolsScreen() {
   const clearState = () => {
     setIsPlaying(false);
     setText("");
+    setHideToolBar(false);
     setTranslate(false);
     setMySimplify(null);
     seta1Score(0);
@@ -302,7 +307,13 @@ export default function IdemToolsScreen() {
         console.error(e);
       }
     };
-
+    if(text.length > 0)
+      { 
+        setHideSimplify(false);
+      }
+      else{
+        setHideSimplify(true);
+      }
     fetchScores();
   }, [text, translate]);
 
@@ -315,15 +326,61 @@ export default function IdemToolsScreen() {
       },
     });
   };
+  /*
+  useFocusEffect(
+    useCallback(() => {
+      console.log('Toolsscreen reset');
+      resetState();
+      setIsReset(true);
+    }, [resetState])
+  );*/
 
-  useEffect(() => {
-    if (voicestate.results.length > 0) {
-      setText(voicestate.results[0]);
-    } else if (voicestate.partialResults.length > 0) {
-      setText(voicestate.partialResults[0]);
-    }
-  }, [voicestate.results, voicestate.partialResults]);
+  useFocusEffect(
+    useCallback(() => {
+      //if (isReset) {
+        const updateVoiceText = async () => {
+          try {
+            if(voicestate.partialResults.length){
+            console.log('Toolsscreen updateVoiceText ' + voicestate.partialResults[0]);
 
+            if (voicestate.results.length > 0) {
+              setText(voicestate.results[0]);
+            } else if (voicestate.partialResults.length > 0) {
+              setText(voicestate.partialResults[0]);
+            }
+          }
+          } catch (e) {
+            console.error(e);
+          }
+        };
+
+        updateVoiceText();
+     // }
+    }, [voicestate.results, voicestate.partialResults])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      //if (isReset) {
+        const updateVoiceState = async () => {
+          try {
+            console.log('tools voicestate isrecording ' + voicestate.isRecording);
+
+            if (voicestate.isRecording == false) {
+              if (text.length > 0) {
+                setHideToolBar(true);
+                setHideSimplify(false);
+              }
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        };
+
+        updateVoiceState();
+      //}
+    }, [voicestate.isRecording])
+  );
   useFocusEffect(
     useCallback(() => {
       const keyboardShowSub = Keyboard.addListener("keyboardDidShow", () => {
@@ -347,6 +404,7 @@ export default function IdemToolsScreen() {
       console.log("---" + recognisedText + "---");
       if (recognisedText && recognisedText.length > 0) {
         setText(recognisedText);
+        setHideToolBar(true);
         resetImageSource();
       }
     } catch (e) {
@@ -417,7 +475,7 @@ export default function IdemToolsScreen() {
             </View>
           )}
         </View>
-        {!hideControls && (
+        {!hideControls && !hideSimplify && (
 
             <View style={[styles.buttonsAIRow,{    backgroundColor: themeColors.background,}]}>
               <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
@@ -445,7 +503,7 @@ export default function IdemToolsScreen() {
               </View>
             </View>
         )}
-        {!hideControls && text.length === 0 && !voicestate.isRecording && (
+        {!hideControls && !hideToolBar && (
           <View style={[styles.buttonsRow,{ backgroundColor: themeColors.background,}]}>
    <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
  
@@ -500,6 +558,7 @@ export default function IdemToolsScreen() {
             <ActivityIndicator size="large" color="#48cee1" />
           </View>
         )}
+         {!hideControls && (
         <View style={styles.modalFooter}>
           <TouchableOpacity style={styles.footerButton} onPress={() => router.back()}>
             <Text style={styles.cancelButtonText}>Cancel</Text>
@@ -514,6 +573,7 @@ export default function IdemToolsScreen() {
             <Text style={styles.submitButtonText}>Submit</Text>
           </TouchableOpacity>
         </View>
+          )}
       </SafeAreaView>
       {Platform.OS === "ios" && (
         <InputAccessoryView nativeID={inputAccessoryViewID}>
