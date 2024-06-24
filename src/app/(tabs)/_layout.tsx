@@ -9,6 +9,7 @@ import { colorTheme } from "@styles/ColorTheme";
 export default function TabLayout() {
 
   const themeColors = colorTheme();
+  console.log('TabLayout _layout.tsx is being called'); // Debug log
   return (
     //  ,tabBarHideOnKeyboard: true
     <Tabs

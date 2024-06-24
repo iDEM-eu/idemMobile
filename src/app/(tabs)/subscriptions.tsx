@@ -16,9 +16,9 @@ import { Ionicons } from '@expo/vector-icons';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
 import ParticipatoryProcessList from '@/components/participate/ParticipatoryProcessList'; // Ensure the correct import
 import { franc } from 'franc';
-import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
+
 import { useCapitoService } from "@hooks/useCapitoService";
-import { useCamera } from "@context/OCRContextProvider";
+
 //import {translate} from '@utils/translate.js'
 import axios from "axios";
 import AnimatedProgressBar from "@components/progressBar/ProgressBar";
@@ -27,6 +27,7 @@ import { useThemeContext } from "../context/ThemeContextProvider";
 import { usePlatformContext } from "@context/PlatformContextProvider";
 import { Colors } from "react-native/Libraries/NewAppScreen";
 import { colorTheme } from "@styles/ColorTheme";
+import IdemToolsModal from '@/components/idemModal/IdemToolsModal';
 
 const SubscriptionScreen = () => {
   const styles = participatoryStyles();
@@ -50,17 +51,7 @@ const SubscriptionScreen = () => {
   const [isButtonSelect, setIsButtonSelect] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [canGoBack, setCanGoBack] = useState(false);
-  const { voicestate, startRecognizing, stopRecognizing } =
-    useVoiceRecognition();
-  const {
-    openGallery,
-    resetPhotoPath,
-    resetImageSource,
-    recognisedText,
-    showCamera,
-    setEnableCamera,
-    isRecognising,
-  } = useCamera();
+
   const {
     capitostate,
     capitoSimplify,
@@ -75,22 +66,23 @@ const SubscriptionScreen = () => {
   const [url, setUrl] = useState(selectedPlatform?.url || "");
   const [isActive, setIsActive] = useState(false); // State to track active status of bottom sheet
   const { top } = useSafeAreaInsets();
-  const snapPoints = useMemo(() => [ "75%", "90%"], []);
+  const snapPoints = useMemo(() => ["75%", "90%"], []);
   const [isWebView, setIsWebView] = useState(selectedPlatform?.webview || false);
   let bannerImageUri = '';
   if (selectedPlatform?.webview) {
     bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
 
-  }else{
+  } else {
     bannerImageUri = Image.resolveAssetSource(decidimbannerImage).uri;
- 
+
   }
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [inputValue, setInputValue] = useState("");
+ const [inputValue, setInputValue] = useState('');
+  const [shouldSubmit, setShouldSubmit] = useState(false);
   const [focusedInputName, setFocusedInputName] = useState("");
   const [focusedInputIndex, setFocusedInputIndex] = useState(-1);
 
@@ -169,24 +161,19 @@ const SubscriptionScreen = () => {
 
 
 
-useFocusEffect(
-  useCallback(() => {
-    setIsWebView(selectedPlatform?.webview || false); // Update local state based on the selected platform
-    if (selectedPlatform?.webview) {
-      setUrl(selectedPlatform.url);
-    } else {
-      setUrl(''); // Clear URL if webview is not enabled
-    }
-  }, [selectedPlatform])
-);
+  useFocusEffect(
+    useCallback(() => {
+      setIsWebView(selectedPlatform?.webview || false); // Update local state based on the selected platform
+      if (selectedPlatform?.webview) {
+        setUrl(selectedPlatform.url);
+      } else {
+        setUrl(''); // Clear URL if webview is not enabled
+      }
+    }, [selectedPlatform])
+  );
 
 
 
-
-  useEffect(() => {
-    // console.log('Recording ' +
-    // voicestate.isRecording );
-  }, [voicestate.isRecording]);
   const getButtonStyle = (isDisabled: any) => ({
     shadowColor: "grey",
     opacity: isDisabled ? 0.5 : 1,
@@ -266,13 +253,6 @@ useFocusEffect(
     setb1Score(0);
     setttlScore(0);
   };
-  const toggleCamera = () => {
-    resetImageSource();
-    resetPhotoPath();
-    setEnableCamera(!showCamera);
-    setModalVisible(false); // Hide modal when camera is active
-    router.push("/pages/CameraScreen"); // Navigate to InformationScreen
-  };
   const handleTranslate = async () => {
     setIsLoading(true); // Show loading indicator
     try {
@@ -311,11 +291,11 @@ useFocusEffect(
     const detectedLanguage = detectLanguage(text);
     console.log(
       "Detected Language: " +
-        detectedLanguage +
-        " prof " +
-        proficiency +
-        " text " +
-        text
+      detectedLanguage +
+      " prof " +
+      proficiency +
+      " text " +
+      text
     );
 
     if (detectedLanguage === "und") {
@@ -450,40 +430,23 @@ useFocusEffect(
     return input.replace(/<\/?[^>]+(>|$)/g, "");
   };
 
+  
+  const handleModalSubmit = (text) => {
+    console.log(text);
+    setInputValue(text); // Update the inputValue with the text from the modal
+    setShouldSubmit(true); // Set the flag to indicate submission
+  };
+
   useEffect(() => {
-    // console.log("state " + voicestate.isRecording);
-
-    if (voicestate.results.length > 0) {
-      console.log(inputValue + " " + voicestate.results[0]);
-      if (inputValue != voicestate.results[0])
-        setInputValue(voicestate.results[0]); // Set the first result as the text
-    } else {
-      if (voicestate.partialResults.length > 0) {
-        setInputValue(voicestate.partialResults[0]); // Set the first result as the text
-      }
+    if (shouldSubmit) {
+      handleSubmit();
+      setShouldSubmit(false); // Reset the flag after submission
     }
-  }, [voicestate.results, voicestate.partialResults]); // Depend on results and setText function
-  useFocusEffect(
-    useCallback(() => {
-      if (showCamera) {
-        setModalVisible(false);
-      } else if (recognisedText.length > 0) {
-        setModalVisible(true);
-        setInputValue(recognisedText);
-        resetImageSource(); // Clear the recognised text after setting it
-      }
+  }, [inputValue, shouldSubmit]);
 
-      return () => {
-        // Cleanup if needed
-      };
-    }, [showCamera, recognisedText])
-  );
 
   const handleSubmit = () => {
-    // Escape special characters in inputValue
-    console.log("Stop Recognizing");
-    // if(isRecognising)
-    stopRecognizing();
+
     const escapedInputValue = inputValue
       .replace(/\\/g, "\\\\")
       .replace(/'/g, "\\'")
@@ -494,11 +457,11 @@ useFocusEffect(
     // Log the focused input name, value, and index
     console.log(
       "Input Name: " +
-        focusedInputName +
-        " Value: " +
-        escapedInputValue +
-        " Index: " +
-        focusedInputIndex
+      focusedInputName +
+      " Value: " +
+      escapedInputValue +
+      " Index: " +
+      focusedInputIndex
     );
 
     const script = `
@@ -572,7 +535,6 @@ useFocusEffect(
     Keyboard.dismiss();
   };
   const handleCancel = () => {
-    stopRecognizing();
     // Log the focused input name, value, and index
     console.log(
       "Input Name: " + focusedInputName + " Index: " + focusedInputIndex
@@ -726,94 +688,59 @@ useFocusEffect(
       console.error(error);
     }
   }, [selectedText, languageFrom]); // Make sure to include all dependencies used in the callback
-  useEffect(() => {
-    let isActive = true;
-    // console.log('Use Effect Text')
-    const fetchScores = async () => {
-      try {
-        if (inputValue.length > 0) {
-          //console.log('1');
 
-          //console.log('2');
-          const score = await capitoAssistanceScores(inputValue, "en");
-          //console.log('3');
-          if (isActive) {
-            //console.log('4');
-            seta1Score(score.a1.combined);
-            seta2Score(score.a2.combined);
-            setb1Score(score.b1.combined);
-            setttlScore(
-              100 -
-                Math.ceil(
-                  (score.a1.combined + score.a2.combined + score.b1.combined) /
-                    3
-                )
-            );
-            //   console.log('ttlscore ' + ttlScore)
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    };
-
-    fetchScores();
-    return () => {
-      isActive = false;
-    }; // Cleanup function to avoid setting state on unmounted component
-  }, [inputValue]); // Dependency on 'text' ensures this effect runs every time 'text' changes
   const theme = useThemeContext();
   return (
-    <SafeAreaView style={[styles.page,{backgroundColor:themeColors.background}]}>
+    <SafeAreaView style={[styles.page, { backgroundColor: themeColors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={[styles.container,{backgroundColor:themeColors.background}]}>
-      <View style={[styles.header,{backgroundColor:themeColors.background}]}>
-  {canGoBack && (
-    <TouchableOpacity onPress={goBack} style={styles.backButton}>
-      <FeatherIcon name="chevron-left" size={36} color={theme === 'light'?  "#000" : "#fff"} />
-    </TouchableOpacity>
-  )}
-  <View style={styles.bannerContainer}>
-  {selectedPlatform?.webview ? (
-        <Image style={{ width: '35%', height: 45 }} source={{ uri: bannerImageUri }} />
-      ) : (
-        <Image style={{ width: '60%', height: 45 }} source={{ uri: bannerImageUri }} />
-      )}
-  </View>
-  <View style={styles.spacer} />
-</View>
-{isWebView ? (
-<WebView
- source={{ uri: url }}
- style={{ flex: 1 }}
-        ref={webRefer}
-        javaScriptEnabled={true}
-        injectedJavaScript={injectedJavaScript}
-        onMessage={handleWebViewMessage}
-        onNavigationStateChange={onNavigationStateChange}
-        onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
-        onError={handleError}
-        startInLoadingState
-        renderLoading={() => <ActivityIndicator size="large" color="#48cee1" />}
-      />
-    ) : (
-      <View style={styles.noWebViewContainer}>
-        <ParticipatoryProcessList />
-      </View>
-    )}
-                  {isLoading && (
-    <View style={styles.loadingOverlay}>
-      <ActivityIndicator size="large" color="#48cee1" />
-    </View>
-  )}
-{isSelectionStarted && (
-  <View style={styles.buttonSimpleContainer}>
-    <TouchableOpacity onPress={() => { console.log('Button click'); touchEnd(); }} style={styles.imageButton}>
-      <Image source={{ uri: bannerImageUri }} style={styles.image} />
-    </TouchableOpacity>
-  </View>
-)}
- 
+      <View style={[styles.container, { backgroundColor: themeColors.background }]}>
+        <View style={[styles.header, { backgroundColor: themeColors.background }]}>
+          {canGoBack && (
+            <TouchableOpacity onPress={goBack} style={styles.backButton}>
+              <FeatherIcon name="chevron-left" size={36} color={theme === 'light' ? "#000" : "#fff"} />
+            </TouchableOpacity>
+          )}
+          <View style={styles.bannerContainer}>
+            {selectedPlatform?.webview ? (
+              <Image style={{ width: '35%', height: 45 }} source={{ uri: bannerImageUri }} />
+            ) : (
+              <Image style={{ width: '60%', height: 45 }} source={{ uri: bannerImageUri }} />
+            )}
+          </View>
+          <View style={styles.spacer} />
+        </View>
+        {isWebView ? (
+          <WebView
+            source={{ uri: url }}
+            style={{ flex: 1 }}
+            ref={webRefer}
+            javaScriptEnabled={true}
+            injectedJavaScript={injectedJavaScript}
+            onMessage={handleWebViewMessage}
+            onNavigationStateChange={onNavigationStateChange}
+            onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+            onError={handleError}
+            startInLoadingState
+            renderLoading={() => <ActivityIndicator size="large" color="#48cee1" />}
+          />
+        ) : (
+          <View style={styles.noWebViewContainer}>
+            <ParticipatoryProcessList />
+          </View>
+        )}
+        {isLoading && (
+          <View style={styles.loadingOverlay}>
+            <ActivityIndicator size="large" color="#48cee1" />
+          </View>
+        )}
+        {isSelectionStarted && (
+          <View style={styles.buttonSimpleContainer}>
+            <TouchableOpacity onPress={() => { console.log('Button click'); touchEnd(); }} style={styles.imageButton}>
+              <Image source={{ uri: bannerImageUri }} style={styles.image} />
+            </TouchableOpacity>
+          </View>
+        )}
+
         <BottomSheet
           ref={bottomSheetRef}
           index={-1}
@@ -821,8 +748,8 @@ useFocusEffect(
           enablePanDownToClose={true}
           onChange={handleBottomSheetChange}
           onClose={handleCloseStart}
-          backgroundStyle={[styles.bottomSheetBackground,{backgroundColor:themeColors.border}]} // Dynamic opacity
-         
+          backgroundStyle={[styles.bottomSheetBackground, { backgroundColor: themeColors.border }]} // Dynamic opacity
+
         >
           <View style={styles.contentContainer}>
             <View style={styles.bannerModal}>
@@ -881,157 +808,8 @@ useFocusEffect(
             </BottomSheetScrollView>
           </View>
         </BottomSheet>
-        <Modal isVisible={modalVisible}>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            style={styles.modalContainer}
-          >
-            <View style={[styles.modalContent]}>
-              <View style={styles.bannerModal}>
-                <Image
-                  style={{ width: 140, height: 45 }}
-                  source={{ uri: bannerImageUri }}
-                />
-              </View>
-              {inputValue.length > 0 && (
-                <AnimatedProgressBar
-                  percentage={ttlScore}
-                  colors={[Colors.lightGreen, Colors.yellow, Colors.lightRed]}
-                  duration={500}
-                />
-              )}
-              <TextInput
-                placeholder="Enter text"
-                value={inputValue}
-                onChangeText={setInputValue}
-                style={styles.modalInput}
-                multiline={true}
-              />
+        <IdemToolsModal isVisible={modalVisible} onClose={handleCancel}  onSubmit={handleModalSubmit}  />
 
-              <View style={styles.buttonRow}>
-                <TouchableOpacity
-                  style={styles.iconButton}
-                  onPress={handleTranslate}
-                >
-                  <MaterialIcons name="translate" size={24} color="black" />
-                </TouchableOpacity>
-                <View style={styles.buttonGroup}>
-                  <CustomButtonComponent
-                    iconUri={b1ImageUri}
-                    onPress={() =>
-                      languageFrom !== "ca" &&
-                      simplifyText(true, inputValue, "b1")
-                    }
-                  />
-                  <CustomButtonComponent
-                    iconUri={a2ImageUri}
-                    onPress={() =>
-                      languageFrom !== "ca" &&
-                      simplifyText(true, inputValue, "a2")
-                    }
-                  />
-                  <CustomButtonComponent
-                    iconUri={a1ImageUri}
-                    onPress={() =>
-                      languageFrom !== "ca" &&
-                      simplifyText(true, inputValue, "a1")
-                    }
-                  />
-
-                  {languageFrom === "ca" && (
-                    <View style={styles.cover}>
-                      {/* Optional: Add text or icon to indicate disabled */}
-                    </View>
-                  )}
-                </View>
-
-                <TouchableOpacity
-                  style={styles.iconButton}
-                  onPress={() => setInputValue("")}
-                >
-                  <MaterialIcons name="close" size={24} color="black" />
-                </TouchableOpacity>
-              </View>
-              <View style={{ flex: 1 }} />
-
-              <View style={styles.buttonsInputRow}>
-                <View style={styles.buttonInputContainer}>
-                  <Pressable
-                    onPress={() => {
-                      clearState();
-                      openGallery();
-                    }}
-                    style={styles.iconAlignCenter}
-                  >
-                    <Ionicons name="images" size={40} color={Colors.lightBlue} />
-                  </Pressable>
-                </View>
-                <View
-                  style={[
-                    styles.buttonInputContainer,
-                    styles.middleButtonContainer,
-                  ]}
-                >
-                  <Pressable
-                    style={styles.toolbar}
-                    onPress={() => {
-                      if (voicestate.isRecording) {
-                        console.log("Stop Recognizing");
-                        stopRecognizing();
-                      } else {
-                        clearState();
-                        startRecognizing();
-                      }
-                    }}
-                  >
-                    <Ionicons
-                      name={
-                        voicestate.isRecording
-                          ? "stop-circle-outline"
-                          : "mic-circle-outline"
-                      }
-                      size={60} // Reduced size for the modal
-                      color={Colors.lightBlue}
-                    />
-                  </Pressable>
-                </View>
-                <View style={styles.buttonInputContainer}>
-                  <Pressable
-                    onPress={() => {
-                      clearState();
-                      toggleCamera();
-                    }}
-                    style={styles.iconAlignCenter}
-                  >
-                    <Ionicons name="camera" size={40} color={Colors.lightBlue} />
-                  </Pressable>
-                </View>
-              </View>
-              <View style={styles.modalFooter}>
-                <TouchableOpacity
-                  style={styles.footerButton}
-                  onPress={() => {
-                    setInputValue("");
-                    handleCancel();
-                  }}
-                >
-                  <Text style={styles.cancelButtonText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.footerButton}
-                  onPress={handleSubmit}
-                >
-                  <Text style={styles.submitButtonText}>Submit</Text>
-                </TouchableOpacity>
-              </View>
-              {isLoading && (
-                <View style={styles.activityIndicatorStyle}>
-                  <ActivityIndicator size="large" color={Colors.lightBlue} />
-                </View>
-              )}
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
       </View>
     </SafeAreaView>
   );

@@ -11,8 +11,9 @@ export const participatoryItemStyles = () => {
     header: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "flex-start",
-      height: 45,
+      paddingHorizontal: 10,
+      paddingTop: 20,
+      justifyContent: "space-between", // Ensures space distribution between elements
     },
     backButton: {
       width: 36,

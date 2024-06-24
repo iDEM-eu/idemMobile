@@ -13,8 +13,10 @@ import { useNavigation } from "@react-navigation/native";
 import { Camera } from "react-native-vision-camera";
 import { Ionicons } from "@expo/vector-icons";
 import { useCamera } from "@context/OCRContextProvider";
-
-const CameraComponent: React.FC = () => {
+interface CameraComponentProps {
+  allowNavigation: boolean;
+}
+const CameraComponent: React.FC<CameraComponentProps> = ({ allowNavigation}) => {
   const navigation = useNavigation();
   const { width, height } = Dimensions.get("window");
   const cameraHeight = (width * 16) / 9; // for a 16:9 aspect ratio
@@ -96,6 +98,7 @@ const CameraComponent: React.FC = () => {
               name="arrow-back-circle-outline"
               onPress={() => {
                 setEnableCamera(false);
+                if(allowNavigation)
                 navigation.goBack();
               }}
               size={40}
@@ -110,6 +113,7 @@ const CameraComponent: React.FC = () => {
               name="arrow-back-circle-outline"
               onPress={() => {
                 setEnableCamera(false);
+                if(allowNavigation)
                 navigation.goBack();
               }}
               size={40}
