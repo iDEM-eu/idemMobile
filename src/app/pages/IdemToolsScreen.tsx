@@ -54,7 +54,7 @@ export default function IdemToolsScreen() {
 
   const themeColors = colorTheme();
 
-  const { voicestate, startRecognizing, stopRecognizing } = useVoice();
+  const { voicestate, startRecognizing, stopRecognizing,resetState,isReady } = useVoice();
   const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
   const { capitoSimplify, capitoAssistanceScores } = useCapitoService();
   const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
@@ -87,7 +87,6 @@ export default function IdemToolsScreen() {
   const inputRef = useRef<TextInput>(null);
 
   const [isReset, setIsReset] = useState(false);
-
 
   useEffect(() => {
     if (id && isMounted) {
@@ -271,12 +270,7 @@ export default function IdemToolsScreen() {
     }
   };
 
-  const saveToFavourites = async () => {
-    addFav(mySimplify);
-    Toast.show("Added to favourites.", {
-      duration: Toast.durations.LONG,
-    });
-  };
+
 
   const hideKeyBoard = async () => {
     Keyboard.dismiss();
@@ -310,6 +304,9 @@ export default function IdemToolsScreen() {
     if(text.length > 0)
       { 
         setHideSimplify(false);
+        if(!voicestate.isRecording){
+          setHideToolBar(true);
+          }
       }
       else{
         setHideSimplify(true);
@@ -326,22 +323,22 @@ export default function IdemToolsScreen() {
       },
     });
   };
-  /*
   useFocusEffect(
     useCallback(() => {
-      console.log('Toolsscreen reset');
+      console.log('tools reset');
+     // stopRecognizing();
       resetState();
-      setIsReset(true);
-    }, [resetState])
-  );*/
-
-  useFocusEffect(
-    useCallback(() => {
-      //if (isReset) {
-        const updateVoiceText = async () => {
-          try {
-            if(voicestate.partialResults.length){
-            console.log('Toolsscreen updateVoiceText ' + voicestate.partialResults[0]);
+     // clearState();
+    }, [])
+  );
+  
+  
+  useEffect(() => {
+    if (isReady) {  // Check if isReady is true
+      const updateVoiceText = async () => {
+        try {
+          if (voicestate.partialResults.length) {
+            console.log('tools updateVoiceText ' + voicestate.partialResults[0]);
 
             if (voicestate.results.length > 0) {
               setText(voicestate.results[0]);
@@ -349,38 +346,35 @@ export default function IdemToolsScreen() {
               setText(voicestate.partialResults[0]);
             }
           }
-          } catch (e) {
-            console.error(e);
-          }
-        };
+        } catch (e) {
+          console.error(e);
+        }
+      };
 
-        updateVoiceText();
-     // }
-    }, [voicestate.results, voicestate.partialResults])
-  );
+      updateVoiceText();
+    }
+  }, [voicestate.results, voicestate.partialResults, isReady]);
 
-  useFocusEffect(
-    useCallback(() => {
-      //if (isReset) {
-        const updateVoiceState = async () => {
-          try {
-            console.log('tools voicestate isrecording ' + voicestate.isRecording);
+  useEffect(() => {
+    if (isReady) {  // Check if isReady is true
+      const updateVoiceState = async () => {
+        try {
+          console.log('tools voicestate isrecording ' + voicestate.isRecording);
 
-            if (voicestate.isRecording == false) {
-              if (text.length > 0) {
-                setHideToolBar(true);
-                setHideSimplify(false);
-              }
+          if (!voicestate.isRecording) {
+            if (text.length > 0) {
+              setHideToolBar(true);
+              setHideSimplify(false);
             }
-          } catch (e) {
-            console.error(e);
           }
-        };
+        } catch (e) {
+          console.error(e);
+        }
+      };
 
-        updateVoiceState();
-      //}
-    }, [voicestate.isRecording])
-  );
+      updateVoiceState();
+    }
+  }, [voicestate.isRecording, isReady]);
   useFocusEffect(
     useCallback(() => {
       const keyboardShowSub = Keyboard.addListener("keyboardDidShow", () => {
