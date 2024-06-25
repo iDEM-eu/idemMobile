@@ -275,7 +275,9 @@ export default function HomeScreen() {
   useEffect(() => {
     console.log('useEffect 1');
     if (text.length > 0) {
+      if (!voicestate.isRecording) {
         setHideToolBar(true);
+      }
     }else{
       setHideToolBar(false);
     }
@@ -327,7 +329,7 @@ export default function HomeScreen() {
       console.log('index reset');
       stopRecognizing();
       resetState();
-      clearState();
+     // clearState();
     }, [])
   );
   
@@ -337,7 +339,7 @@ export default function HomeScreen() {
       const updateVoiceText = async () => {
         try {
           if (voicestate.partialResults.length) {
-            console.log('Toolsscreen updateVoiceText ' + voicestate.partialResults[0]);
+            console.log('INDEX updateVoiceText ' + voicestate.partialResults[0]);
 
             if (voicestate.results.length > 0) {
               setText(voicestate.results[0]);
@@ -358,7 +360,7 @@ export default function HomeScreen() {
     if (isReady) {  // Check if isReady is true
       const updateVoiceState = async () => {
         try {
-          console.log('tools voicestate isrecording ' + voicestate.isRecording);
+          console.log('INDEX voicestate isrecording ' + voicestate.isRecording);
 
           if (!voicestate.isRecording) {
             if (text.length > 0) {

@@ -130,10 +130,16 @@ export const usePlatform = () => {
   const handleSelectPlatform = (platform: Platform) => {
     const updatedPlatform = {
       ...platform,
-      webview: platform.webview ?? true, // Ensure webview is set
+      webview: true, // Ensure webview is set to true
     };
     setSelectedPlatform(updatedPlatform);
     saveSelectedPlatform(updatedPlatform);
+
+    const updatedPlatforms = platforms.map((p) =>
+      p.id === platform.id ? updatedPlatform : p
+    );
+    setPlatforms(updatedPlatforms);
+    savePlatforms(updatedPlatforms);
   };
 
   const handleWebViewToggle = (newValue: boolean) => {
