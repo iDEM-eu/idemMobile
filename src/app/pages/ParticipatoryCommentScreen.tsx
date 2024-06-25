@@ -54,7 +54,6 @@ const ParticipatoryCommentScreen = () => {
   const [currentPosition, setCurrentPosition] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
 
-  const { voicestate, startRecognizing, stopRecognizing } = useVoiceRecognition();
   const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
   const [a1Score, seta1Score] = useState(0);
   const [a2Score, seta2Score] = useState(0);

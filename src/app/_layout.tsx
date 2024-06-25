@@ -130,6 +130,8 @@ export default function RootLayout() {
                         <Stack>
                         <Stack.Screen name="pages/IdemToolsScreen" options={{ headerShown: false }} />
                         <Stack.Screen name="pages/CameraScreen" options={{ headerShown: false }} />
+                        <Stack.Screen name="pages/ParticipatoryCommentScreen" options={{ headerShown: false }} />
+                        <Stack.Screen name="pages/ParticipatoryItemScreen" options={{ headerShown: false }} />
                         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                                                 </Stack>
                       </I18nContext.Provider>

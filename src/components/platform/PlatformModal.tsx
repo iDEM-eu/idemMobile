@@ -39,7 +39,7 @@ const PlatformModal: React.FC<PlatformModalProps> = ({
               }),
             url: Yup.string()
               .matches(
-                /(https?:\/\/[^\s]+)/g,
+                /(https?:\/\/[^\s]+)/gi,
                 "Invalid URL: it must contain https:// or http://"
               )
               .required("URL is required")

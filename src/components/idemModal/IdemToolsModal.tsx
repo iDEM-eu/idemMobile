@@ -43,7 +43,7 @@ interface IdemToolsModalProps {
 const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onSubmit }) => {
   const inputAccessoryViewID = "uniqueID";
   const themeColors = colorTheme();
-  const { voicestate, startRecognizing, stopRecognizing, resetState } = useVoice();
+  const { voicestate, startRecognizing, stopRecognizing, resetState,isReady } = useVoice();
   const {
     openGallery,
     resetPhotoPath,
@@ -249,11 +249,17 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
         setHideSimplify(true);
       }
     fetchScores();
-    if (text.length > 0) {
-      setHideToolBar(true);
-  }else{
-    setHideToolBar(false);
-  }
+    if(text.length > 0)
+      { 
+        setHideSimplify(false);
+        if(!voicestate.isRecording){
+          setHideToolBar(true);
+          }
+      }
+      else{
+        setHideSimplify(true);
+      }
+
   }, [text, translate]);
 
   useEffect(() => {
@@ -264,63 +270,58 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
     }
   }, [recognisedText]);
 
-
   useFocusEffect(
     useCallback(() => {
-      console.log('Toolsscreen reset');
-      resetState();
+      console.log('tools modal reset');
       stopRecognizing();
-      setIsReset(true);
-      clearState();
-    }, [resetState])
+      resetState();
+     // clearState();
+    }, [])
   );
+  
+  
+  useEffect(() => {
+    if (isReady) {  // Check if isReady is true
+      const updateVoiceText = async () => {
+        try {
+          if (voicestate.partialResults.length) {
+            console.log('tools modal updateVoiceText ' + voicestate.partialResults[0]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (isReset) {
-        const updateVoiceText = async () => {
-          try {
-            if(voicestate.partialResults.length){
-              console.log('Toolsscreen updateVoiceText ' + voicestate.partialResults[0]);
-
-              if (voicestate.results.length > 0) {
-                setText(voicestate.results[0]);
-              } else if (voicestate.partialResults.length > 0) {
-                setText(voicestate.partialResults[0]);
-              }
+            if (voicestate.results.length > 0) {
+              setText(voicestate.results[0]);
+            } else if (voicestate.partialResults.length > 0) {
+              setText(voicestate.partialResults[0]);
             }
-          } catch (e) {
-            console.error(e);
           }
-        };
+        } catch (e) {
+          console.error(e);
+        }
+      };
 
-        updateVoiceText();
-      }
-    }, [voicestate.results, voicestate.partialResults, isReset])
-  );
+      updateVoiceText();
+    }
+  }, [voicestate.results, voicestate.partialResults, isReady]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (isReset) {
-        const updateVoiceState = async () => {
-          try {
-            console.log('tools voicestate isrecording ' + voicestate.isRecording);
+  useEffect(() => {
+    if (isReady) {  // Check if isReady is true
+      const updateVoiceState = async () => {
+        try {
+          console.log('tools modal voicestate isrecording ' + voicestate.isRecording);
 
-            if (voicestate.isRecording == false) {
-              if (text.length > 0) {
-                setHideToolBar(true);
-                setHideSimplify(false);
-              }
+          if (!voicestate.isRecording) {
+            if (text.length > 0) {
+              setHideToolBar(true);
+              setHideSimplify(false);
             }
-          } catch (e) {
-            console.error(e);
           }
-        };
+        } catch (e) {
+          console.error(e);
+        }
+      };
 
-        updateVoiceState();
-      }
-    }, [voicestate.isRecording, isReset])
-  );
+      updateVoiceState();
+    }
+  }, [voicestate.isRecording, isReady]);
 
   useFocusEffect(
     useCallback(() => {

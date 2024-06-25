@@ -14,7 +14,7 @@ import { subsciptionStyles } from '@styles/SubscriptionStyles';
 import { franc } from 'franc';
 import * as Speech from 'expo-speech';
 import { useCapitoService } from '@hooks/useCapitoService';
-
+import { colorTheme } from "@styles/ColorTheme";
 const languages = [
   { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
   { id: 'es', value: 'es', label: 'Español', flag: Image.resolveAssetSource(esFlag).uri },
@@ -46,7 +46,7 @@ const ParticipatoryProcessList = () => {
   const [currentTextToSpeak, setCurrentTextToSpeak] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSimplifying, setIsSimplifying] = useState(false);
-
+  const themeColors = colorTheme();
   useEffect(() => {
     getParticipatoryProcesses(locale);
   }, []);
@@ -204,15 +204,15 @@ const ParticipatoryProcessList = () => {
 
     return (
       <TouchableOpacity onPress={() => handlePressNav(item)}>
-        <View style={styles.itemContainer}>
+          <View style={[styles.itemContainer,{backgroundColor:themeColors.card}]}>
           <View style={styles.itemHeader}>
-            <Text style={styles.itemTitle}>{title}</Text>
+            <Text  style={[styles.itemTitle,{color:themeColors.text}]}>{title}</Text>
             {language && <Image source={{ uri: language.flag }} style={styles.flagIcon} />}
           </View>
           <Text style={styles.daysToGo}>
             {item.daysToGo} days to Participate
           </Text>
-          <Text style={styles.itemDescription}>{description}</Text>
+          <Text style={[styles.itemDescription,{color:themeColors.text}]}>{description}</Text>
           <View style={styles.buttonRow}>
             <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslate(item.id, item.translatedTitle, item.translatedShortDescription)}>
               <MaterialIcons name="translate" size={38} color="black" />
