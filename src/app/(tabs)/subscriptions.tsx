@@ -92,6 +92,7 @@ const SubscriptionScreen = () => {
   const [ttlScore, setttlScore] = useState(0);
   const screenHeight = Dimensions.get("window").height;
   const modalHeight = screenHeight * 0.7;
+  
   const injectedJavaScript = `
   // Function to handle CKEditor instances
   function setupCKEditorListeners() {
@@ -648,10 +649,10 @@ const SubscriptionScreen = () => {
   const handleError = (syntheticEvent: any) => {
     console.log("<<<<<<<<<<<<<<<<<handleError >>>>>>>>>>>>>>>>>>>>>");
     const { nativeEvent } = syntheticEvent;
-    Alert.alert(
+    /*Alert.alert(
       "Navigation Error",
       `Failed to load ${nativeEvent.url}: ${nativeEvent.description}`
-    );
+    );*/
     setIsLoading(false);
   };
 

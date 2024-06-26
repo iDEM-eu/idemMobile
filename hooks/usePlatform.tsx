@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Alert } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import uuid from "react-native-uuid";
 import Platform from "@customTypes/platform";
@@ -13,9 +14,7 @@ export const usePlatform = () => {
   const [selectedForDelete, setSelectedForDelete] = useState<string[]>([]);
   const [isDeleteMode, setIsDeleteMode] = useState(false);
   const [isModalVisible, setModalVisible] = useState(false);
-  const [selectedPlatform, setSelectedPlatform] = useState<Platform | null>(
-    null
-  );
+  const [selectedPlatform, setSelectedPlatform] = useState<Platform | null>(null);
 
   useEffect(() => {
     const loadPlatforms = async () => {
@@ -26,36 +25,35 @@ export const usePlatform = () => {
           const platformsWithWebview = parsedPlatforms.map(
             (platform: Platform) => ({
               ...platform,
-              webview: platform.webview ?? false, // Default to false if webview is missing
+              webview: platform.webview ?? false,
             })
           );
           setPlatforms(platformsWithWebview);
         } else {
-          setPlatforms(defaultPlatforms); // If no stored platforms, use defaults
+          setPlatforms(defaultPlatforms);
         }
       } catch (error) {
+        Alert.alert("Error loading platforms", error.message);
         console.error("Failed to load platforms from storage", error);
       }
     };
 
     const loadSelectedPlatform = async () => {
       try {
-        const storedSelectedPlatform = await AsyncStorage.getItem(
-          "selectedPlatform"
-        );
+        const storedSelectedPlatform = await AsyncStorage.getItem("selectedPlatform");
         if (storedSelectedPlatform) {
           const parsedPlatform = JSON.parse(storedSelectedPlatform);
           const platformWithWebview = {
             ...parsedPlatform,
-            webview: parsedPlatform.webview ?? false, // Default to false if webview is missing
+            webview: parsedPlatform.webview ?? false,
           };
           setSelectedPlatform(platformWithWebview);
         } else if (platforms.length > 0) {
-          // Set the first platform as the default selected platform
           setSelectedPlatform(platforms[0]);
           saveSelectedPlatform(platforms[0]);
         }
       } catch (error) {
+        Alert.alert("Error loading selected platform", error.message);
         console.error("Failed to load selected platform from storage", error);
       }
     };
@@ -68,6 +66,7 @@ export const usePlatform = () => {
     try {
       await AsyncStorage.setItem("platforms", JSON.stringify(newPlatforms));
     } catch (error) {
+      Alert.alert("Error saving platforms", error.message);
       console.error("Failed to save platforms to storage", error);
     }
   };
@@ -76,6 +75,7 @@ export const usePlatform = () => {
     try {
       await AsyncStorage.setItem("selectedPlatform", JSON.stringify(platform));
     } catch (error) {
+      Alert.alert("Error saving selected platform", error.message);
       console.error("Failed to save selected platform to storage", error);
     }
   };
@@ -86,10 +86,10 @@ export const usePlatform = () => {
 
   const addPlatform = (values: { label: string; url: string }) => {
     const newPlatform: Platform = {
-      id: uuid.v4().toString(), // Generate a unique ID for the new platform
+      id: uuid.v4().toString(),
       label: values.label,
       url: values.url,
-      webview: true, // Set default value for webview
+      webview: true,
     };
     const updatedPlatforms = [...platforms, newPlatform];
     setPlatforms(updatedPlatforms);
@@ -130,7 +130,7 @@ export const usePlatform = () => {
   const handleSelectPlatform = (platform: Platform) => {
     const updatedPlatform = {
       ...platform,
-      webview: true, // Ensure webview is set to true
+      webview: true,
     };
     setSelectedPlatform(updatedPlatform);
     saveSelectedPlatform(updatedPlatform);

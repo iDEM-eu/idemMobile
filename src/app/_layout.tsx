@@ -5,7 +5,7 @@ import { getLocales } from "expo-localization";
 import { RootSiblingParent } from "react-native-root-siblings";
 import { I18n } from "i18n-js";
 import translations from "@utils/i18n";
-import { LogBox } from "react-native";
+import { Alert, LogBox } from "react-native";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { ApolloClientProvider } from "@components/apollo/ApolloClientProvider";
 import { OCRContextProvider } from "@context/OCRContextProvider";
@@ -97,7 +97,7 @@ export default function RootLayout() {
     const locale = getLocales()[0]?.languageCode ?? "en";
     i18n.locale = locale;
     i18n.enableFallback = true;
-
+ //   Alert.alert(" Screen Loaded");
     setI18n(i18n);
   }, []);
 
@@ -128,10 +128,6 @@ export default function RootLayout() {
                     <ApolloClientProvider>
                       <I18nContext.Provider value={i18n}>
                         <Stack>
-                        <Stack.Screen name="pages/IdemToolsScreen" options={{ headerShown: false }} />
-                        <Stack.Screen name="pages/CameraScreen" options={{ headerShown: false }} />
-                        <Stack.Screen name="pages/ParticipatoryCommentScreen" options={{ headerShown: false }} />
-                        <Stack.Screen name="pages/ParticipatoryItemScreen" options={{ headerShown: false }} />
                         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                                                 </Stack>
                       </I18nContext.Provider>

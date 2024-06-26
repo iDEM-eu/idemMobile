@@ -1,5 +1,5 @@
-import React from "react";
-import { SafeAreaView, Text, View } from "react-native";
+import React, { useEffect } from "react";
+import { SafeAreaView, Text, View, Alert } from "react-native";
 import { Stack } from "expo-router";
 import PlatformList from "@components/platform/PlatformList";
 import PlatformModal from "@components/platform/PlatformModal";
@@ -9,8 +9,11 @@ import { usePlatformContext } from "@context/PlatformContextProvider";
 import Colors from "@styles/Colors";
 import { colorTheme } from "@styles/ColorTheme";
 
-
 const PlatformScreen = () => {
+  useEffect(() => {
+   // Alert.alert("Platform Screen Loaded");
+  }, []);
+
   const styles = platformScreenStyles();
   const themeColors = colorTheme();
   const {
@@ -25,19 +28,19 @@ const PlatformScreen = () => {
     deleteSelectedPlatforms,
     cancelDeleteMode,
     handleSelectPlatform,
-    selectedPlatform, // Include the selectedPlatform to toggle its webview property
-    handleWebViewToggle, // Get the handleWebViewToggle function
+    selectedPlatform,
+    handleWebViewToggle,
   } = usePlatformContext();
 
   return (
-    <SafeAreaView style={[styles.container,{      backgroundColor: themeColors.background,}]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <Header
         onAdd={isDeleteMode ? deleteSelectedPlatforms : toggleModal}
         onCancel={cancelDeleteMode}
         isDeleteMode={isDeleteMode}
         selectedPlatform={selectedPlatform}
-        handleWebViewToggle={handleWebViewToggle} // Pass the handleWebViewToggle function
+        handleWebViewToggle={handleWebViewToggle}
       />
 
       {selectedPlatform?.webview ? (
