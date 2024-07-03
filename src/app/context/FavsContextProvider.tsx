@@ -19,6 +19,7 @@ type FavsContext = {
   deleteFav: (id: string) => void;
   addFav: (fav: Starred) => void;
   numberOfFavs: number;
+  clearFavs: () =>  void;
 };
 
 const FavsContext = createContext<FavsContext>({
@@ -27,6 +28,7 @@ const FavsContext = createContext<FavsContext>({
   deleteFav: () => {},
   addFav: () => undefined,
   numberOfFavs: 0,
+  clearFavs: () => {}, // Add this line
 });
 
 const FavsContextProvider = ({ children }: PropsWithChildren) => {
@@ -43,7 +45,14 @@ const FavsContextProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     saveData();
   }, [favs]);
-
+  const clearFavs = async () => {
+    try {
+      await AsyncStorage.removeItem("favs");
+      setFavs([]);
+    } catch (e) {
+      Alert.alert("Error clearing favs");
+    }
+  };
   const saveData = async () => {
     if (!isLoaded) {
       // If data hasn't loaded yet, trying to save data might overwrite it
@@ -104,6 +113,7 @@ const FavsContextProvider = ({ children }: PropsWithChildren) => {
         deleteFav,
         addFav,
         numberOfFavs,
+        clearFavs, // Add this line
       }}
     >
       {children}

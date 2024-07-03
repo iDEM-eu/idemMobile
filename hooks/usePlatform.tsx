@@ -4,9 +4,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import uuid from "react-native-uuid";
 import Platform from "@customTypes/platform";
 
-const defaultPlatforms: Platform[] = [
+export const defaultPlatforms: Platform[] = [
   { id: uuid.v4().toString(), label: 'Decidim Barcelona', url: 'https://www.decidim.barcelona', webview: false },
-  { id: uuid.v4().toString(), label: 'Limerick City', url: 'https://www.limerick.ie/', webview: false }
+  { id: uuid.v4().toString(), label: 'Limerick MyPoint', url: 'https://mypoint.limerick.ie/en', webview: false },
+  { id: uuid.v4().toString(), label: 'Clare YourSay', url: 'https://yoursay.clarecoco.ie', webview: false }
 ];
 
 export const usePlatform = () => {
@@ -163,6 +164,7 @@ export const usePlatform = () => {
     isModalVisible,
     selectedPlatform,
     toggleModal,
+    setPlatforms,
     addPlatform,
     handleLongPress,
     handleSelectForDelete,

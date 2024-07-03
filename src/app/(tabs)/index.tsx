@@ -288,6 +288,7 @@ export default function HomeScreen() {
     const fetchScores = async () => {
       try {
         if (text.length > 0 && !translate) {
+        //  alert(text);
           const score = await capitoAssistanceScores(text, "en");
           seta1Score(score.a1.combined);
           seta2Score(score.a2.combined);
@@ -300,6 +301,7 @@ export default function HomeScreen() {
           );
         }
       } catch (e) {
+       // alert(e);
         console.error(e);
       }
     };

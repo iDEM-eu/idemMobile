@@ -92,17 +92,78 @@ const SubscriptionScreen = () => {
   const [ttlScore, setttlScore] = useState(0);
   const screenHeight = Dimensions.get("window").height;
   const modalHeight = screenHeight * 0.7;
-  
+  const diagnosticScript = `
+  (function() {
+    console.log('Diagnostic Script Running');
+
+    function logInputState(element) {
+      if (element) {
+        console.log('Input Element:', element);
+        console.log('Value:', element.value);
+        console.log('Attributes:', element.attributes);
+        console.log('Computed Style:', getComputedStyle(element));
+      } else {
+        console.log('Input element not found');
+      }
+    }
+
+    let inputElement = document.getElementById('5615');
+    logInputState(inputElement);
+
+    if (inputElement) {
+      inputElement.addEventListener('input', function(event) {
+        console.log('Input event triggered:', event);
+        logInputState(inputElement);
+      });
+      inputElement.addEventListener('change', function(event) {
+        console.log('Change event triggered:', event);
+        logInputState(inputElement);
+      });
+      inputElement.addEventListener('focus', function(event) {
+        console.log('Focus event triggered:', event);
+        logInputState(inputElement);
+      });
+      inputElement.addEventListener('blur', function(event) {
+        console.log('Blur event triggered:', event);
+        logInputState(inputElement);
+      });
+    }
+
+    // Mutation Observer to detect changes
+    const observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        console.log('Mutation detected:', mutation);
+        logInputState(inputElement);
+      });
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      characterData: true
+    });
+
+    return true;
+  })();
+`;
+
+
+
   const injectedJavaScript = `
   // Function to handle CKEditor instances
   function setupCKEditorListeners() {
-    for (var instance in CKEDITOR.instances) {
-      CKEDITOR.instances[instance].on('focus', function() {
-        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ckeditor-focused', inputName: this.name, inputValue: this.getData(), elementIndex: Array.from(document.getElementsByName(this.name)).indexOf(document.getElementsByName(this.name)[0]) }));
-      });
-      CKEDITOR.instances[instance].on('blur', function() {
-        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ckeditor-blurred', inputName: this.name }));
-      });
+    if (typeof CKEDITOR !== 'undefined') {
+      for (var instance in CKEDITOR.instances) {
+        CKEDITOR.instances[instance].on('focus', function() {
+          window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ckeditor-focused', inputName: this.name, inputValue: this.getData(), elementIndex: Array.from(document.getElementsByName(this.name)).indexOf(document.getElementsByName(this.name)[0]) }));
+        });
+        CKEDITOR.instances[instance].on('blur', function() {
+          window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ckeditor-blurred', inputName: this.name }));
+        });
+      }
+    } else {
+      console.log('CKEDITOR is not defined');
     }
   }
 
@@ -447,14 +508,14 @@ const SubscriptionScreen = () => {
 
 
   const handleSubmit = () => {
-
+    // Escape special characters in the input value
     const escapedInputValue = inputValue
       .replace(/\\/g, "\\\\")
       .replace(/'/g, "\\'")
       .replace(/"/g, '\\"')
       .replace(/\n/g, "\\n")
       .replace(/\r/g, "\\r");
-
+  
     // Log the focused input name, value, and index
     console.log(
       "Input Name: " +
@@ -464,16 +525,20 @@ const SubscriptionScreen = () => {
       " Index: " +
       focusedInputIndex
     );
-
+  
     const script = `
       (function() {
+        console.log('Script injected and running for handleSubmit');
+  
         // Capture the current scroll position
         var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
         var scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+        console.log('Scroll position captured:', scrollTop, scrollLeft);
   
-        if (CKEDITOR.instances['${focusedInputName}']) {
+        if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances['${focusedInputName}']) {
+          console.log('CKEditor instance found for:', '${focusedInputName}');
           CKEDITOR.instances['${focusedInputName}'].setData('${escapedInputValue}');
-          
+  
           // Create a hidden input element to force focus change
           const hiddenInput = document.createElement('input');
           hiddenInput.style.position = 'absolute';
@@ -484,71 +549,88 @@ const SubscriptionScreen = () => {
           hiddenInput.focus();
           setTimeout(() => {
             document.body.removeChild(hiddenInput);
-            // Force re-rendering by blurring and focusing the CKEditor instance
             CKEDITOR.instances['${focusedInputName}'].focusManager.blur(true);
           }, 3000); // Increased timeout to ensure focus change is registered
-            
+  
         } else {
-          const inputElements = document.getElementsByName('${focusedInputName}');
-          if (inputElements && inputElements[${focusedInputIndex}]) {
-            const inputElement = inputElements[${focusedInputIndex}];
+          console.log('CKEditor instance not found or CKEDITOR is undefined');
+  
+          let inputElements = document.getElementsByName('${focusedInputName}');
+          let inputElement = null;
+          
+          if (inputElements.length > 0) {
+            if (inputElements.length === 1 || ${focusedInputIndex} < 0) {
+              inputElement = inputElements[0];
+              console.log('Single input element found by name:', inputElement);
+            } else if (inputElements[${focusedInputIndex}]) {
+              inputElement = inputElements[${focusedInputIndex}];
+              console.log('Input element found by name at index ${focusedInputIndex}:', inputElement);
+            }
+          }
+  
+          if (!inputElement) {
+            inputElement = document.getElementById('${focusedInputName}');
+            console.log('Found element by ID:', inputElement);
+          }
+  
+          if (inputElement) {
+            console.log('Current value of input element:', inputElement.value);
+  
             inputElement.value = '${escapedInputValue}';
+            inputElement.setAttribute('value', '${escapedInputValue}');
+            inputElement.defaultValue = '${escapedInputValue}';
+            console.log('New value of input element:', inputElement.value);
+  
             inputElement.dispatchEvent(new Event('input', { bubbles: true }));
             inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+            console.log('Input value set to: ${escapedInputValue}');
   
-            // Trigger form validation manually
-            const formElement = inputElement.form;
-            if (formElement) {
-              formElement.reportValidity();
-            }
-            
-            // Blurring and focusing to force re-rendering
             inputElement.blur();
-            
-            // Create a hidden input element to force focus change
-            const hiddenInput = document.createElement('input');
-            hiddenInput.style.position = 'absolute';
-            hiddenInput.style.opacity = 0;
-            hiddenInput.style.height = 0;
-            hiddenInput.style.width = 0;
-            document.body.appendChild(hiddenInput);
-            hiddenInput.focus();
             setTimeout(() => {
-              document.body.removeChild(hiddenInput);
+              inputElement.focus();
+              console.log('Input element focused');
+  
+              window.scrollTo({ top: scrollTop, left: scrollLeft, behavior: 'instant' });
+              console.log('Scrolled back to original position');
             }, 10);
-            
-            inputElement.focus();
-            
-            // Scroll back to the original position after all operations
-            window.scrollTo({ top: scrollTop, left: scrollLeft, behavior: 'instant' });
+          } else {
+            console.log('No input element found with name or ID:', '${focusedInputName}');
           }
         }
         return true;
       })();
     `;
+  
     webRefer.current.injectJavaScript(script);
+    console.log("Script injected for handleSubmit");
     setModalVisible(false);
     setInputValue("");
+    console.log("Modal visibility set to false and input value cleared for handleSubmit");
   };
+  
 
   const hideKeyBoard = async () => {
     console.log("keyboard dismiss");
     Keyboard.dismiss();
   };
   const handleCancel = () => {
-    // Log the focused input name, value, and index
+    // Log the focused input name and index
     console.log(
       "Input Name: " + focusedInputName + " Index: " + focusedInputIndex
     );
-
+  
     const script = `
       (function() {
+        console.log('Script injected and running for handleCancel');
+  
         // Capture the current scroll position
         var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
         var scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+        console.log('Scroll position captured:', scrollTop, scrollLeft);
   
-        if (CKEDITOR.instances['${focusedInputName}']) {
-              
+        if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances['${focusedInputName}']) {
+          console.log('CKEditor instance found for:', '${focusedInputName}');
+  
           // Create a hidden input element to force focus change
           const hiddenInput = document.createElement('input');
           hiddenInput.style.position = 'absolute';
@@ -562,23 +644,30 @@ const SubscriptionScreen = () => {
             // Force re-rendering by blurring and focusing the CKEditor instance
             CKEDITOR.instances['${focusedInputName}'].focusManager.blur(true);
           }, 1000); // Increased timeout to ensure focus change is registered
-            
+  
         } else {
-          const inputElements = document.getElementsByName('${focusedInputName}');
-          if (inputElements && inputElements[${focusedInputIndex}]) {
-            const inputElement = inputElements[${focusedInputIndex}];
+          console.log('CKEditor instance not found or CKEDITOR is undefined');
+  
+          let inputElement = document.getElementsByName('${focusedInputName}')[${focusedInputIndex >= 0 ? focusedInputIndex : 0}];
+          if (!inputElement) {
+            inputElement = document.getElementById('${focusedInputName}');
+          }
+          console.log('Found input element:', inputElement);
+  
+          if (inputElement) {
             inputElement.dispatchEvent(new Event('input', { bubbles: true }));
             inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+            console.log('Input and change events dispatched');
   
             // Trigger form validation manually
             const formElement = inputElement.form;
             if (formElement) {
               formElement.reportValidity();
+              console.log('Form validity reported');
             }
-            
-            // Blurring and focusing to force re-rendering
+  
             inputElement.blur();
-            
+  
             // Create a hidden input element to force focus change
             const hiddenInput = document.createElement('input');
             hiddenInput.style.position = 'absolute';
@@ -589,21 +678,27 @@ const SubscriptionScreen = () => {
             hiddenInput.focus();
             setTimeout(() => {
               document.body.removeChild(hiddenInput);
+              inputElement.focus();
+              console.log('Input element focused');
             }, 10);
-            
-            inputElement.focus();
-            
+  
             // Scroll back to the original position after all operations
             window.scrollTo({ top: scrollTop, left: scrollLeft, behavior: 'instant' });
+            console.log('Scrolled back to original position');
+          } else {
+            console.log('No input element found with name or ID:', '${focusedInputName}');
           }
         }
         return true;
       })();
     `;
     webRefer.current.injectJavaScript(script);
+    console.log("Script injected for handleCancel");
     setModalVisible(false);
     setInputValue("");
+    console.log("Modal visibility set to false and input value cleared for handleCancel");
   };
+  
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);

@@ -14,6 +14,8 @@ import FeatherIcon from "@expo/vector-icons/Feather";
 import { Link, Stack, router } from "expo-router";
 import RateApp from "@/components/settings/rateAppComponent";
 import EmailSupport from "@/components/settings/emailSupportComponent";
+import { useFavs } from "@context/FavsContextProvider";
+import { usePlatformContext } from "@context/PlatformContextProvider";
 
 // Theme Context Provider
 import { useThemeContext, useThemeUpdate } from "@context/ThemeContextProvider";
@@ -22,10 +24,13 @@ import { useThemeContext, useThemeUpdate } from "@context/ThemeContextProvider";
 import { settingsStyles } from "@styles/SettingsStyles";
 import Colors from "@styles/Colors";
 import { colorTheme } from "@styles/ColorTheme";
+import Toast from "react-native-root-toast";
 
 export default function SettingsScreen() {
   const theme = useThemeContext();
   const toggleTheme = useThemeUpdate();
+  const { clearFavs } = useFavs();
+  const { clearPlatforms } = usePlatformContext();
   const [isEnabled, setIsEnabled] = useState(false);
   const toggleSwitch = () => setIsEnabled((previousState) => !previousState);
 
@@ -39,7 +44,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <View style={[styles.container,{backgroundColor: themeColors.background,}]}>
+      <View style={[styles.container, { backgroundColor: themeColors.background, }]}>
         <Stack.Screen
           options={{
             // https://reactnavigation.org/docs/headers#setting-the-header-title
@@ -55,14 +60,14 @@ export default function SettingsScreen() {
         />
         <ScrollView>
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle,{color: Colors.sectionTitles}]}>Preferences</Text>
+            <Text style={[styles.sectionTitle, { color: Colors.sectionTitles }]}>Preferences</Text>
 
             <TouchableOpacity
               onPress={() => {
                 // handle onPress
                 router.push("/pages/LanguageScreen");
               }}
-              style={[styles.row,{backgroundColor:themeColors.card}]}
+              style={[styles.row, { backgroundColor: themeColors.card }]}
             >
               <View
                 style={[styles.rowIcon, { backgroundColor: Colors.orange }]}
@@ -70,7 +75,7 @@ export default function SettingsScreen() {
                 <FeatherIcon color={Colors.white} name="globe" size={20} />
               </View>
 
-              <Text style={[styles.rowLabel,{color: themeColors.text,}]}>Language</Text>
+              <Text style={[styles.rowLabel, { color: themeColors.text, }]}>Language</Text>
 
               <View style={styles.rowSpacer} />
 
@@ -88,7 +93,7 @@ export default function SettingsScreen() {
                 <FeatherIcon color={Colors.white} name="moon" size={20} />
               </View>
 
-              <Text style={[styles.rowLabel,{color:themeColors.text}]}>Dark Mode</Text>
+              <Text style={[styles.rowLabel, { color: themeColors.text }]}>Dark Mode</Text>
 
               <View style={styles.rowSpacer} />
 
@@ -101,7 +106,7 @@ export default function SettingsScreen() {
                 }}
                 trackColor={{ false: Colors.midGrey, true: Colors.darkBlue }}
                 thumbColor={Colors.white}
-                //value={form.darkMode}
+              //value={form.darkMode}
               />
             </View>
 
@@ -117,7 +122,7 @@ export default function SettingsScreen() {
                 <FeatherIcon name="layers" size={20} color={Colors.white} />
               </View>
 
-              <Text style={[styles.rowLabel,{color:themeColors.text}]}>Platform</Text>
+              <Text style={[styles.rowLabel, { color: themeColors.text }]}>Platform</Text>
 
               <View style={styles.rowSpacer} />
 
@@ -130,7 +135,7 @@ export default function SettingsScreen() {
           </View>
 
           <View style={styles.section}>
-          <Text style={[styles.sectionTitle,{color: Colors.sectionTitles}]}>Resources</Text>
+            <Text style={[styles.sectionTitle, { color: Colors.sectionTitles }]}>Resources</Text>
             <TouchableOpacity
               onPress={() => {
                 // handle onPress
@@ -142,7 +147,7 @@ export default function SettingsScreen() {
                 <FeatherIcon color={Colors.white} name="info" size={20} />
               </View>
 
-              <Text style={[styles.rowLabel,{color:themeColors.text}]}>About</Text>
+              <Text style={[styles.rowLabel, { color: themeColors.text }]}>About</Text>
 
               <View style={styles.rowSpacer} />
 
@@ -173,6 +178,30 @@ export default function SettingsScreen() {
 
             {/* Rate App */}
             <RateApp />
+            <TouchableOpacity
+              onPress={async () => {
+                // handle onPress
+                try {
+                  await clearPlatforms();
+                  await clearFavs();
+                  Toast.show("Memory is cleared.", {
+                    duration: Toast.durations.LONG,
+                  });
+                  console.log("Cache cleared");
+                } catch (error) {
+                  console.error("Error clearing cache:", error);
+                }
+              }}
+              style={styles.row}
+            >
+              <View style={[styles.rowIcon, { backgroundColor: Colors.red }]}>
+                <FeatherIcon color={Colors.white} name="archive" size={20} />
+              </View>
+
+              <Text style={[styles.rowLabel, { color: themeColors.text }]}>Reset App Storage*</Text>
+
+              <View style={styles.rowSpacer} />
+            </TouchableOpacity>
           </View>
 
           {/* <View style={styles.section}>

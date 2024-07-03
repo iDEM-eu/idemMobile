@@ -262,14 +262,17 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
 
   }, [text, translate]);
 
-  useEffect(() => {
-    if (recognisedText && recognisedText.length > 0) {
-      setText(recognisedText);
-      setHideToolBar(true);
-      resetImageSource();
-    }
-  }, [recognisedText]);
 
+  useFocusEffect(
+    useCallback(() => {
+      console.log('modal Recog ' +recognisedText );
+      if (recognisedText && recognisedText.length > 0) {
+        setText(recognisedText);
+        setHideToolBar(true);
+        resetImageSource();
+      }
+    }, [recognisedText])
+  );
   useFocusEffect(
     useCallback(() => {
       console.log('tools modal reset');
