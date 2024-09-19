@@ -50,10 +50,41 @@ export const useCapitoService = () => {
 
     return currentTime >= expirationTimestamp; // Returns true if expired
   };
+  const capitoAccountSearch = async () => {
+    try {
+      const token = await getToken(); // Retrieve the token (you'll need to implement getToken)
+      if (!token) {
+        console.log("No valid token available.");
+        return; // Exit the function or handle accordingly
+      }
+  
+      const url = "https://auth.capito.eu/v2/account/search"; // Replace with your URL
+      const clientID = "Q3Qa1dnsHJIIPwRxcMfWHMFpAz1tXxv8"; // Replace with your CAI-Client-ID
+      const query = "email=j.oflaherty@mac.ie"; // Replace with actual query
+  
+      // Perform the GET request with Authorization and CAI-Client-ID
+      const response = await axios.get(url, {
+        headers: {
+          "Authorization": `Bearer ${token}`, // Include the Bearer token
+          "CAI-Client-ID": clientID,
+        },
+        params: {
+          q: query, // Your query
+        },
+      });
+  
+      console.log("Account Search Response:", response.data);
+      return response.data; // Contains the account data
+  
+    } catch (e:any) {
+      console.error("Error fetching accounts:", e.response ? e.response.data : e.message);
+      return { error: true, msg: e.response ? e.response.data.msg : "An error occurred" };
+    }
+  };
   const capitoLogin = async () => {
     try {
       //,"MACltd1"
-
+      //https://auth.capito.eu/oauth/token
       const url = "https://auth.capito.eu/oauth/token"; // Replace with your URL
       const data = new URLSearchParams({
         grant_type: "password",
@@ -74,6 +105,7 @@ export const useCapitoService = () => {
 
       console.log("Access Token:", response.data);
       await saveTokenData(response.data);
+     // await capitoAccountSearch();
       return response.data; // Contains access token and other data
     } catch (e) {
       return { error: true, msg: (e as any).response.data.msg };
@@ -107,6 +139,7 @@ export const useCapitoService = () => {
       }
     } else {
       console.log("Token valid, proceeding with action...");
+     // await capitoAccountSearch();
       setState((prevState) => ({ ...prevState, isAuthenticated: true }));
 
       // Token is valid, proceed with your authenticated action
@@ -114,26 +147,29 @@ export const useCapitoService = () => {
   }, [setState]);
 
   const capitoSimplify = useCallback(
-    async (message: any, locale: any, proficiency: any) => {
-      const token = await getToken();
+    async (message: string, locale: string, proficiency: string) => {
+      const token = await getToken(); // Get your token from wherever it is stored
       if (!token) {
         console.log("No valid token available.");
         return; // Exit the function or handle accordingly
       }
-
+  
+      // Set the authorization header for Axios globally
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-
-      //  const url =  'https://dev-api.capito.ai/v2/translation/me';
-      const url = "https://api.capito.ai/simplification";
+  
+      // Construct the API URL, including the account-id in the path
+      const url = `https://api.capito.ai/v2/translation/me`;
+  
       try {
+        // Define request options, including headers
         const options = {
           headers: {
             Accept: "application/json",
             "Content-Type": "application/json",
           },
         };
-
-        // Performing the PUT request
+  
+        // Perform the PUT request with the required body parameters
         const response = await axios.put(
           url,
           {
@@ -143,39 +179,42 @@ export const useCapitoService = () => {
           },
           options
         );
-
-        //console.log(response.data);
-        return response.data; // Return the response data for further processing
+  
+        // Return the response data for further processing
+        return response.data;
       } catch (error) {
         console.error("Error in capitoSimplify:", error);
         throw error; // Rethrow or handle the error as needed
       }
     },
-    [getToken]
-  ); // Add getToken to the dependencies array
-
+    [getToken] // Add getToken to the dependencies array to prevent unnecessary re-renders
+  );
   const capitoAssistanceScores = useCallback(
-    async (message: any, locale: any) => {
-      const token = await getToken();
+    async (message: string, locale: string) => {
+      const token = await getToken(); // Get your token from wherever it is stored
       if (!token) {
         console.log("No valid token available.");
         return; // Exit the function or handle accordingly
       }
-
+  
+      // Set the authorization header for Axios globally
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-
-      //  const url =  'https://dev-api.capito.ai/v2/assistance/me/scores';
-      const url = "https://api.capito.ai/assistance/scores";
-
+  
+      // Construct the API URL, including the account-id in the path
+      //https://api.capito.ai/v2/assistance/me/scores
+      console.log(locale);
+      const url = `https://api.capito.ai/v2/assistance/me/scores`;
+  
       try {
+        // Define request options, including headers
         const options = {
           headers: {
             Accept: "application/json",
             "Content-Type": "application/json",
           },
         };
-
-        // Performing the PUT request
+  
+        // Perform the PUT request with the required body parameters
         const response = await axios.put(
           url,
           {
@@ -184,38 +223,40 @@ export const useCapitoService = () => {
           },
           options
         );
-
-        //console.log(response.data);
-        return response.data; // Return the response data for further processing
-      } catch (error) {
-        console.error("Error in capitoAssistanceScores:", error);
+  
+        // Return the response data for further processing
+        return response.data;
+      } catch (error:any) {
+        console.error("Error in capitoAssistanceScores:", error.response ? error.response.data : error.message);
         throw error; // Rethrow or handle the error as needed
       }
     },
-    [getToken]
-  ); // Add getToken to the dependencies array
-
+    [getToken] // Add getToken to the dependencies array
+  );
   const capitoAssistanceTokens = useCallback(
-    async (message: any, locale: any) => {
-      const token = await getToken();
+    async ( message: string, locale: string) => {
+      const token = await getToken(); // Get your token from wherever it is stored
       if (!token) {
         console.log("No valid token available.");
         return; // Exit the function or handle accordingly
       }
-
+  
+      // Set the authorization header for Axios globally
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-
-      // const url =  'https://dev-api.capito.ai/v2/assistance/me/tokens';
-      const url = "https://api.capito.ai/assistance/tokens";
+  
+      // Construct the API URL, including the account-id in the path
+      const url = `https://api.capito.ai/v2/assistance/me/tokens`;
+  
       try {
+        // Define request options, including headers
         const options = {
           headers: {
             Accept: "application/json",
             "Content-Type": "application/json",
           },
         };
-
-        // Performing the PUT request
+  
+        // Perform the PUT request with the required body parameters
         const response = await axios.put(
           url,
           {
@@ -224,37 +265,40 @@ export const useCapitoService = () => {
           },
           options
         );
-
-        //console.log(response.data);
-        return response.data; // Return the response data for further processing
+  
+        // Return the response data for further processing
+        return response.data;
       } catch (error) {
-        console.error("Error in capitoAssistanceTokens:", error);
+        console.error("Error in capitoAssistanceTokens:", error.response ? error.response.data : error.message);
         throw error; // Rethrow or handle the error as needed
       }
     },
-    [getToken]
-  ); // Add getToken to the dependencies array
+    [getToken] // Add getToken to the dependencies array
+  );  
   const capitoAssistanceLexicon = useCallback(
-    async (message: any, locale: any) => {
-      const token = await getToken();
+    async ( message: string, locale: string) => {
+      const token = await getToken(); // Get your token from wherever it is stored
       if (!token) {
         console.log("No valid token available.");
         return; // Exit the function or handle accordingly
       }
-
+  
+      // Set the authorization header for Axios globally
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-
-      //  const url =  'https://dev-api.capito.ai/v2/assistance/me/lexicon';
-      const url = "https://api.capito.ai/assistance/lexicon";
+  
+      // Construct the API URL, including the account-id in the path
+      const url = `https://api.capito.ai/v2/assistance/me/lexicon`;
+  
       try {
+        // Define request options, including headers
         const options = {
           headers: {
             Accept: "application/json",
             "Content-Type": "application/json",
           },
         };
-
-        // Performing the PUT request
+  
+        // Perform the PUT request with the required body parameters
         const response = await axios.put(
           url,
           {
@@ -263,37 +307,40 @@ export const useCapitoService = () => {
           },
           options
         );
-
-        //console.log(response.data);
-        return response.data; // Return the response data for further processing
-      } catch (error) {
-        console.error("Error in capitoAssistanceLexicon:", error);
+  
+        // Return the response data for further processing
+        return response.data;
+      } catch (error:any) {
+        console.error("Error in capitoAssistanceLexicon:", error.response ? error.response.data : error.message);
         throw error; // Rethrow or handle the error as needed
       }
     },
-    [getToken]
-  ); // Add getToken to the dependencies array
+    [getToken] // Add getToken to the dependencies array
+  );
   const capitoAssistanceAnalysis = useCallback(
-    async (message: any, locale: any, proficiency: any) => {
-      const token = await getToken();
+    async ( message: string, locale: string, proficiency: string) => {
+      const token = await getToken(); // Get your token from wherever it is stored
       if (!token) {
         console.log("No valid token available.");
         return; // Exit the function or handle accordingly
       }
-
+  
+      // Set the authorization header for Axios globally
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-
-      //  const url =  'https://dev-api.capito.ai/v2/assistance/me/analysis';
-      const url = "https://api.capito.ai/assistance/analysis";
+  
+      // Construct the API URL, including the account-id in the path
+      const url = `https://api.capito.ai/v2/assistance/me/analysis`;
+  
       try {
+        // Define request options, including headers
         const options = {
           headers: {
             Accept: "application/json",
             "Content-Type": "application/json",
           },
         };
-
-        // Performing the PUT request
+  
+        // Perform the PUT request with the required body parameters
         const response = await axios.put(
           url,
           {
@@ -303,17 +350,16 @@ export const useCapitoService = () => {
           },
           options
         );
-
-        //console.log(response.data);
-        return response.data; // Return the response data for further processing
+  
+        // Return the response data for further processing
+        return response.data;
       } catch (error) {
-        console.error("Error in capitoAssistanceAnalysis:", error);
+        console.error("Error in capitoAssistanceAnalysis:", error.response ? error.response.data : error.message);
         throw error; // Rethrow or handle the error as needed
       }
     },
-    [getToken]
-  ); // Add getToken to the dependencies array
-  return {
+    [getToken] // Add getToken to the dependencies array
+  );  return {
     capitostate,
     capitoAuthentication,
     capitoSimplify,
