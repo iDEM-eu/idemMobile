@@ -1,17 +1,16 @@
 import React from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { MaterialIcons } from "@expo/vector-icons";
+import { MaterialIcons } from "@expo/vector-icons"; // For Help Icon
 import { Tabs } from "expo-router";
 import FavsContextProvider from "@context/FavsContextProvider";
 import { KeyboardAvoidingView, Platform } from "react-native";
 import { colorTheme } from "@styles/ColorTheme";
 
 export default function TabLayout() {
-
   const themeColors = colorTheme();
   console.log('TabLayout _layout.tsx is being called'); // Debug log
+
   return (
-    //  ,tabBarHideOnKeyboard: true
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: themeColors.tabBarColor,
@@ -33,9 +32,9 @@ export default function TabLayout() {
       <Tabs.Screen
         name="star"
         options={{
-          title: "Favourites",
+          title: "My Texts",
           tabBarIcon: ({ color }) => (
-            <FontAwesome size={28} name="star" color={color} />
+            <FontAwesome size={28} name="sticky-note-o" color={color} />
           ),
         }}
       />
@@ -57,6 +56,8 @@ export default function TabLayout() {
           ),
         }}
       />
+      {/* New Help Tab */}
+
     </Tabs>
   );
 }

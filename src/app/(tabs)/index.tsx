@@ -36,6 +36,7 @@ import a2Image from "@assets/iconLanguages/a2.png";
 import b1Image from "@assets/iconLanguages/b1.png";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { I18nContext } from "@app/_layout";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useCamera } from "@context/OCRContextProvider";
@@ -254,7 +255,7 @@ export default function HomeScreen() {
 
   const saveToFavourites = async () => {
     addFav(mySimplify);
-    Toast.show("Added to favourites.", {
+    Toast.show("Added to My Texts.", {
       duration: Toast.durations.LONG,
     });
   };
@@ -466,7 +467,7 @@ export default function HomeScreen() {
                   <Ionicons name="resize-outline" size={35} color="#48cee1" />
                 </Link>
                 <TouchableOpacity onPress={saveToFavourites}>
-                  <Ionicons name="star" size={35} color="#48cee1" />
+                  <FontAwesome name="sticky-note-o" size={35} color="#48cee1" />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={onShare}>
                   <Ionicons

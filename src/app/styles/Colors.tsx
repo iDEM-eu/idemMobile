@@ -11,6 +11,7 @@ const colors = {
   orange: "#fe9400",
   lightGreen: "#72e88b",
   green: "#32c759",
+  coolBlue: "#0047AB",
   blueGreen: "#06C193",
   lightBlue: "#48cee1",
   darkBlue: "#007afe",

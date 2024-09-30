@@ -47,7 +47,7 @@ export default function StarScreen() {
       <View style={{ height: 620 }}>
         <Stack.Screen
           options={{
-            title: "Favourites",
+            title: "My Texts",
             headerStyle: { backgroundColor: themeColors.stackScreen },
             headerTitleStyle: {
               fontWeight: "bold",
@@ -64,7 +64,7 @@ export default function StarScreen() {
           refreshing={isRefreshing}
           onRefresh={handleRefresh}
           ListEmptyComponent={
-            <Text style={[styles.emptyListText, { color: themeColors.text }]}>No favourites</Text>
+            <Text style={[styles.emptyListText, { color: themeColors.text }]}>No Texts</Text>
           } // A display message if there isn't any favourites on the list
         />
       </View>

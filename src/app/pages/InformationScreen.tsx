@@ -8,6 +8,7 @@ import {
   ScrollView,
   SafeAreaView,
   StatusBar,
+  Linking,
 } from "react-native";
 import FeatherIcon from "@expo/vector-icons/Feather";
 import { useNavigation } from "@react-navigation/native";
@@ -41,7 +42,7 @@ const InformationScreen = () => {
        </TouchableOpacity>
         <View  style={[styles.headerTextContainer, { backgroundColor: themeColors.background}]}>
           <Text  style={[styles.headerTitle, { backgroundColor: themeColors.background,color:themeColors.text }]}>idemMobile</Text>
-          <Text  style={[styles.headerVersione, { backgroundColor: themeColors.background,color:themeColors.text }]}>
+          <Text  style={[styles.headerVersion, { backgroundColor: themeColors.background,color:themeColors.text }]}>
             Version {appVersion} Build {buildVersion}
           </Text>
         </View>
@@ -52,18 +53,21 @@ const InformationScreen = () => {
       <View style={styles.banner}>
         <Image style={styles.bannerImage} source={{ uri: bannerImageUri }} />
       </View>
+
       <ScrollView style={styles.textContainer}>
-        <Text style={[styles.TextInfo, { backgroundColor: themeColors.background,color:themeColors.text }]}>
-          This iDEM Mobile App is a prototype text simplification system to
-          support inclusive access and engagement in Democratic Spaces for
-          Deliberation and Participation. There is much R&D to be done on the
-          service, so you use it AS IS with no warranties on its reliability or
-          accuracy. The iDEM project is funded by the European Union's Horizon
-          Europe Programme under Grant Agreement. No. 101132431 © iDEM
-          Consortium, 2024
-          {"\n\n"}A User Guide for the iDEM App is available at Idem Project
-        </Text>
-      </ScrollView>
+  <Text style={[styles.TextInfo, { backgroundColor: themeColors.background, color: themeColors.text }]}>
+    This is a new system to make text easier to understand. We are still working on it. It helps people understand information better.
+    This app is made for democratic spaces where people talk and make decisions together.
+    We have not finished the iDEM project yet. This means that there is still work to do on the system. We cannot guarantee that it is reliable or correct.
+    The European Union's Horizon Europe Programme funds the iDEM project.
+    User help & all about iDEM ask the
+    <Text style={{ color: themeColors.link }} onPress={() => Linking.openURL('https://chatgpt.com/g/g-854bc3oOO-idem-expert')}>
+      {" iDEM Expert"}
+    </Text>
+    .{'\n'}The iDEM project is funded under Grant Agreement. No. 101132431 © iDEM
+    Consortium, 2024
+  </Text>
+</ScrollView>
     </SafeAreaView>
   );
 };

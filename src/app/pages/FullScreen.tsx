@@ -121,7 +121,7 @@ export default function FullScreen() {
       onpageSteps.push({
         title: "Very Easy",
         description: Simplify.easyRead.text,
-        color: Colors.brightRed,
+        color: Colors.coolBlue,
       });
     } else {
       console.log("originalText is invalid or text is empty.");

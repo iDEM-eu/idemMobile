@@ -19,6 +19,7 @@ const darkTheme = {
   progressBar: Colors.white,
   partText: Colors.lightGrey,
   pModalBg: Colors.lightBlack,
+  link:Colors.coolBlue
 };
 
 const lightTheme = {
@@ -39,6 +40,7 @@ const lightTheme = {
   progressBar: Colors.midGrey,
   partText: Colors.darkGrey,
   pModalBg: Colors.white,
+  link:Colors.coolBlue
 };
 
 export const colorTheme = () => {
