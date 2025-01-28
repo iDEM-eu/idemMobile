@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useContext, useEffect } from "react";
 import { SafeAreaView, Text, View, Alert } from "react-native";
 import { Stack } from "expo-router";
 import PlatformList from "@components/platform/PlatformList";
@@ -8,6 +8,8 @@ import { platformScreenStyles } from "@styles/SettingsStyles";
 import { usePlatformContext } from "@context/PlatformContextProvider";
 import Colors from "@styles/Colors";
 import { colorTheme } from "@styles/ColorTheme";
+import { LanguageContext } from "@context/LanguageContextProvider"; // Adjust path if necessary
+import { I18nContext } from "@app/_layout"; // Import the I18n context for localization
 
 const PlatformScreen = () => {
   useEffect(() => {
@@ -16,6 +18,8 @@ const PlatformScreen = () => {
 
   const styles = platformScreenStyles();
   const themeColors = colorTheme();
+  const { language } = useContext(LanguageContext); // Current language context
+  const { i18n } = useContext(I18nContext); // Multilingual context
   const {
     platforms,
     selectedForDelete,
@@ -63,7 +67,7 @@ const PlatformScreen = () => {
         </>
       ) : (
         <View style={styles.noWebViewContainer}>
-          <Text style={styles.noWebViewText}>Using the Decidim Interface</Text>
+          <Text style={styles.noWebViewText}>{i18n('using_decidim')}</Text>
         </View>
       )}
     </SafeAreaView>

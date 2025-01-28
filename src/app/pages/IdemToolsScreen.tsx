@@ -25,7 +25,6 @@ import a2Image from "@assets/iconLanguages/a2.png";
 import b1Image from "@assets/iconLanguages/b1.png";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { I18nContext } from "@app/_layout";
 import {useVoice} from "@context/VoiceContextProvider";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { useCamera } from "@context/OCRContextProvider";
@@ -40,7 +39,8 @@ import { useThemeContext } from "@context/ThemeContextProvider";
 import Colors from "@styles/Colors";
 import { colorTheme } from "@styles/ColorTheme";
 import useDecidimData from "@hooks/useDecidimData";
-
+import { LanguageContext } from "@context/LanguageContextProvider"; // Adjust path if necessary
+import { I18nContext } from "@app/_layout"; // Import the I18n context for localization
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
   staysActiveInBackground: false,
@@ -51,7 +51,7 @@ Audio.setAudioModeAsync({
 
 export default function IdemToolsScreen() {
   const inputAccessoryViewID = "uniqueID";
-
+ 
   const themeColors = colorTheme();
 
   const { voicestate, startRecognizing, stopRecognizing,resetState,isReady } = useVoice();
@@ -76,7 +76,8 @@ export default function IdemToolsScreen() {
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
-  const i18n = useContext(I18nContext);
+  const { language } = useContext(LanguageContext); // Current language context
+  const { i18n } = useContext(I18nContext); // Multilingual context
   const { bottom } = useSafeAreaInsets();
   const router = useRouter();
   const { id, itemId } = useLocalSearchParams();
@@ -193,9 +194,9 @@ export default function IdemToolsScreen() {
     }
 
     try {
-      const result = await capitoSimplify(text, "en", proficiency);
+      const result = await capitoSimplify(text, language, proficiency);
       const capitioResponse = result.content;
-      const scores = await capitoAssistanceScores(result.content, "en");
+      const scores = await capitoAssistanceScores(result.content, language);
 
       seta1Score(scores.a1.combined);
       seta2Score(scores.a2.combined);
@@ -418,11 +419,11 @@ export default function IdemToolsScreen() {
           <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
         </View>
         <View style={styles.header}>
-          <Text style={[styles.title,{    color: themeColors.text}]}>{i18n?.translate("aitextsimplify")}</Text>
+          <Text style={[styles.title,{    color: themeColors.text}]}>{i18n("aitextsimplify")}</Text>
           {text.length > 0 && (
             <AnimatedProgressBar
               percentage={ttlScore}
-              colors={[Colors.lightGreen, Colors.yellow, Colors.lightRed]}
+              colors={[Colors.lightGreen, Colors.coolBlue, Colors.lightRed]}
               duration={500}
             />
           )}
@@ -555,7 +556,7 @@ export default function IdemToolsScreen() {
          {!hideControls && (
         <View style={styles.modalFooter}>
           <TouchableOpacity style={styles.footerButton} onPress={() => router.back()}>
-            <Text style={styles.cancelButtonText}>Cancel</Text>
+            <Text style={styles.cancelButtonText}>{i18n("cancel")}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.footerButton}
@@ -564,7 +565,7 @@ export default function IdemToolsScreen() {
               handleSubmit();
             }}
           >
-            <Text style={styles.submitButtonText}>Submit</Text>
+            <Text style={styles.submitButtonText}>{i18n("submit")}</Text>
           </TouchableOpacity>
         </View>
           )}

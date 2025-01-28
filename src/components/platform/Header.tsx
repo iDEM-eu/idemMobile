@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import { View, Text, TouchableOpacity, Switch } from "react-native";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -6,7 +6,8 @@ import { platformScreenStyles } from "@styles/SettingsStyles";
 import Colors from "@styles/Colors";
 import { colorTheme } from "@styles/ColorTheme";
 import Platform from "@customTypes/platform";
-
+import { LanguageContext } from "@context/LanguageContextProvider"; // Adjust path if necessary
+import { I18nContext } from "@app/_layout"; // Import the I18n context for localization
 interface HeaderProps {
   onAdd: () => void;
   onCancel: () => void;
@@ -22,6 +23,8 @@ const Header: React.FC<HeaderProps> = ({
   selectedPlatform,
   handleWebViewToggle,
 }) => {
+  const { language } = useContext(LanguageContext); // Current language context
+  const { i18n } = useContext(I18nContext); // Multilingual context
   const navigation = useNavigation();
   const styles = platformScreenStyles();
   const themeColors = colorTheme();
@@ -37,7 +40,7 @@ const Header: React.FC<HeaderProps> = ({
       </TouchableOpacity>
 
       <View style={[styles.row,{      backgroundColor: themeColors.card}]}>
-        <Text style={[styles.rowLabel,{      color: themeColors.text}]}>Enable Web View</Text>
+        <Text style={[styles.rowLabel,{      color: themeColors.text}]}>{i18n('enable_web_view')}</Text>
         <View style={styles.rowSpacer} />
         <Switch
           onValueChange={(newValue) => {

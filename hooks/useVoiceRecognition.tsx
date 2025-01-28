@@ -89,7 +89,7 @@ export const useVoiceRecognition = () => {
 
   const stopRecognizing = useCallback(async () => {
     stopInitiated.current = true; // Set flag on manual stop
-    console.log("stopRecognizing " + stopInitiated.current);
+    //console.log("stopRecognizing " + stopInitiated.current);
     try {
       await Voice.stop();
     } catch (e) {
@@ -98,7 +98,7 @@ export const useVoiceRecognition = () => {
   }, []);
 
   const resetState = useCallback(() => {
-    console.log("RESET STATE");
+   // console.log("RESET STATE");
     setIsResetting(true); // Start reset process
     setVoiceState({
       results: [],
@@ -109,7 +109,7 @@ export const useVoiceRecognition = () => {
 
   useEffect(() => {
     if (isResetting && voicestate.partialResults.length === 0 && voicestate.results.length === 0) {
-      console.log("isReady set to true");
+      //console.log("isReady set to true");
       setIsReady(true); // Set isReady to true when partialResults and results are both empty
       setIsResetting(false); // Reset the isResetting flag
     }

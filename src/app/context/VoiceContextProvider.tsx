@@ -17,7 +17,7 @@ const VoiceContext = createContext<VoiceContextType | undefined>(undefined);
 
 export const VoiceProvider = ({ children }: PropsWithChildren<{}>) => {
   const voice = useVoiceRecognition();
-  console.log("VoiceProvider");
+ // console.log("VoiceProvider");
   return (
     <VoiceContext.Provider value={voice}>
       {children}

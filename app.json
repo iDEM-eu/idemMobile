@@ -21,7 +21,16 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "buildNumber": "14"
+      "buildNumber": "20",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app requires access to the camera for scanning documents.",
+        "NSMicrophoneUsageDescription": "This app requires access to the microphone for voice recording.",
+        "NSPhotoLibraryUsageDescription": "This app requires access to your photo library to upload images and PDFs.",
+        "NSPhotoLibraryAddUsageDescription": "This app requires access to save images to your photo library.",
+        "NSDocumentsFolderUsageDescription": "This app requires access to the Documents folder to save and load files.",
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -33,7 +42,7 @@
         "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
       "package": "com.mac.idemMobile",
-      "versionCode": 14
+      "versionCode": 16
     },
     "web": {
       "favicon": "./assets/images/favicon.png",
@@ -63,6 +72,12 @@
           "cameraPermissionText": "$(PRODUCT_NAME) needs access to your Camera.",
           "enableMicrophonePermission": true,
           "microphonePermissionText": "$(PRODUCT_NAME) needs access to your Microphone."
+        }
+      ],
+      [
+        "expo-document-picker",
+        {
+          "iCloudContainerEnvironment": "Development"
         }
       ],
       "expo-localization",

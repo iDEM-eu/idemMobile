@@ -51,7 +51,7 @@ export const participatoryStyles = () => {
       fontFamily: "InterSemi",
       width: "100%",
       backgroundColor: "white",
-      color: "red",
+      color: "blue",
       textAlign: "justify",
       paddingBottom: 50,
     },

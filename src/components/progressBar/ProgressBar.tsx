@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext } from "react";
 import { Animated, View, Text } from "react-native";
 import { progressBarStyles } from "@styles/ProgressBarStyles";
 import Colors from "@styles/Colors";
 import { colorTheme } from "@styles/ColorTheme";
+import { I18nContext } from "@app/_layout"; // Import translation context
+
 interface ProgressBarProps {
   percentage: number;
   colors: string[];
@@ -14,8 +16,10 @@ const AnimatedProgressBar: React.FC<ProgressBarProps> = ({
   colors,
   duration = 1000,
 }) => {
-  //const [animatedValue, setAnimatedValue] = useState(new Animated.Value(0));
   const animatedValue = useRef(new Animated.Value(0)).current;
+  const { i18n } = useContext(I18nContext); // Use i18n for translations
+  const styles = progressBarStyles();
+  const themeColors = colorTheme();
 
   useEffect(() => {
     Animated.timing(animatedValue, {
@@ -30,10 +34,13 @@ const AnimatedProgressBar: React.FC<ProgressBarProps> = ({
     return colors[index];
   };
 
-  const styles = progressBarStyles();
-  const themeColors = colorTheme();
   return (
-    <View style={[styles.progressBarContainer,{backgroundColor:themeColors.card}]}>
+    <View 
+      style={[styles.progressBarContainer, { backgroundColor: themeColors.card }]}
+      accessible
+      accessibilityLabel={i18n("progress_bar_accessibility_label")} // Accessibility label
+      accessibilityValue={{ text: `${percentage}%` }} // Show current progress percentage
+    >
       <View style={styles.progressBarBackground}>
         <Animated.View
           style={[
@@ -49,7 +56,9 @@ const AnimatedProgressBar: React.FC<ProgressBarProps> = ({
         />
       </View>
       <View style={styles.textContainer}>
-        <Text style={[styles.text,{color:themeColors.progressBar}]}>Text Difficulty {`${percentage}%`}</Text>
+        <Text style={[styles.text, { color: themeColors.progressBar }]}>
+          {i18n("text_difficulty_label", { percentage })} {/* Translated label */}
+        </Text>
       </View>
     </View>
   );

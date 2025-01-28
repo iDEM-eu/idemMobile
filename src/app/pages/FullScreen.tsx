@@ -1,22 +1,17 @@
 import {
   Link,
   Stack,
-  router,
   useLocalSearchParams,
-  useNavigation,
   useRouter,
 } from "expo-router";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import {
   Text,
   View,
-  StyleSheet,
   SafeAreaView,
   Pressable,
   ScrollView,
-  TextStyle,
 } from "react-native";
-import { StatusBar } from "expo-status-bar";
 import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import HighlightSpeech from "@/components/speech/HighlightSpeech";
@@ -26,118 +21,64 @@ import {
   Gesture,
   Directions,
 } from "react-native-gesture-handler";
-
-import Animated, {
-  FadeIn,
-  FadeOut,
-  BounceInRight,
-  SlideOutLeft,
-  BounceOutLeft,
-  SlideInRight,
-} from "react-native-reanimated";
+import Animated, { SlideInRight, SlideOutLeft } from "react-native-reanimated";
 import { fullScreenStyles } from "@styles/FullScreenStyles";
 import Colors from "@styles/Colors";
 import { colorTheme } from "../styles/ColorTheme";
 import { Starred } from "@/customTypes";
-
-interface OnPageStep {
-  title: string;
-  description: string;
-  color: string;
-}
+import * as Speech from "expo-speech"; // Import Speech to stop it when navigating back
+import { LanguageContext } from "@context/LanguageContextProvider"; // Adjust path if necessary
 export default function FullScreen() {
-  // const theme = useThemeContext();
-  // const navigation = useNavigation();
   const router = useRouter();
   const item = useLocalSearchParams();
-  const i18n = useContext(I18nContext);
-
-  // Declare an empty array of OnpagingStep objects
-  const onpageSteps: OnPageStep[] = [];
+  const { i18n } = useContext(I18nContext); // Localization context
+  const { language } = useContext(LanguageContext); // Current language context
   const styles = fullScreenStyles();
   const themeColors = colorTheme();
+
   let Simplify: Starred | null = null;
-  //console.log(item?.simplifyObject);
-  if (
-    typeof item?.simplifyObject === "string" &&
-    item?.simplifyObject.length > 0
-  ) {
-    console.log(item.simplifyObject);
+  if (typeof item?.simplifyObject === "string" && item?.simplifyObject.length > 0) {
     Simplify = JSON.parse(item.simplifyObject);
-  } else {
-    console.log("Object error !!!!");
   }
 
-  // console.log(JSON.parse(item?.simplifyObject));
-  // const { originalText, easyRead, easyLanguage, simpleLanguage } = item;
-
+  const onpageSteps = []; // Initialize steps
   // Use Simplify as Starred
   if (Simplify) {
-    // New condition check
-    if (
-      Simplify.originalText &&
-      typeof Simplify.originalText.text === "string" &&
-      Simplify.originalText.text.length > 0
-    ) {
+    if (Simplify.originalText?.text?.length > 0) {
       onpageSteps.push({
-        title: "Original Text",
+        title: i18n('original_text'),
         description: Simplify.originalText.text,
         color: Colors.lightBlue,
       });
-    } else {
-      console.log("originalText is invalid or text is empty.");
     }
-    if (
-      Simplify.simpleLanguage &&
-      typeof Simplify.simpleLanguage.text === "string" &&
-      Simplify.simpleLanguage.text.length > 0
-    ) {
+    if (Simplify.simpleLanguage?.text?.length > 0) {
       onpageSteps.push({
-        title: "Easy",
+        title: i18n('simple_language'),
         description: Simplify.simpleLanguage.text,
         color: Colors.blueGreen,
       });
-    } else {
-      console.log("simpleLanguage is invalid or text is empty.");
     }
-    if (
-      Simplify.easyLanguage &&
-      typeof Simplify.easyLanguage.text === "string" &&
-      Simplify.easyLanguage.text.length > 0
-    ) {
+    if (Simplify.easyLanguage?.text?.length > 0) {
       onpageSteps.push({
-        title: "Easier",
+        title: i18n('easy_language'),
         description: Simplify.easyLanguage.text,
         color: Colors.lightYellow,
       });
-    } else {
-      console.log("easyLanguage is invalid or text is empty.");
     }
-    if (
-      Simplify.easyRead &&
-      typeof Simplify.easyRead.text === "string" &&
-      Simplify.easyRead.text.length > 0
-    ) {
+    if (Simplify.easyRead?.text?.length > 0) {
       onpageSteps.push({
-        title: "Very Easy",
+        title: i18n("easy_read"),
         description: Simplify.easyRead.text,
         color: Colors.coolBlue,
       });
-    } else {
-      console.log("originalText is invalid or text is empty.");
     }
-  } else {
-    console.log("Simplify is null or invalid.");
   }
 
-  console.log(JSON.stringify(onpageSteps));
   const [isPlaying, setIsPlaying] = useState(false);
   const [screenIndex, setScreenIndex] = useState(0);
   const data = onpageSteps[screenIndex];
 
-  const togglePlay = () => {
-    setIsPlaying(!isPlaying);
-  };
+  const togglePlay = () => setIsPlaying(!isPlaying);
 
   const onContinue = () => {
     const isLastScreen = screenIndex === onpageSteps.length - 1;
@@ -151,6 +92,8 @@ export default function FullScreen() {
 
   const onBack = () => {
     const isFirstScreen = screenIndex === 0;
+    Speech.stop(); // Stop speech when navigating back
+    setIsPlaying(false);
     if (isFirstScreen) {
       endOnpaging();
     } else {
@@ -159,6 +102,7 @@ export default function FullScreen() {
   };
 
   const endOnpaging = () => {
+    Speech.stop(); // Stop speech when ending the on-page flow
     setScreenIndex(0);
     setIsPlaying(false);
     router.back();
@@ -170,20 +114,15 @@ export default function FullScreen() {
   );
 
   return (
-    <SafeAreaView  style={[styles.page, { backgroundColor: themeColors.background }]}>
+    <SafeAreaView style={[styles.page, { backgroundColor: themeColors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
-      {/* <StatusBar style={theme === 'light'?  "dark" : "light"} /> */}
-
-      <View style={styles.stepIndicatorContainer}>
+      <View style={styles.stepIndicatorContainer} accessible accessibilityLabel={i18n("step_indicator_accessibility_label")}>
         {onpageSteps.map((step, index) => (
           <View
             key={index}
             style={[
               styles.stepIndicator,
-              {
-                backgroundColor:
-                  index === screenIndex ? data.color : Colors.midGrey,
-              },
+              { backgroundColor: index === screenIndex ? data.color : Colors.midGrey },
             ]}
           />
         ))}
@@ -195,57 +134,40 @@ export default function FullScreen() {
             entering={SlideInRight.delay(50)}
             exiting={SlideOutLeft}
             style={[styles.title, { color: data.color }]}
+            accessible
+            accessibilityLabel={i18n("text_title_accessibility_label", { title: data.title })}
           >
             {data.title}
           </Animated.Text>
-          <ScrollView
-            style={styles.scrollView}
-            contentContainerStyle={{ flexGrow: 1 }}
-          >
+          <ScrollView style={styles.scrollView} contentContainerStyle={{ flexGrow: 1 }}>
             <HighlightSpeech
               text={data.description}
               isPlaying={isPlaying}
               onStart={() => setIsPlaying(true)}
               onStop={() => setIsPlaying(false)}
               textStyle={styles.description}
-              highlightStyle={{
-                backgroundColor: "#48cee1",
-                fontFamily: "InterSemi",
-              }}
+              highlightStyle={{ backgroundColor: "#48cee1", fontFamily: "InterSemi" }}
               scroll={false}
+              accessibilityLabel={i18n("highlight_speech_accessibility_label")}
             />
           </ScrollView>
           <LinearGradient
-            colors={[themeColors.background, Colors.tLightBlue2]} // Gradient colors with opacity
-            start={{ x: 0, y: 0 }} // Gradient starts at the top
-            end={{ x: 0, y: 1 }} // Gradient ends at the bottom
+            colors={[themeColors.background, Colors.tLightBlue2]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
             style={styles.footer}
+            accessible
+            accessibilityLabel={i18n("footer_gradient_accessibility_label")}
           >
             <View style={styles.buttonsRow}>
-              <Pressable
-                onPress={() => {
-                  endOnpaging();
-                }}
-              >
-                <MaterialCommunityIcons
-                  name="message-arrow-left-outline"
-                  size={48}
-                  color={Colors.lightBlue}
-                />
+              <Pressable onPress={endOnpaging} accessible accessibilityLabel={i18n("end_onpaging_accessibility_label")}>
+                <MaterialCommunityIcons name="message-arrow-left-outline" size={48} color={Colors.lightBlue} />
               </Pressable>
-              <Pressable onPress={togglePlay}>
+              <Pressable onPress={togglePlay} accessible accessibilityLabel={isPlaying ? i18n("stop_playback") : i18n("start_playback")}>
                 {isPlaying ? (
-                  <FontAwesome5
-                    name="stop-circle"
-                    size={48}
-                    color={Colors.lightBlue}
-                  />
+                  <FontAwesome5 name="stop-circle" size={48} color={Colors.lightBlue} />
                 ) : (
-                  <FontAwesome5
-                    name="play-circle"
-                    size={48}
-                    color={Colors.lightBlue}
-                  />
+                  <FontAwesome5 name="play-circle" size={48} color={Colors.lightBlue} />
                 )}
               </Pressable>
             </View>

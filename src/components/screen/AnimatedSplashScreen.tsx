@@ -37,7 +37,8 @@ const AnimatedSplashScreen = ({
           height: 400,
         }}
         // Find more Lottie files at https://lottiefiles.com/featured
-        source={require("@assets/lottie/iDEM.json")}
+       // source={require("@assets/lottie/iDEM.json")}
+       source={require("@assets/lottie/idemnewlogo.json")}
       />
     </View>
   );

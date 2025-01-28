@@ -7,8 +7,8 @@ import React, {
 } from "react";
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
-const TOKEN_KEY = "capito-token";
-const TOKEN_EXPIRE = "capito-expires";
+const TOKEN_KEY = "capito_v2-token";
+const TOKEN_EXPIRE = "capito_v2-expires";
 //'https://auth.capito.eu/oauth/token';
 export const API_URL = "https://api.capito.ai/";
 interface ICapitoState {
@@ -18,6 +18,9 @@ export const useCapitoService = () => {
   const [capitostate, setState] = useState<ICapitoState>({
     isAuthenticated: false,
   });
+  const trimMessage = (message: string) => {
+    return message.length > 5300 ? message.substring(0, 5300) : message;
+  };
   const saveTokenData = async (tokenData: any) => {
     const { access_token, expires_in } = tokenData;
     console.log("SaveToken access " + access_token);
@@ -168,12 +171,12 @@ export const useCapitoService = () => {
             "Content-Type": "application/json",
           },
         };
-  
+        console.log(' content ' + message + ' locale ' + locale + ' proficiency ' +proficiency);
         // Perform the PUT request with the required body parameters
         const response = await axios.put(
           url,
           {
-            content: message,
+            content: trimMessage(message),
             locale: locale,
             proficiency: proficiency,
           },
@@ -181,6 +184,8 @@ export const useCapitoService = () => {
         );
   
         // Return the response data for further processing
+        console.log(' Capito Service ' + response.data);
+        //throw new Error('error');
         return response.data;
       } catch (error) {
         console.error("Error in capitoSimplify:", error);
@@ -202,7 +207,7 @@ export const useCapitoService = () => {
   
       // Construct the API URL, including the account-id in the path
       //https://api.capito.ai/v2/assistance/me/scores
-      console.log(locale);
+      //console.log('capitoAssistanceScores locale ' + locale);
       const url = `https://api.capito.ai/v2/assistance/me/scores`;
   
       try {
@@ -218,13 +223,16 @@ export const useCapitoService = () => {
         const response = await axios.put(
           url,
           {
-            content: message,
+            content: trimMessage(message),
             locale: locale,
           },
           options
         );
   
         // Return the response data for further processing
+      //  console.log("capitoAssistanceScores mesaage " + message + " capitoAssistanceScores:", JSON.stringify(response.data, null, 2));
+
+ 
         return response.data;
       } catch (error:any) {
         console.error("Error in capitoAssistanceScores:", error.response ? error.response.data : error.message);
@@ -260,7 +268,7 @@ export const useCapitoService = () => {
         const response = await axios.put(
           url,
           {
-            content: message,
+            content: trimMessage(message),
             locale: locale,
           },
           options
@@ -302,7 +310,7 @@ export const useCapitoService = () => {
         const response = await axios.put(
           url,
           {
-            content: message,
+            content: trimMessage(message),
             locale: locale,
           },
           options
@@ -344,7 +352,7 @@ export const useCapitoService = () => {
         const response = await axios.put(
           url,
           {
-            content: message,
+            content: trimMessage(message),
             locale: locale,
             proficiency: proficiency,
           },

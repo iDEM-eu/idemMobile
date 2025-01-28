@@ -11,8 +11,8 @@ import {
   TouchableOpacity,
   InputAccessoryView,
   Button,
-  Dimensions,
   Platform,
+  TouchableWithoutFeedback,
 } from "react-native";
 import Modal from 'react-native-modal';
 import { Ionicons } from "@expo/vector-icons";
@@ -33,6 +33,8 @@ import Colors from "@styles/Colors";
 import { colorTheme } from "@styles/ColorTheme";
 import CameraComponent from "@/components/camera/CameraComponent";
 import { useThemeContext } from "@context/ThemeContextProvider";
+import { LanguageContext } from '@context/LanguageContextProvider'; 
+import Toast from "react-native-root-toast";
 
 interface IdemToolsModalProps {
   isVisible: boolean;
@@ -43,17 +45,12 @@ interface IdemToolsModalProps {
 const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onSubmit }) => {
   const inputAccessoryViewID = "uniqueID";
   const themeColors = colorTheme();
-  const { voicestate, startRecognizing, stopRecognizing, resetState,isReady } = useVoice();
-  const {
-    openGallery,
-    resetPhotoPath,
-    resetImageSource,
-    recognisedText,
-    showCamera,
-    setEnableCamera,
-    isRecognising,
-  } = useCamera();
+  const { voicestate, startRecognizing, stopRecognizing, resetState, isReady } = useVoice();
+  const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
   const { capitoSimplify, capitoAssistanceScores } = useCapitoService();
+  const { language } = useContext(LanguageContext); // Current language context
+  const { i18n } = useContext(I18nContext); // Multilingual context
+
   const [text, setText] = useState("");
   const [translate, setTranslate] = useState(false);
   const [isSimplify, setIsSimplify] = useState(false);
@@ -67,13 +64,13 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
   const [hideSimplify, setHideSimplify] = useState(true);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const i18n = useContext(I18nContext);
   const inputRef = useRef<TextInput>(null);
   const [isReset, setIsReset] = useState(false);
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
+  
   const dismissKeyboard = () => {
     Keyboard.dismiss();
   };
@@ -94,18 +91,19 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
     resetImageSource();
     resetPhotoPath();
     setEnableCamera(true);
-    //setIsCameraActive(true);
   };
+
   useEffect(() => {
-    setIsCameraActive(showCamera)
-  }, [showCamera]); // Dependency array, ensures effect runs when imageSource changes
+    setIsCameraActive(showCamera);
+  }, [showCamera]);
+
   useEffect(() => {
     clearState();
-  }, [isVisible]); // Dependency array, ensures effect runs when imageSource changes
+  }, [isVisible]);
 
   const simplifyText = async (proficiency: string) => {
     if (!text.trim()) {
-      Toast.show("Must provide input text.", {
+      Toast.show(i18n("text_required"), {
         duration: Toast.durations.SHORT,
       });
       return;
@@ -119,11 +117,7 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
     };
     const proficiencyField = proficiencyMap[proficiency] || "easyRead";
 
-    if (
-      mySimplify &&
-      mySimplify[proficiencyField] &&
-      mySimplify[proficiencyField].text
-    ) {
+    if (mySimplify && mySimplify[proficiencyField]?.text) {
       setText(mySimplify[proficiencyField].text);
       seta1Score(mySimplify[proficiencyField].scores.a1score);
       seta2Score(mySimplify[proficiencyField].scores.a2score);
@@ -134,63 +128,29 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
     }
 
     try {
-      const result = await capitoSimplify(text, "en", proficiency);
+      const result = await capitoSimplify(text, language, proficiency);
       const capitioResponse = result.content;
-      const scores = await capitoAssistanceScores(result.content, "en");
+      const scores = await capitoAssistanceScores(result.content, language);
 
       seta1Score(scores.a1.combined);
       seta2Score(scores.a2.combined);
       setb1Score(scores.b1.combined);
       setttlScore(
-        100 -
-          Math.ceil(
-            (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
-          )
+        100 - Math.ceil((scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3)
       );
 
-      setMySimplify((prevData) => {
-        const safePrevData = prevData ?? {
-          id: uuid.v4() as string,
-          date: new Date().toISOString(),
-          originalText: {
-            text: text,
-            scores: {
-              a1score: a1Score,
-              a2score: a2Score,
-              b1score: b1Score,
-              ttlscore: ttlScore,
-            },
+      setMySimplify((prevData) => ({
+        ...prevData,
+        [proficiencyField]: {
+          text: capitioResponse,
+          scores: {
+            a1score: scores.a1.combined,
+            a2score: scores.a2.combined,
+            b1score: scores.b1.combined,
+            ttlscore: Math.ceil((scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3),
           },
-          easyRead: {
-            text: "",
-            scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
-          },
-          easyLanguage: {
-            text: "",
-            scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
-          },
-          simpleLanguage: {
-            text: "",
-            scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
-          },
-        };
-
-        return {
-          ...safePrevData,
-          [proficiencyField]: {
-            text: capitioResponse,
-            scores: {
-              a1score: scores.a1.combined,
-              a2score: scores.a2.combined,
-              b1score: scores.b1.combined,
-              ttlscore: Math.ceil(
-                (scores.a1.combined + scores.a2.combined + scores.b1.combined) /
-                  3
-              ),
-            },
-          },
-        };
-      });
+        },
+      }));
 
       setText(capitioResponse);
       setTranslate(true);
@@ -201,8 +161,8 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
     }
   };
 
-  const showOriginalText = async () => {
-    if (mySimplify && mySimplify.originalText) {
+  const showOriginalText = () => {
+    if (mySimplify?.originalText) {
       setText(mySimplify.originalText.text);
       seta1Score(mySimplify.originalText.scores.a1score);
       seta2Score(mySimplify.originalText.scores.a2score);
@@ -211,159 +171,34 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
     }
   };
 
-  const hideKeyBoard = async () => {
+  const hideKeyBoard = () => {
     Keyboard.dismiss();
   };
 
-  const DismissKeyboard = ({ children }) => (
-    <TouchableWithoutFeedback onPress={() => { Keyboard.dismiss(); }}>
-      {children}
-    </TouchableWithoutFeedback>
-  );
-
-  useEffect(() => {
-    const fetchScores = async () => {
-      try {
-        if (text.length > 0 && !translate) {
-          const score = await capitoAssistanceScores(text, "en");
-          seta1Score(score.a1.combined);
-          seta2Score(score.a2.combined);
-          setb1Score(score.b1.combined);
-          setttlScore(
-            100 -
-              Math.ceil(
-                (score.a1.combined + score.a2.combined + score.b1.combined) / 3
-              )
-          );
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    };
-      if(text.length > 0)
-      {
-        if(voicestate.isRecording == false) 
-        setHideSimplify(false);
-      }
-      else{
-        setHideSimplify(true);
-      }
-    fetchScores();
-    if(text.length > 0)
-      { 
-        setHideSimplify(false);
-        if(!voicestate.isRecording){
-          setHideToolBar(true);
-          }
-      }
-      else{
-        setHideSimplify(true);
-      }
-
-  }, [text, translate]);
-
-
-  useFocusEffect(
-    useCallback(() => {
-      console.log('modal Recog ' +recognisedText );
-      if (recognisedText && recognisedText.length > 0) {
-        setText(recognisedText);
-        setHideToolBar(true);
-        resetImageSource();
-      }
-    }, [recognisedText])
-  );
-  useFocusEffect(
-    useCallback(() => {
-      console.log('tools modal reset');
-      stopRecognizing();
-      resetState();
-     // clearState();
-    }, [])
-  );
-  
-  
-  useEffect(() => {
-    if (isReady) {  // Check if isReady is true
-      const updateVoiceText = async () => {
-        try {
-          if (voicestate.partialResults.length) {
-            console.log('tools modal updateVoiceText ' + voicestate.partialResults[0]);
-
-            if (voicestate.results.length > 0) {
-              setText(voicestate.results[0]);
-            } else if (voicestate.partialResults.length > 0) {
-              setText(voicestate.partialResults[0]);
-            }
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      };
-
-      updateVoiceText();
-    }
-  }, [voicestate.results, voicestate.partialResults, isReady]);
-
-  useEffect(() => {
-    if (isReady) {  // Check if isReady is true
-      const updateVoiceState = async () => {
-        try {
-          console.log('tools modal voicestate isrecording ' + voicestate.isRecording);
-
-          if (!voicestate.isRecording) {
-            if (text.length > 0) {
-              setHideToolBar(true);
-              setHideSimplify(false);
-            }
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      };
-
-      updateVoiceState();
-    }
-  }, [voicestate.isRecording, isReady]);
-
-  useFocusEffect(
-    useCallback(() => {
-      const keyboardShowSub = Keyboard.addListener("keyboardDidShow", () => {
-        setHideControls(true);
-      });
-
-      const keyboardHideSub = Keyboard.addListener("keyboardDidHide", () => {
-        hideKeyBoard();
-        setHideControls(false);
-      });
-
-      return () => {
-        keyboardShowSub.remove();
-        keyboardHideSub.remove();
-      };
-    }, [])
-  );
-
-  //Dark Mode Context
-  const theme = useThemeContext();
-
+  // Multilingual and accessibility labels are added here.
   return (
     <Modal isVisible={isVisible} style={[styles.modal, { backgroundColor: themeColors.background }]}>
-      <SafeAreaView  style={[styles.container, { backgroundColor: themeColors.background }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
         {isCameraActive ? (
-                <CameraComponent allowNavigation={false}/>
+          <CameraComponent allowNavigation={false} />
         ) : (
           <>
             <View style={styles.banner}>
               <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
             </View>
             <View style={styles.header}>
-              <Text style={[styles.title, { color: themeColors.text }]}>{i18n?.translate("aitextsimplify")}</Text>
+              <Text
+                style={[styles.title, { color: themeColors.text }]}
+                accessibilityLabel={i18n("aitextsimplify_accessibility_label")}
+              >
+                {i18n("aitextsimplify")}
+              </Text>
               {text.length > 0 && (
                 <AnimatedProgressBar
                   percentage={ttlScore}
-                  colors={[Colors.lightGreen, Colors.yellow, Colors.lightRed]}
+                  colors={[Colors.lightGreen, Colors.coolBlue, Colors.lightRed]}
                   duration={500}
+                  accessibilityLabel={i18n("progress_bar_accessibility_label")}
                 />
               )}
             </View>
@@ -371,22 +206,20 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
               <TextInput
                 ref={inputRef}
                 editable={true}
-                style={[styles.textInput, {
-                  backgroundColor: themeColors.card,
-                  color: themeColors.text,
-                }]}
+                style={[styles.textInput, { backgroundColor: themeColors.card, color: themeColors.text }]}
                 multiline={true}
                 value={text}
                 onChangeText={setText}
                 inputAccessoryViewID={inputAccessoryViewID}
+                accessibilityLabel={i18n("text_input_accessibility_label")}
               />
-                        {text.length > 0 && (
-            <View style={styles.rightColumn}>
-              <TouchableOpacity onPress={clearState}>
-                <Ionicons name="close-circle" size={35} color="#48cee1" />
-              </TouchableOpacity>
-            </View>
-          )}
+              {text.length > 0 && (
+                <View style={styles.rightColumn}>
+                  <TouchableOpacity onPress={clearState} accessibilityLabel={i18n("close_button_accessibility_label")}>
+                    <Ionicons name="close-circle" size={35} color="#48cee1" />
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
             {!hideControls && !hideSimplify && (
               <View style={[styles.buttonsAIRow, { backgroundColor: themeColors.background }]}>
@@ -395,6 +228,7 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
                     iconUri={b1ImageUri}
                     shadowColor="grey"
                     onPress={() => simplifyText("b1")}
+                    accessibilityLabel={i18n("simpleLanguage_accessibility_label")}
                   />
                 </View>
                 <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
@@ -402,6 +236,7 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
                     iconUri={a2ImageUri}
                     shadowColor="grey"
                     onPress={() => simplifyText("a2")}
+                    accessibilityLabel={i18n("easyLanguage_accessibility_label")}
                   />
                 </View>
                 <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
@@ -409,6 +244,7 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
                     iconUri={a1ImageUri}
                     shadowColor="grey"
                     onPress={() => simplifyText("a1")}
+                    accessibilityLabel={i18n("easyRead_accessibility_label")}
                   />
                 </View>
               </View>
@@ -416,45 +252,21 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
             {!hideControls && !hideToolBar && (
               <View style={[styles.buttonsRow, { backgroundColor: themeColors.background }]}>
                 <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      clearState();
-                      openGallery();
-                    }}
-                  >
+                  <TouchableOpacity onPress={openGallery} accessibilityLabel={i18n("open_gallery_accessibility_label")}>
                     <Ionicons name="images" size={40} color="#48cee1" />
                   </TouchableOpacity>
                 </View>
                 <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
                   <TouchableOpacity
                     style={[styles.toolbar, { backgroundColor: themeColors.card }]}
-                    onPress={() => {
-                      if (voicestate.isRecording) {
-                        stopRecognizing();
-                      } else {
-                        clearState();
-                        startRecognizing();
-                      }
-                    }}
+                    onPress={() => (voicestate.isRecording ? stopRecognizing() : startRecognizing())}
+                    accessibilityLabel={i18n("voice_recognition_accessibility_label")}
                   >
-                    <Ionicons
-                      name={
-                        voicestate.isRecording
-                          ? "stop-circle-outline"
-                          : "mic-circle-outline"
-                      }
-                      size={90}
-                      color="#48cee1"
-                    />
+                    <Ionicons name={voicestate.isRecording ? "stop-circle-outline" : "mic-circle-outline"} size={90} color="#48cee1" />
                   </TouchableOpacity>
                 </View>
                 <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      clearState();
-                      toggleCamera();
-                    }}
-                  >
+                  <TouchableOpacity onPress={toggleCamera} accessibilityLabel={i18n("camera_accessibility_label")}>
                     <Ionicons name="camera" size={48} color="#48cee1" />
                   </TouchableOpacity>
                 </View>
@@ -462,22 +274,22 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
             )}
             {(isSimplify || isRecognising) && (
               <View style={[styles.activityIndicatorStyle, { backgroundColor: themeColors.actIndicator }]}>
-                <ActivityIndicator size="large" color="#48cee1" />
+                <ActivityIndicator size="large" color="#48cee1" accessibilityLabel={i18n("loading_indicator_accessibility_label")} />
               </View>
             )}
             {!hideControls && (
-              <View  style={[styles.modalFooter, { backgroundColor: themeColors.background }]}>
-                <TouchableOpacity style={styles.footerButton} onPress={onClose}>
-                  <Text style={styles.cancelButtonText}>Cancel</Text>
+              <View style={[styles.modalFooter, { backgroundColor: themeColors.background }]}>
+                <TouchableOpacity onPress={onClose} style={styles.footerButton} accessibilityLabel={i18n("cancel_button_accessibility_label")}>
+                  <Text style={styles.cancelButtonText}>{i18n("cancel")}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.footerButton} onPress={() => onSubmit(text)}>
-                  <Text style={styles.submitButtonText}>Submit</Text>
+                <TouchableOpacity onPress={() => onSubmit(text)} style={styles.footerButton} accessibilityLabel={i18n("submit_button_accessibility_label")}>
+                  <Text style={styles.submitButtonText}>{i18n("submit")}</Text>
                 </TouchableOpacity>
               </View>
             )}
             {Platform.OS === "ios" && (
               <InputAccessoryView nativeID={inputAccessoryViewID}>
-                <Button onPress={hideKeyBoard} title="Done" />
+                <Button onPress={hideKeyBoard} title={i18n("done")} />
               </InputAccessoryView>
             )}
           </>
@@ -489,7 +301,7 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
 
 const styles = StyleSheet.create({
   modal: {
-    margin: 0, // Fullscreen modal
+    margin: 0,
   },
   container: {
     flex: 1,
@@ -533,22 +345,6 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     paddingBottom: 30,
     borderRadius: 10,
-  },
-  bottomColumn: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 20,
-    borderRadius: 10,
-  },
-  rightTopColumn: {
-    position: "absolute",
-    right: 0,
-    top: 0,
   },
   rightColumn: {
     position: "absolute",

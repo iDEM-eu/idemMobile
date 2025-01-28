@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Image, Alert } from 'react-native';
 import { useNavigation, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -8,6 +8,8 @@ import b1Image from '@assets/iconLanguages/b1.png';
 import caFlag from '@assets/flags/ca.png';
 import esFlag from '@assets/flags/es.png';
 import enFlag from '@assets/flags/en.png';
+import itFlag from '@assets/flags/it.png';
+import deFlag from '@assets/flags/de.png';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
 import useDecidimData from '@hooks/useDecidimData';
 import { subsciptionStyles } from '@styles/SubscriptionStyles';
@@ -15,10 +17,14 @@ import { franc } from 'franc';
 import * as Speech from 'expo-speech';
 import { useCapitoService } from '@hooks/useCapitoService';
 import { colorTheme } from "@styles/ColorTheme";
+import { LanguageContext } from "@context/LanguageContextProvider"; // Adjust path if necessary
+import { I18nContext } from "@app/_layout"; // Import the I18n context for localization
 const languages = [
   { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
   { id: 'es', value: 'es', label: 'Español', flag: Image.resolveAssetSource(esFlag).uri },
   { id: 'en', value: 'en', label: 'English', flag: Image.resolveAssetSource(enFlag).uri },
+  { id: 'it', value: 'it', label: 'Italian', flag: Image.resolveAssetSource(itFlag).uri },
+  { id: 'de', value: 'de', label: 'German', flag: Image.resolveAssetSource(deFlag).uri },
 ];
 
 const detectLanguage = (text) => {
@@ -27,6 +33,8 @@ const detectLanguage = (text) => {
     'cat': 'ca',
     'spa': 'es',
     'eng': 'en',
+    'deu': 'de',
+    'ita': 'it'
   };
   return languageMapping[langCode] || 'und';
 };
@@ -36,6 +44,8 @@ const ParticipatoryProcessList = () => {
   const { capitoSimplify } = useCapitoService();
   const locale = 'ca'; // Set the locale to 'ca' for now
   const router = useRouter();
+  const { language } = useContext(LanguageContext); // Current language context
+  const { i18n } = useContext(I18nContext); // Multilingual context
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
@@ -86,11 +96,12 @@ const ParticipatoryProcessList = () => {
       for (let i = 0; i < text.length; i += blockSize) {
         textBlocks.push(text.substring(i, i + blockSize));
       }
-
-
       const translatedBlocks = await Promise.all(
         textBlocks.map(async (block) => {
-          const apiUrl = `https://api.mymemory.translated.net/get?q=${block}&langpair=${languageFrom}|en`;
+          const defaultLanguageTo = 'en'; // Default target language if not set in context
+          const languageToUse = language || defaultLanguageTo; // Target language from your context, fallback to English if not available
+      
+          const apiUrl = `https://api.mymemory.translated.net/get?q=${block}&langpair=${languageFrom}|${languageToUse}`; // Translate from languageFrom to languageTo
           const response = await fetch(apiUrl);
           const data = await response.json();
           return data.responseData.translatedText;
@@ -145,7 +156,7 @@ const ParticipatoryProcessList = () => {
     }
 
     try {
-      const result = await capitoSimplify(text, detectedLanguage, proficiency);
+      const result = await capitoSimplify(text, language, proficiency);
       return result.content;
     } catch (error) {
       console.error('Error simplifying text:', error);
@@ -200,7 +211,10 @@ const ParticipatoryProcessList = () => {
     const description = simplifiedItem.simplifiedDescription || translatedItem.translatedDescription || item.translatedShortDescription.replace(/<\/?[^>]+(>|$)/g, "");
 
     const detectedLangDescription = simplifiedItem.language || detectLanguage(description);
+   // console.log(detectedLangDescription);
     const language = languages.find(lang => lang.id === detectedLangDescription);
+
+
 
     return (
       <TouchableOpacity onPress={() => handlePressNav(item)}>
@@ -210,7 +224,7 @@ const ParticipatoryProcessList = () => {
             {language && <Image source={{ uri: language.flag }} style={styles.flagIcon} />}
           </View>
           <Text style={styles.daysToGo}>
-            {item.daysToGo} days to Participate
+            {item.daysToGo} {i18n('days_to_participate')}
           </Text>
           <Text style={[styles.itemDescription,{color:themeColors.text}]}>{description}</Text>
           <View style={styles.buttonRow}>

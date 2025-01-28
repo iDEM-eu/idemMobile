@@ -61,7 +61,7 @@ export const useCameraOCR = () => {
           setRecognise(false);
         }
       } else {
-        console.log("NO IMAGE SOURCE");
+       // console.log("NO IMAGE SOURCE");
       }
     };
 
@@ -106,21 +106,34 @@ export const useCameraOCR = () => {
   };
 
   const openGallery = async () => {
+    // Request media library permissions
     const permissionResult =
       await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (permissionResult.granted) {
-      resetImageSource();
-      const pickerResult = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: false,
-        aspect: [16, 9],
-        quality: 1,
-      });
-      if (!pickerResult.canceled) {
-        setImageSource(pickerResult.assets[0].uri);
-      }
+  
+    // Check if the permission was granted
+    if (!permissionResult.granted) {
+      throw new Error('Permission to access the media library was denied.');
     }
+  
+    resetImageSource(); // Reset image source before picking a new image
+  
+    // Launch image picker
+    const pickerResult = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: false,
+      aspect: [16, 9],
+      quality: 1,
+    });
+  
+    // Handle case where user cancels the picker without selecting an image
+    if (pickerResult.canceled) {
+      throw new Error('Image selection was canceled by the user.');
+    }
+  
+    // If the user selected an image, set the image source
+    setImageSource(pickerResult.assets[0].uri);
   };
+  
 
   const savePictureToGallery = async () => {
     if (photoSource) {

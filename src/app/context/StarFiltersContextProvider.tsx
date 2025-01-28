@@ -51,7 +51,7 @@ const StarFiltersContext = createContext<StarFiltersContextType>({
 });
 
 const StarFiltersContextProvider = ({ children }: PropsWithChildren) => {
-  console.log("StarFiltersContextProvider");
+  //console.log("StarFiltersContextProvider");
 
   /* ----------------------------------------- Buttons variables ----------------------------------------- */
   const [pressedButtons, setPressedButtons] = useState<string[]>([]);

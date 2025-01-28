@@ -36,7 +36,7 @@ const FavsContextProvider = ({ children }: PropsWithChildren) => {
   const [favs, setFavs] = useState<Starred[]>([]);
 
   const numberOfFavs = favs.length;
-  console.log("FavsContextProvider");
+ // console.log("FavsContextProvider");
 
   useEffect(() => {
     loadData();

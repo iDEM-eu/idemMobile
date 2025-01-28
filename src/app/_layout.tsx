@@ -1,39 +1,31 @@
+// RootLayout.tsx
 import { Stack } from "expo-router";
-import { useEffect, useState, createContext } from "react";
+import { useEffect, useState, createContext, useContext } from "react";
+import { getLocales } from 'expo-localization';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { getLocales } from "expo-localization";
 import { RootSiblingParent } from "react-native-root-siblings";
 import { I18n } from "i18n-js";
-import translations from "@utils/i18n";
-import { Alert, LogBox } from "react-native";
+import translations from "@utils/translations";
+import { LogBox } from "react-native";
 import { useCapitoService } from "@hooks/useCapitoService";
 import { ApolloClientProvider } from "@components/apollo/ApolloClientProvider";
 import { OCRContextProvider } from "@context/OCRContextProvider";
 import { ThemeProvider } from "@context/ThemeContextProvider";
 import { PlatformProvider } from "@context/PlatformContextProvider";
 import FavsContextProvider from "@context/FavsContextProvider";
-import {VoiceProvider } from "@context/VoiceContextProvider"
-import {
-  useFonts,
-  Inter_900Black,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_400Regular,
-} from "@expo-google-fonts/inter";
-import {
-  AmaticSC_400Regular,
-  AmaticSC_700Bold,
-} from "@expo-google-fonts/amatic-sc";
-
+import { VoiceProvider } from "@context/VoiceContextProvider";
+import { useFonts, Inter_900Black, Inter_600SemiBold, Inter_700Bold, Inter_400Regular } from "@expo-google-fonts/inter";
+import { AmaticSC_400Regular, AmaticSC_700Bold } from "@expo-google-fonts/amatic-sc";
 import * as SplashScreen from "expo-splash-screen";
 import Animated, { FadeIn } from "react-native-reanimated";
 import AnimatedSplashScreen from "@/components/screen/AnimatedSplashScreen";
 import React from "react";
 import StarFiltersContextProvider from "@context/StarFiltersContextProvider";
+import { LanguageProvider, LanguageContext } from "@context/LanguageContextProvider"; // Correct import
 
-interface I18nType {
-  translate: (key: string) => string;
-  // Define other methods you use from i18n
+export interface I18nType {
+  i18n: (key: string) => string;
+  locale: string;
 }
 
 export const I18nContext = createContext<I18nType | null>(null);
@@ -51,28 +43,12 @@ export default function RootLayout() {
   });
 
   const { capitoAuthentication } = useCapitoService();
+  const systemLanguage = getLocales()[0]?.languageCode ?? "en"; // Get the system language
 
   useEffect(() => {
-    /*
+    LogBox.ignoreLogs(["new NativeEventEmitter", "Do not call Hooks inside useEffect(...)"]);
+    LogBox.ignoreAllLogs();
 
-  @ReactMethod
-  public void addListener(String eventName) {
-
-  }
-
-  @ReactMethod
-  public void removeListeners(Integer count) {
-
-  }
-  this code needs to be add to node_modules/@react-native-voice/voice/android/src/main/java/com/wenkes/voice/VoiceModule.java
-  */
-
-    // Suppress specific warnings using LogBox
-    LogBox.ignoreLogs([
-      "new NativeEventEmitter",
-      "Do not call Hooks inside useEffect(...)",
-    ]); // Ignore log notification by message
-    LogBox.ignoreAllLogs(); //Ignore all log notifications
     (async () => {
       try {
         console.log("CAPITOLOGIN");
@@ -90,17 +66,6 @@ export default function RootLayout() {
     }
   }, [fontsLoaded, fontError]);
 
-  const [i18n, setI18n] = useState(new I18n(translations));
-
-  useEffect(() => {
-    // Set the locale
-    const locale = getLocales()[0]?.languageCode ?? "en";
-    i18n.locale = locale;
-    i18n.enableFallback = true;
- //   Alert.alert(" Screen Loaded");
-    setI18n(i18n);
-  }, []);
-
   const showAnimatedSplash = !appReady || !splashAnimationFinished;
 
   if (showAnimatedSplash) {
@@ -116,30 +81,43 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider>
-      <PlatformProvider>
-        <FavsContextProvider>
-          <StarFiltersContextProvider>
-            <GestureHandlerRootView style={{ flex: 1 }}>
-              <RootSiblingParent>
-                <Animated.View style={{ flex: 1 }} entering={FadeIn}>
-                <VoiceProvider>
-                  <OCRContextProvider>
-                    <ApolloClientProvider>
-                      <I18nContext.Provider value={i18n}>
-                        <Stack>
-                        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                                                </Stack>
-                      </I18nContext.Provider>
-                    </ApolloClientProvider>
-                  </OCRContextProvider>
-                  </VoiceProvider>
-                </Animated.View>
-              </RootSiblingParent>
-            </GestureHandlerRootView>
-          </StarFiltersContextProvider>
-        </FavsContextProvider>
-      </PlatformProvider>
-    </ThemeProvider>
+    <LanguageProvider initialLanguage={systemLanguage}>
+      <ThemeProvider>
+        <PlatformProvider>
+          <FavsContextProvider>
+            <StarFiltersContextProvider>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <RootSiblingParent>
+                  <Animated.View style={{ flex: 1 }} entering={FadeIn}>
+                    <VoiceProvider>
+                      <OCRContextProvider>
+                        <ApolloClientProvider>
+                          <LanguageContextConsumer />
+                        </ApolloClientProvider>
+                      </OCRContextProvider>
+                    </VoiceProvider>
+                  </Animated.View>
+                </RootSiblingParent>
+              </GestureHandlerRootView>
+            </StarFiltersContextProvider>
+          </FavsContextProvider>
+        </PlatformProvider>
+      </ThemeProvider>
+    </LanguageProvider>
+  );
+}
+function LanguageContextConsumer() {
+  const { i18nInstance } = useContext(LanguageContext) || {};
+
+  if (!i18nInstance) {
+    return null;
+  }
+
+  return (
+    <I18nContext.Provider value={{ i18n: i18nInstance.t.bind(i18nInstance), locale: i18nInstance.locale }}>
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack>
+    </I18nContext.Provider>
   );
 }

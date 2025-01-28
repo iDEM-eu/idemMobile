@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import {
   View,
   Text,
@@ -16,9 +16,10 @@ import bannerImage from "@assets/images/idemlogotrans.png";
 import euImage from "@assets/flags/euflag.png";
 import { Stack } from "expo-router";
 import * as Application from "expo-application";
-import { Colors } from "react-native/Libraries/NewAppScreen";
 import { colorTheme } from "@styles/ColorTheme";
-import { useThemeContext, useThemeUpdate } from "@context/ThemeContextProvider";
+import { useThemeContext } from "@context/ThemeContextProvider";
+import { I18nContext } from "@app/_layout"; // Import I18nContext for translations
+import { LanguageContext } from "@context/LanguageContextProvider"; // Import LanguageContext for language state
 
 const InformationScreen = () => {
   const navigation = useNavigation();
@@ -29,6 +30,9 @@ const InformationScreen = () => {
   const theme = useThemeContext();
   const themeColors = colorTheme();
 
+  const { i18n } = useContext(I18nContext); // Localization context
+  const { language } = useContext(LanguageContext); // Current language context
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
@@ -37,13 +41,25 @@ const InformationScreen = () => {
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.backButton}
+          accessible
+          accessibilityLabel={i18n('back_button_accessibility_label')}
         >
-       <FeatherIcon name="chevron-left" size={36} color={theme === "light" ? "#000" : "#fff"} />
-       </TouchableOpacity>
-        <View  style={[styles.headerTextContainer, { backgroundColor: themeColors.background}]}>
-          <Text  style={[styles.headerTitle, { backgroundColor: themeColors.background,color:themeColors.text }]}>idemMobile</Text>
-          <Text  style={[styles.headerVersion, { backgroundColor: themeColors.background,color:themeColors.text }]}>
-            Version {appVersion} Build {buildVersion}
+          <FeatherIcon name="chevron-left" size={36} color={theme === "light" ? "#000" : "#fff"} />
+        </TouchableOpacity>
+        <View style={[styles.headerTextContainer, { backgroundColor: themeColors.background }]}>
+          <Text
+            style={[styles.headerTitle, { backgroundColor: themeColors.background, color: themeColors.text }]}
+            accessible
+            accessibilityLabel={i18n('app_title_accessibility_label')}
+          >
+            idemMobile
+          </Text>
+          <Text
+            style={[styles.headerVersion, { backgroundColor: themeColors.background, color: themeColors.text }]}
+            accessible
+            accessibilityLabel={i18n('app_version_accessibility_label')}
+          >
+            {i18n('app_version')} {appVersion} {i18n('app_build')} {buildVersion}
           </Text>
         </View>
         <View style={styles.flagEU}>
@@ -51,23 +67,33 @@ const InformationScreen = () => {
         </View>
       </View>
       <View style={styles.banner}>
-        <Image style={styles.bannerImage} source={{ uri: bannerImageUri }} />
+        <Image
+          style={styles.bannerImage}
+          source={{ uri: bannerImageUri }}
+          accessible
+          accessibilityLabel={i18n('banner_image_accessibility_label')}
+        />
       </View>
 
       <ScrollView style={styles.textContainer}>
-  <Text style={[styles.TextInfo, { backgroundColor: themeColors.background, color: themeColors.text }]}>
-    This is a new system to make text easier to understand. We are still working on it. It helps people understand information better.
-    This app is made for democratic spaces where people talk and make decisions together.
-    We have not finished the iDEM project yet. This means that there is still work to do on the system. We cannot guarantee that it is reliable or correct.
-    The European Union's Horizon Europe Programme funds the iDEM project.
-    User help & all about iDEM ask the
-    <Text style={{ color: themeColors.link }} onPress={() => Linking.openURL('https://chatgpt.com/g/g-854bc3oOO-idem-expert')}>
-      {" iDEM Expert"}
-    </Text>
-    .{'\n'}The iDEM project is funded under Grant Agreement. No. 101132431 © iDEM
-    Consortium, 2024
-  </Text>
-</ScrollView>
+        <Text
+          style={[styles.TextInfo, { backgroundColor: themeColors.background, color: themeColors.text }]}
+          accessible
+          accessibilityLabel={i18n('information_text_accessibility_label')}
+        >
+          {i18n('information_text')}
+          {"\n"}
+          <Text
+            style={{ color: themeColors.link }}
+            onPress={() => Linking.openURL('https://chatgpt.com/g/g-854bc3oOO-idem-expert')}
+            accessible
+            accessibilityLabel={i18n('idem_expert_link_accessibility_label')}
+          >
+            {" iDEM Expert"}
+          </Text>
+          .{'\n'}{i18n('grant_info')}
+        </Text>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -82,13 +108,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 10,
     paddingTop: 20,
-    justifyContent: "space-between", // Ensures space distribution between elements
+    justifyContent: "space-between",
   },
   backButton: {
-    width: 36, // Define width similar to the icon size for symmetry
+    width: 36,
   },
   flagEU: {
-    width: 46, // Define width similar to the icon size for symmetry
+    width: 46,
   },
   headerTextContainer: {
     flex: 1,
