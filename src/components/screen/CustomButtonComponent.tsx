@@ -5,32 +5,42 @@ import {
   Image,
   StyleSheet,
   TouchableHighlight,
+  AccessibilityProps,
+  TouchableOpacity,
 } from "react-native";
 
-interface CustomButtonProps {
+interface CustomButtonProps extends AccessibilityProps {
   iconUri: string;
   onPress: () => void;
+  onLongPress?: () => void; // <-- Added this property
   shadowColor?: string;
+  opacity?: number; // <-- Add this line
 }
 
 const CustomButtonComponent: React.FC<CustomButtonProps> = ({
   iconUri,
   onPress,
+  onLongPress,
   shadowColor = "#000",
+  accessibilityLabel, // Add this prop
+  accessibilityRole = "button", // Default role for buttons
+  opacity = 1.0 // <-- Default opacity to fully visible (1.0)
 }) => {
   return (
-    <TouchableHighlight
-      style={styles.buttonContainer}
+    <TouchableOpacity
+      style={[styles.buttonContainer]} // Apply shadowColor dynamically
       onPress={onPress}
+      onLongPress={onLongPress}
       activeOpacity={0.4}
-      underlayColor="#DDDDDD"
+      accessibilityLabel={accessibilityLabel} // Set accessibilityLabel
+      accessibilityRole={accessibilityRole} // Set accessibilityRole
     >
       <View style={styles.shadowContainer}>
         <View style={styles.contentContainer}>
-          <Image source={{ uri: iconUri }} style={styles.iconStyle} />
+          <Image source={{ uri: iconUri }} style={[styles.iconStyle, { opacity }]} />
         </View>
       </View>
-    </TouchableHighlight>
+    </TouchableOpacity>
   );
 };
 
@@ -39,17 +49,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     width: 60,
-    height: 60,
-    borderRadius: 38, // Ensures a circular shape
-
-    // iOS shadow properties
-    shadowColor: "#48cee1",
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-
-    // Android shadow properties
-    elevation: 6,
+    height: 60
   },
   shadowContainer: {
     alignItems: "center",

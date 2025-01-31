@@ -8,7 +8,7 @@ import Colors from '@styles/Colors';
 import Constants from 'expo-constants';
 import { MaterialIcons } from '@expo/vector-icons';
 import uuid from 'react-native-uuid';
-import * as Speech from 'expo-speech';
+import { useSpeech } from "@context/SpeechProvider"; // Import SpeechProvider hook
 import caFlag from '@assets/flags/ca.png';
 import esFlag from '@assets/flags/es.png';
 import enFlag from '@assets/flags/en.png';
@@ -32,7 +32,7 @@ const ParticipatoryItemScreen = () => {
   const { id } = useLocalSearchParams();
   const { components, loading, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
 
-
+  const { speak, stop, isSpeaking } = useSpeech(); // Use SpeechProvider
   const themeColors = colorTheme();
   const [selectedNode, setSelectedNode] = useState(null);
   const [translatedItems, setTranslatedItems] = useState({});
@@ -71,11 +71,13 @@ const ParticipatoryItemScreen = () => {
   );
 
   const handlePressComments = (node) => {
+ 
     navigation.navigate('pages/ParticipatoryCommentScreen', { id, itemId: node.id });
   };
 
   const handlePublish = (node) => {
     console.log('particpiate');
+    stop();
     setSelectedNode(node);
     router.push({
       pathname: "/pages/IdemToolsScreen",
@@ -84,7 +86,7 @@ const ParticipatoryItemScreen = () => {
       },  
     });
   };
-
+/*
   const handlePlayStop = (textToSpeak) => {
     setCurrentTextToSpeak(textToSpeak);
     setIsPlaying(!isPlaying);
@@ -97,8 +99,30 @@ const ParticipatoryItemScreen = () => {
     } else {
       Speech.stop();
     }
-  }, [isPlaying, currentTextToSpeak]);
+  }, [isPlaying, currentTextToSpeak]);*/
 
+const handlePlayStop = (textToSpeak, description) => {
+    // Detect language based on the description
+    const detectedLang = detectLanguage(description);
+    
+    // Log detected language
+    console.log("🎤 Detected Language:", detectedLang);
+  
+    // Map detectedLang to a valid language code
+    const languageCode = languages.find(lang => lang.id === detectedLang)?.value || "en"; // Default to English
+  
+    // Log what will be set in the provider
+    console.log("🔄 Setting language in SpeechProvider:", languageCode);
+  
+    // Set the language in the SpeechProvider
+    //setCurrentLanguage(languageCode);
+  
+    if (isSpeaking) {
+      stop();
+    } else {
+      speak(textToSpeak, languageCode);
+    }
+  };
   const removeHtmlTags = (text) => text.replace(/<\/?[^>]+(>|$)/g, "");
 
   const renderItem = ({ item }) => {
@@ -149,15 +173,12 @@ const ParticipatoryItemScreen = () => {
               onPress={() => handleSimplify(node.id, 'a1', description, setSimplifiedItems)}
             />
           </View>
+         {/* Pass detected language */}
           <TouchableOpacity
             style={styles.iconButton}
-            onPress={() => handlePlayStop(`${title}. ${description}`)}
+            onPress={() => handlePlayStop(`${title}. ${description}`, description)}
           >
-            <MaterialIcons
-              name={isPlaying ? "stop-circle" : "play-circle"}
-              size={38}
-              color="black"
-            />
+            <MaterialIcons name={isSpeaking ? "stop-circle" : "play-circle"} size={38} color="black" />
           </TouchableOpacity>
         </View>
 
@@ -180,7 +201,7 @@ const ParticipatoryItemScreen = () => {
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
       <View style={[styles.header,{backgroundColor:themeColors.card}]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+        <TouchableOpacity onPress={() =>   {stop(); navigation.goBack();}} style={styles.backButton}>
           <FeatherIcon name="chevron-left" size={36} color="#000" />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>

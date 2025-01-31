@@ -33,7 +33,6 @@ import { Ionicons } from "@expo/vector-icons";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { I18nContext } from "@app/_layout";
 import { I18nType } from "@utils/types"; // Import the `I18nType` interface
-import { useCapitoService } from "@hooks/useCapitoService";
 import { useCamera } from "@context/OCRContextProvider";
 import { useVoice } from "@context/VoiceContextProvider";
 import { useFavs } from "@context/FavsContextProvider";
@@ -51,6 +50,7 @@ import Modal from "react-native-modal";
 import ViewShot from "react-native-view-shot";
 import Pdf from "react-native-pdf";
 import { usePdfParser } from "@hooks/usePdfParser";
+import { useLanguageService } from "@hooks/useLanguageService";
 
 // Language flags setup
 const languages = [
@@ -75,7 +75,7 @@ export default function HomeScreen() {
   const inputAccessoryViewID = "uniqueID";
   const { voicestate, startRecognizing, stopRecognizing, resetState, isReady } = useVoice();
   const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
-  const { capitostate, capitoSimplify, capitoAssistanceScores } = useCapitoService();
+  const { simplify, calculateTtlScore } = useLanguageService();
   const { addFav } = useFavs();
   const [modalVisible, setModalVisible] = useState(false);
   const [text, setText] = useState("");
@@ -123,7 +123,7 @@ export default function HomeScreen() {
       try {
 
         setModalVisible(false);
-    setIsProcessing(true);
+        setIsProcessing(true);
         if (option === "gallery") {
           console.log('Open Gallery');
           await openGallery();
@@ -133,43 +133,43 @@ export default function HomeScreen() {
         }
       } catch (error) {
         console.warn("Error during operation:", error);
-         setIsProcessing(false);
+        setIsProcessing(false);
       } finally {
         // Ensure isProcessing is set to false whether the operation succeeds or fails
-      //  setIsProcessing(false);
+        //  setIsProcessing(false);
       }
-    
-  }
-    else{
-    if (isProcessing) {
-      return;
+
     }
-  
-    // Set the processing state to true to block further operations
-    setIsProcessing(true);
-  
-    if (option === "gallery") {
-      console.log('Open Gallery');
-      try {
-        await openGallery();  // Ensure the gallery operation completes before closing the modal
-        setModalVisible(false);  // Only hide the modal after operation is done
-      } catch (error) {
-        console.error("Error opening gallery:", error);
-      } finally {
-        setIsProcessing(false);  // Always set processing to false after the operation completes
+    else {
+      if (isProcessing) {
+        return;
       }
-    } else if (option === "pdf") {
-      console.log('Open PDF Picker');
-      try {
-        await parsePdf();  // Ensure the PDF parsing completes before closing the modal
-        setModalVisible(false);  // Only hide the modal after operation is done
-      } catch (error) {
-        console.error("Error picking PDF file:", error);
-      } finally {
-        setIsProcessing(false);  // Always set processing to false after the operation completes
+
+      // Set the processing state to true to block further operations
+      setIsProcessing(true);
+
+      if (option === "gallery") {
+        console.log('Open Gallery');
+        try {
+          await openGallery();  // Ensure the gallery operation completes before closing the modal
+          setModalVisible(false);  // Only hide the modal after operation is done
+        } catch (error) {
+          console.error("Error opening gallery:", error);
+        } finally {
+          setIsProcessing(false);  // Always set processing to false after the operation completes
+        }
+      } else if (option === "pdf") {
+        console.log('Open PDF Picker');
+        try {
+          await parsePdf();  // Ensure the PDF parsing completes before closing the modal
+          setModalVisible(false);  // Only hide the modal after operation is done
+        } catch (error) {
+          console.error("Error picking PDF file:", error);
+        } finally {
+          setIsProcessing(false);  // Always set processing to false after the operation completes
+        }
       }
     }
-   }
   };
 
   useFocusEffect(
@@ -194,7 +194,7 @@ export default function HomeScreen() {
 
       return () => { };
     }, [recognisedText])
-  ); 
+  );
   useFocusEffect(
     useCallback(() => {
       const keyboardShowSub = Keyboard.addListener("keyboardDidShow", () => {
@@ -217,11 +217,11 @@ export default function HomeScreen() {
   };
   useFocusEffect(
     useCallback(() => {
-   
+
       const updateExtractedText = async () => {
         try {
           if (extractedText && extractedText.length > 0) {
-            
+
             setText(extractedText);
             setExtractedText("");
             setHideSimplify(false);
@@ -239,24 +239,24 @@ export default function HomeScreen() {
 
       return () => { };
     }, [extractedText])
-  ); 
- useEffect(() => {
+  );
+  useEffect(() => {
     //console.log('useEffect 1');
     if (text.length > 0) {
       if (!voicestate.isRecording) {
         setHideToolBar(true);
       }
-    }else{
+    } else {
       setHideToolBar(false);
     }
   }, [text]);
- 
+
   // Update scores whenever the text changes
   useEffect(() => {
     const fetchScores = async () => {
       if (text.length > 0 && !translate) {
         try {
-          const scores = await capitoAssistanceScores(text, language);
+          const scores = await calculateTtlScore(text, language);
           seta1Score(scores.a1.combined);
           seta2Score(scores.a2.combined);
           setb1Score(scores.b1.combined);
@@ -267,14 +267,13 @@ export default function HomeScreen() {
         }
       }
     };
-    if(text.length > 0)
-      {
-        if(voicestate.isRecording == false) 
+    if (text.length > 0) {
+      if (voicestate.isRecording == false)
         setHideSimplify(false);
-      }
-      else{
-        setHideSimplify(true);
-      }
+    }
+    else {
+      setHideSimplify(true);
+    }
 
     fetchScores();
   }, [text, translate]);
@@ -283,11 +282,11 @@ export default function HomeScreen() {
       //console.log('index reset');
       stopRecognizing();
       resetState();
-     // clearState();
+      // clearState();
     }, [])
   );
-  
-  
+
+
   useEffect(() => {
     if (isReady) {  // Check if isReady is true
       const updateVoiceText = async () => {
@@ -314,7 +313,7 @@ export default function HomeScreen() {
     if (isReady) {  // Check if isReady is true
       const updateVoiceState = async () => {
         try {
-        //  console.log('INDEX voicestate isrecording ' + voicestate.isRecording);
+          //  console.log('INDEX voicestate isrecording ' + voicestate.isRecording);
 
           if (!voicestate.isRecording) {
             if (text.length > 0) {
@@ -338,7 +337,7 @@ export default function HomeScreen() {
     setb1Score(0);
     setttlScore(0);
     setMySimplify(null);
-   // setHideSimplify(true); // Hide simplify buttons when clearing the text
+    // setHideSimplify(true); // Hide simplify buttons when clearing the text
     console.log('clearState');
     setTranslate(false);
 
@@ -352,27 +351,154 @@ export default function HomeScreen() {
   const onShare = async () => {
     try {
       await Share.share({
-        message: `${i18n('simplified_text_from_app')}: \n${text}`, // Localized share message
+        message: `${text}`, // Localized share message
       });
     } catch (error: any) {
       console.error(error.message);
     }
   };
-/*
+  const onFullScreen = async () => {
+    try {
+      const link = {
+        pathname: "/pages/FullScreen",
+        params: { simplifyObject: JSON.stringify(mySimplify) },
+      };
+      router.push(link); // Assuming you're using `expo-router` or React Navigation
+    
+    } catch (error: any) {
+      console.error(error.message);
+    }
+  };
+  /*
+    const simplifyText = async (proficiency: string) => {
+      console.log(' simplifyText 1');
+      if (!text.trim()) {
+        Toast.show("Must provide input text.", {
+          duration: Toast.durations.SHORT,
+        });
+        console.log(' simplifyText 2');
+        return;
+      }
+      console.log(' simplifyText 3');
+      setIsSimplify(true);
+      console.log(' simplifyText 4');
+      setIsProcessing(true);
+      console.log(' simplifyText 5');
+      const proficiencyMap = {
+        a1: "easyRead",
+        a2: "easyLanguage",
+        b1: "simpleLanguage",
+      };
+      const proficiencyField = proficiencyMap[proficiency] || "easyRead";
+  
+      if (
+        mySimplify &&
+        mySimplify[proficiencyField] &&
+        mySimplify[proficiencyField].text
+      ) {
+        setText(mySimplify[proficiencyField].text);
+        seta1Score(mySimplify[proficiencyField].scores.a1score);
+        seta2Score(mySimplify[proficiencyField].scores.a2score);
+        setb1Score(mySimplify[proficiencyField].scores.b1score);
+        setttlScore(mySimplify[proficiencyField].scores.ttlscore);
+        setIsSimplify(false);
+        console.log(' simplifyText 6');
+        setIsSimplify(false);
+        console.log('Already done')
+        setIsProcessing(false);
+        return;
+      }
+      console.log(' simplifyText 7');
+      try {
+        const result = await capitoSimplify(text, language, proficiency);
+        const capitioResponse = result.content;
+        console.log('Response ' + capitioResponse);
+        const scores = await capitoAssistanceScores(result.content, language);
+  
+        seta1Score(scores.a1.combined);
+        seta2Score(scores.a2.combined);
+        setb1Score(scores.b1.combined);
+        setttlScore(
+          100 -
+          Math.ceil(
+            (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
+          )
+        );
+  
+        setMySimplify((prevData) => {
+          const safePrevData = prevData ?? {
+            id: uuid.v4() as string,
+            date: new Date().toISOString(),
+            originalText: {
+              text: text,
+              scores: {
+                a1score: a1Score,
+                a2score: a2Score,
+                b1score: b1Score,
+                ttlscore: ttlScore,
+              },
+            },
+            easyRead: {
+              text: "",
+              scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+            },
+            easyLanguage: {
+              text: "",
+              scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+            },
+            simpleLanguage: {
+              text: "",
+              scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+            },
+          };
+  
+          return {
+            ...safePrevData,
+            [proficiencyField]: {
+              text: capitioResponse,
+              scores: {
+                a1score: scores.a1.combined,
+                a2score: scores.a2.combined,
+                b1score: scores.b1.combined,
+                ttlscore: Math.ceil(
+                  (scores.a1.combined + scores.a2.combined + scores.b1.combined) /
+                  3
+                ),
+              },
+            },
+          };
+        });
+  
+        setText(capitioResponse);
+        setTranslate(true);
+        setIsProcessing(false);
+      } catch (error) {
+        console.error("Error in capitoSimplify:", error);
+        Alert.alert(
+          "An Error Occurred",
+          error.message || "Something went wrong. Please try again."
+        );
+      } finally {
+        setIsSimplify(false);
+        console.log('Finally is processing false')
+        setIsProcessing(false);
+      }
+    };
+  */
   const simplifyText = async (proficiency: string) => {
-    console.log(' simplifyText 1');
+    console.log("simplifyText: Start");
     if (!text.trim()) {
       Toast.show("Must provide input text.", {
         duration: Toast.durations.SHORT,
       });
-      console.log(' simplifyText 2');
+      console.log("simplifyText: No input text provided.");
       return;
     }
-    console.log(' simplifyText 3');
+
+    console.log("simplifyText: Processing started.");
     setIsSimplify(true);
-    console.log(' simplifyText 4');
     setIsProcessing(true);
-    console.log(' simplifyText 5');
+
     const proficiencyMap = {
       a1: "easyRead",
       a2: "easyLanguage",
@@ -385,34 +511,43 @@ export default function HomeScreen() {
       mySimplify[proficiencyField] &&
       mySimplify[proficiencyField].text
     ) {
+      console.log("simplifyText: Using previously simplified text.");
+      console.log(
+        "Stored scores:",
+        JSON.stringify(mySimplify[proficiencyField].scores, null, 2)
+      );
+
       setText(mySimplify[proficiencyField].text);
       seta1Score(mySimplify[proficiencyField].scores.a1score);
       seta2Score(mySimplify[proficiencyField].scores.a2score);
       setb1Score(mySimplify[proficiencyField].scores.b1score);
       setttlScore(mySimplify[proficiencyField].scores.ttlscore);
       setIsSimplify(false);
-      console.log(' simplifyText 6');
-      setIsSimplify(false);
-      console.log('Already done')
       setIsProcessing(false);
       return;
     }
-    console.log(' simplifyText 7');
-    try {
-      const result = await capitoSimplify(text, language, proficiency);
-      const capitioResponse = result.content;
-      console.log('Response ' + capitioResponse);
-      const scores = await capitoAssistanceScores(result.content, language);
 
+    console.log("simplifyText: Calling capitoSimplify API.");
+    try {
+      const result = await simplify(text, language, proficiency);
+      const capitioResponse = result;
+      console.log("simplifyText: API response:", capitioResponse);
+
+      const scores = await calculateTtlScore(result, language);
+      console.log("simplifyText: Calculated scores:", JSON.stringify(scores, null, 2));
       seta1Score(scores.a1.combined);
       seta2Score(scores.a2.combined);
       setb1Score(scores.b1.combined);
-      setttlScore(
-        100 -
-        Math.ceil(
-          (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
-        )
-      );
+      setttlScore(100 - Math.ceil((scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3));
+
+      const newScores = {
+        a1score: scores.a1.combined,
+        a2score: scores.a2.combined,
+        b1score: scores.b1.combined,
+        ttlscore: Math.ceil(
+          100 - (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
+        ),
+      };
 
       setMySimplify((prevData) => {
         const safePrevData = prevData ?? {
@@ -420,12 +555,7 @@ export default function HomeScreen() {
           date: new Date().toISOString(),
           originalText: {
             text: text,
-            scores: {
-              a1score: a1Score,
-              a2score: a2Score,
-              b1score: b1Score,
-              ttlscore: ttlScore,
-            },
+            scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
           },
           easyRead: {
             text: "",
@@ -441,163 +571,44 @@ export default function HomeScreen() {
           },
         };
 
-        return {
+        const updatedData = {
           ...safePrevData,
           [proficiencyField]: {
             text: capitioResponse,
+            scores: newScores,
+          },
+          originalText: {
+            ...safePrevData.originalText,
             scores: {
               a1score: scores.a1.combined,
               a2score: scores.a2.combined,
               b1score: scores.b1.combined,
               ttlscore: Math.ceil(
-                (scores.a1.combined + scores.a2.combined + scores.b1.combined) /
-                3
+                100 - (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
               ),
             },
           },
         };
+
+        console.log("simplifyText: Updated mySimplify object:", JSON.stringify(updatedData, null, 2));
+        return updatedData;
       });
 
       setText(capitioResponse);
       setTranslate(true);
-      setIsProcessing(false);
+      console.log("simplifyText: Text and translation updated.");
     } catch (error) {
-      console.error("Error in capitoSimplify:", error);
+      console.error("simplifyText: Error in capitoSimplify:", error);
       Alert.alert(
         "An Error Occurred",
         error.message || "Something went wrong. Please try again."
       );
     } finally {
       setIsSimplify(false);
-      console.log('Finally is processing false')
       setIsProcessing(false);
+      console.log("simplifyText: Processing finished.");
     }
   };
-*/
-const simplifyText = async (proficiency: string) => {
-  console.log("simplifyText: Start");
-  if (!text.trim()) {
-    Toast.show("Must provide input text.", {
-      duration: Toast.durations.SHORT,
-    });
-    console.log("simplifyText: No input text provided.");
-    return;
-  }
-
-  console.log("simplifyText: Processing started.");
-  setIsSimplify(true);
-  setIsProcessing(true);
-
-  const proficiencyMap = {
-    a1: "easyRead",
-    a2: "easyLanguage",
-    b1: "simpleLanguage",
-  };
-  const proficiencyField = proficiencyMap[proficiency] || "easyRead";
-
-  if (
-    mySimplify &&
-    mySimplify[proficiencyField] &&
-    mySimplify[proficiencyField].text
-  ) {
-    console.log("simplifyText: Using previously simplified text.");
-    console.log(
-      "Stored scores:",
-      JSON.stringify(mySimplify[proficiencyField].scores, null, 2)
-    );
-
-    setText(mySimplify[proficiencyField].text);
-    seta1Score(mySimplify[proficiencyField].scores.a1score);
-    seta2Score(mySimplify[proficiencyField].scores.a2score);
-    setb1Score(mySimplify[proficiencyField].scores.b1score);
-    setttlScore(mySimplify[proficiencyField].scores.ttlscore);
-    setIsSimplify(false);
-    setIsProcessing(false);
-    return;
-  }
-
-  console.log("simplifyText: Calling capitoSimplify API.");
-  try {
-    const result = await capitoSimplify(text, language, proficiency);
-    const capitioResponse = result.content;
-    console.log("simplifyText: API response:", capitioResponse);
-
-    const scores = await capitoAssistanceScores(result.content, language);
-    console.log("simplifyText: Calculated scores:", JSON.stringify(scores, null, 2));
-    seta1Score(scores.a1.combined);
-    seta2Score(scores.a2.combined);
-    setb1Score(scores.b1.combined);
-    setttlScore(100 - Math.ceil((scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3));
-
-    const newScores = {
-      a1score: scores.a1.combined,
-      a2score: scores.a2.combined,
-      b1score: scores.b1.combined,
-      ttlscore: Math.ceil(
-        100 - (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
-      ),
-    };
-
-    setMySimplify((prevData) => {
-      const safePrevData = prevData ?? {
-        id: uuid.v4() as string,
-        date: new Date().toISOString(),
-        originalText: {
-          text: text,
-          scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
-        },
-        easyRead: {
-          text: "",
-          scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
-        },
-        easyLanguage: {
-          text: "",
-          scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
-        },
-        simpleLanguage: {
-          text: "",
-          scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
-        },
-      };
-
-      const updatedData = {
-        ...safePrevData,
-        [proficiencyField]: {
-          text: capitioResponse,
-          scores: newScores,
-        },
-        originalText: {
-          ...safePrevData.originalText,
-          scores: {
-            a1score: scores.a1.combined,
-            a2score: scores.a2.combined,
-            b1score: scores.b1.combined,
-            ttlscore: Math.ceil(
-             100-  (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
-            ),
-          },
-        },
-      };
-
-      console.log("simplifyText: Updated mySimplify object:", JSON.stringify(updatedData, null, 2));
-      return updatedData;
-    });
-
-    setText(capitioResponse);
-    setTranslate(true);
-    console.log("simplifyText: Text and translation updated.");
-  } catch (error) {
-    console.error("simplifyText: Error in capitoSimplify:", error);
-    Alert.alert(
-      "An Error Occurred",
-      error.message || "Something went wrong. Please try again."
-    );
-  } finally {
-    setIsSimplify(false);
-    setIsProcessing(false);
-    console.log("simplifyText: Processing finished.");
-  }
-};
 
   const showOriginalText = () => {
     if (mySimplify && mySimplify.originalText) {
@@ -617,16 +628,16 @@ const simplifyText = async (proficiency: string) => {
   return (
     <>
       <SafeAreaView style={[styles.page, { backgroundColor: themeColors.background }]}
-       accessible
-       accessibilityLabel={i18n('home_screen_accessibility_label')} // Using `i18n` for translations
- >
+        accessible={false}
+      
+      >
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar style={theme === "light" ? "dark" : "light"} />
         <View style={styles.banner}>
           <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
         </View>
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: themeColors.text }]}>{i18n('aitextsimplify')}</Text>
+        <View style={styles.header} >
+          <Text style={[styles.title, { color: themeColors.text }]}accessibilityLabel={i18n('home_screen_accessibility_label')}>{i18n('aitextsimplify')}   </Text>
           <Image source={currentLanguage.flag} style={styles.flagIcon} />
         </View>
 
@@ -640,6 +651,7 @@ const simplifyText = async (proficiency: string) => {
             />
           )}
         </View>
+        
 
         {pdfPath ? (
           <ViewShot ref={pdfViewShotRef} options={{ format: "jpg", quality: 0.8 }}>
@@ -655,29 +667,62 @@ const simplifyText = async (proficiency: string) => {
               value={text}
               onChangeText={setText}
               inputAccessoryViewID={inputAccessoryViewID}
-              accessibilityLabel={i18n('text_input_accessibility_label')} // Accessibility label
+              accessibilityLabel={i18n("text_input_accessibility_label")}
+              accessible={true} // Make sure VoiceOver recognizes it
+              accessibilityRole="text" // Helps VoiceOver treat it as text input
+              contextMenuHidden={false}
             />
+            {/* Simplify Buttons Inside the Text Box */}
+  <View style={styles.simplifyButtonContainer}>
+    <View style={styles.buttonTextContainer}>
+    <CustomButtonComponent
+  iconUri={b1ImageUri}
+  shadowColor="grey"
+  onPress={() => simplifyText("b1")}
+  opacity={0.8} // <-- Adjust transparency
+
+  onLongPress={() => Alert.alert(i18n("simple_simplification"))}
+  accessibilityLabel={i18n("b1button")}
+/>
+    </View>
+    <View style={styles.buttonTextContainer}>
+    <CustomButtonComponent
+  iconUri={a2ImageUri}
+  shadowColor="grey"
+  opacity={0.8} // <-- Adjust transparency
+  onPress={() => simplifyText("a2")}
+  onLongPress={() => Alert.alert(i18n("easy_simplification"))}
+  accessibilityLabel={i18n("a2button")}
+/>
+    </View>
+
+    <View style={styles.buttonTextContainer}>
+    <CustomButtonComponent
+  iconUri={a1ImageUri}
+  shadowColor="grey"
+  opacity={0.8} // <-- Adjust transparency
+  onPress={() => simplifyText("a1")}
+  onLongPress={() => Alert.alert(i18n("easyread_simplification"))}
+  accessibilityLabel={i18n("a1button")}
+/>
+    </View>
+  </View>
             {translate && (
               <>
                 <View style={[styles.bottomColumn, { backgroundColor: themeColors.card }]}>
-                  <Link
-                    href={{
-                      pathname: "/pages/FullScreen",
-                      params: { simplifyObject: JSON.stringify(mySimplify) },
-                    }}
-                  >
-                    <Ionicons name="resize-outline" size={35} color="#48cee1" />
-                  </Link>
-                  <TouchableOpacity onPress={saveToFavourites}>
+                <TouchableOpacity onPress={onFullScreen} accessibilityLabel={i18n('fullscreenbutton')} accessibilityRole="button">
+  <Ionicons name="resize-outline" size={35} color="#48cee1" />
+</TouchableOpacity>
+                  <TouchableOpacity onPress={saveToFavourites} accessibilityLabel={i18n('savefavsbutton')} accessibilityRole="button">
                     <FontAwesome name="sticky-note-o" size={35} color="#48cee1" />
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={onShare}>
+                  <TouchableOpacity onPress={onShare} accessibilityLabel={i18n('sharebutton')} accessibilityRole="button">
                     <Ionicons name="share-social-sharp" size={35} color="#48cee1" />
                   </TouchableOpacity>
                 </View>
                 <View style={[styles.rightTopColumn, { backgroundColor: themeColors.background }]}>
                   {(!mySimplify || (mySimplify && mySimplify.originalText.text !== text)) && (
-                    <TouchableOpacity onPress={showOriginalText}>
+                    <TouchableOpacity onPress={showOriginalText} accessibilityLabel={i18n('revertbutton')} accessibilityRole="button">
                       <Ionicons name="arrow-undo-circle-outline" size={35} color="#48cee1" />
                     </TouchableOpacity>
                   )}
@@ -686,42 +731,60 @@ const simplifyText = async (proficiency: string) => {
             )}
             {text.length > 0 && (
               <View style={styles.rightColumn}>
-                <TouchableOpacity onPress={clearState}>
+                <TouchableOpacity onPress={clearState} accessibilityLabel={i18n('clearbutton')} accessibilityRole="button">
                   <Ionicons name="close-circle" size={35} color="#48cee1" />
                 </TouchableOpacity>
               </View>
             )}
+            
           </View>
         )}
 
         {/* Show the simplify buttons if there's text */}
-        {!hideControls && !hideSimplify  && (
+        {/*
+        {!hideControls && !hideSimplify && (
           <View style={[styles.buttonToolbar, { backgroundColor: themeColors.background }]}>
             <View style={[styles.buttonsAIRow, { backgroundColor: themeColors.background }]}>
               <View style={styles.buttonTextContainer}>
-                <CustomButtonComponent iconUri={b1ImageUri} shadowColor="grey" onPress={() => simplifyText("b1")} />
-                <Text style={styles.buttonAIText}>{i18n('simplelanguage') || "Easiest"}</Text>
+                <CustomButtonComponent
+                  iconUri={b1ImageUri}
+                  shadowColor="grey"
+                  onPress={() => simplifyText("b1")}
+                  accessibilityLabel={i18n("b1button") ||"Simplify text to the easiest language level"}
+                />
+                <Text style={styles.buttonAIText}>{i18n("simplelanguage") || "Easiest"}</Text>
               </View>
               <View style={styles.buttonTextContainer}>
-                <CustomButtonComponent iconUri={a2ImageUri} shadowColor="grey" onPress={() => simplifyText("a2")} />
-                <Text style={styles.buttonAIText}>{" " + (i18n('easylanguage') || "Easier") + " "}</Text>
+                <CustomButtonComponent
+                  iconUri={a2ImageUri}
+                  shadowColor="grey"
+                  onPress={() => simplifyText("a2")}
+                  accessibilityLabel={i18n("a2button") || "Simplify text to an easier language level"}
+                />
+                <Text style={styles.buttonAIText}>{i18n("easylanguage") || "Easier"}</Text>
               </View>
               <View style={styles.buttonTextContainer}>
-                <CustomButtonComponent iconUri={a1ImageUri} shadowColor="grey" onPress={() => simplifyText("a1")} />
-                <Text style={styles.buttonAIText}>{i18n('easyread') || "Very Easy"}</Text>
+                <CustomButtonComponent
+                  iconUri={a1ImageUri}
+                  shadowColor="grey"
+                  onPress={() => simplifyText("a1")}
+                  accessibilityLabel={i18n("a1button") ||"Simplify text to a very easy language level"}
+                />
+                <Text style={styles.buttonAIText}>{i18n("easyread") || "Very Easy"}</Text> 
               </View>
+
             </View>
           </View>
-        )}
-{!hideControls && !hideToolBar && (
-        <View style={[styles.buttonsRow, { backgroundColor: themeColors.background }]}>
-          <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
-            <TouchableOpacity onPress={() => setModalVisible(true)}>
-              <Ionicons name="images" size={40} color="#48cee1" />
-            </TouchableOpacity>
-          </View>
-          <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
-          <TouchableOpacity
+        )} */}
+        {!hideControls && !hideToolBar && (
+          <View style={[styles.buttonsRow, { backgroundColor: themeColors.background }]}>
+            <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
+              <TouchableOpacity onPress={() => setModalVisible(true)}accessibilityLabel={i18n('gallerybutton')} accessibilityRole="button">
+                <Ionicons name="images" size={40} color="#48cee1" />
+              </TouchableOpacity>
+            </View>
+            <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
+              <TouchableOpacity
                 style={[styles.toolbar, { backgroundColor: themeColors.card, }]}
                 onPress={() => {
                   if (voicestate.isRecording) {
@@ -731,7 +794,7 @@ const simplifyText = async (proficiency: string) => {
                     startRecognizing();
                   }
                 }}
-              >
+                accessibilityLabel={i18n('voicebutton')} accessibilityRole="button">
                 <Ionicons
                   name={
                     voicestate.isRecording
@@ -742,19 +805,19 @@ const simplifyText = async (proficiency: string) => {
                   color="#48cee1"
                 />
               </TouchableOpacity>
-          </View>
-          <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
-          <TouchableOpacity
+            </View>
+            <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
+              <TouchableOpacity
                 onPress={() => {
                   clearState();
                   toggleCamera();
                 }}
-              >
+                accessibilityLabel={i18n('camerabutton')} accessibilityRole="button">
                 <Ionicons name="camera" size={48} color="#48cee1" />
               </TouchableOpacity>
+            </View>
           </View>
-        </View>
-   )}
+        )}
         <Modal isVisible={modalVisible} onBackdropPress={() => setModalVisible(false)} style={{ justifyContent: "flex-end", margin: 0 }}>
           <View style={styles.modalContent}>
             <Text style={styles.modalText}>{i18n('select_option')}</Text>

@@ -22,7 +22,7 @@ import AnimatedSplashScreen from "@/components/screen/AnimatedSplashScreen";
 import React from "react";
 import StarFiltersContextProvider from "@context/StarFiltersContextProvider";
 import { LanguageProvider, LanguageContext } from "@context/LanguageContextProvider"; // Correct import
-
+import { SpeechProvider } from "@context/SpeechProvider";
 export interface I18nType {
   i18n: (key: string) => string;
   locale: string;
@@ -82,6 +82,7 @@ export default function RootLayout() {
 
   return (
     <LanguageProvider initialLanguage={systemLanguage}>
+      <SpeechProvider>
       <ThemeProvider>
         <PlatformProvider>
           <FavsContextProvider>
@@ -103,6 +104,7 @@ export default function RootLayout() {
           </FavsContextProvider>
         </PlatformProvider>
       </ThemeProvider>
+      </SpeechProvider>
     </LanguageProvider>
   );
 }

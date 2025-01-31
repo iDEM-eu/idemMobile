@@ -151,28 +151,27 @@ export const useCapitoService = () => {
 
   const capitoSimplify = useCallback(
     async (message: string, locale: string, proficiency: string) => {
-      const token = await getToken(); // Get your token from wherever it is stored
+      const token = await getToken(); // Get token
+  
       if (!token) {
-        console.log("No valid token available.");
-        return; // Exit the function or handle accordingly
+        console.error("No valid token available.");
+        return { content: message }; // Return original message if no token
       }
   
-      // Set the authorization header for Axios globally
+      // Set the authorization header
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-  
-      // Construct the API URL, including the account-id in the path
       const url = `https://api.capito.ai/v2/translation/me`;
   
       try {
-        // Define request options, including headers
         const options = {
           headers: {
             Accept: "application/json",
             "Content-Type": "application/json",
           },
         };
-        console.log(' content ' + message + ' locale ' + locale + ' proficiency ' +proficiency);
-        // Perform the PUT request with the required body parameters
+  
+        console.log(`Calling Capito API with: message="${message}", locale="${locale}", proficiency="${proficiency}"`);
+  
         const response = await axios.put(
           url,
           {
@@ -183,35 +182,34 @@ export const useCapitoService = () => {
           options
         );
   
-        // Return the response data for further processing
-        console.log(' Capito Service ' + response.data);
-        //throw new Error('error');
+        if (!response || !response.data || !response.data.content) {
+          console.error("Invalid response from Capito API:", response);
+          return { content: message }; // Fallback to original message
+        }
+  
+        console.log("Capito Simplified Response:", response.data);
         return response.data;
       } catch (error) {
         console.error("Error in capitoSimplify:", error);
-        throw error; // Rethrow or handle the error as needed
+        return { content: message }; // Fallback to original message
       }
     },
-    [getToken] // Add getToken to the dependencies array to prevent unnecessary re-renders
+    [getToken]
   );
+  
   const capitoAssistanceScores = useCallback(
     async (message: string, locale: string) => {
-      const token = await getToken(); // Get your token from wherever it is stored
+      const token = await getToken(); // Get token
       if (!token) {
-        console.log("No valid token available.");
-        return; // Exit the function or handle accordingly
+        console.error("No valid token available.");
+        return { a1: { combined: 0 }, a2: { combined: 0 }, b1: { combined: 0 } }; // Fallback
       }
   
-      // Set the authorization header for Axios globally
+      // Set authorization
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-  
-      // Construct the API URL, including the account-id in the path
-      //https://api.capito.ai/v2/assistance/me/scores
-      //console.log('capitoAssistanceScores locale ' + locale);
       const url = `https://api.capito.ai/v2/assistance/me/scores`;
   
       try {
-        // Define request options, including headers
         const options = {
           headers: {
             Accept: "application/json",
@@ -219,28 +217,25 @@ export const useCapitoService = () => {
           },
         };
   
-        // Perform the PUT request with the required body parameters
-        const response = await axios.put(
-          url,
-          {
-            content: trimMessage(message),
-            locale: locale,
-          },
-          options
-        );
+        console.log(`Fetching Capito Scores for locale="${locale}"`);
+        const response = await axios.put(url, { content: trimMessage(message), locale: locale }, options);
   
-        // Return the response data for further processing
-      //  console.log("capitoAssistanceScores mesaage " + message + " capitoAssistanceScores:", JSON.stringify(response.data, null, 2));
-
- 
+        // Ensure valid response
+        if (!response || !response.data || !response.data.a1 || !response.data.a2 || !response.data.b1) {
+          console.error("Invalid Capito Score API response:", response);
+          return { a1: { combined: 0 }, a2: { combined: 0 }, b1: { combined: 0 } }; // Fallback
+        }
+  
+        console.log("Capito Score API Response:", response.data);
         return response.data;
-      } catch (error:any) {
+      } catch (error) {
         console.error("Error in capitoAssistanceScores:", error.response ? error.response.data : error.message);
-        throw error; // Rethrow or handle the error as needed
+        return { a1: { combined: 0 }, a2: { combined: 0 }, b1: { combined: 0 } }; // Fallback
       }
     },
-    [getToken] // Add getToken to the dependencies array
+    [getToken]
   );
+  
   const capitoAssistanceTokens = useCallback(
     async ( message: string, locale: string) => {
       const token = await getToken(); // Get your token from wherever it is stored

@@ -49,9 +49,11 @@ export const indexStyles = () => {
       marginBottom: 10,
     },
     containerInput: {
+      flex: 1, // Ensure text input expands to fill available space
       position: "relative",
       flexDirection: "row",
       borderRadius: 10,
+      marginBottom:10,
       marginLeft: 10,
       marginRight: 10,
     },
@@ -88,6 +90,27 @@ export const indexStyles = () => {
       alignItems: "center",
       gap: 20,
       borderRadius: 10,
+    },
+    simplifyButtonContainer: {
+      position: "absolute",
+      bottom: 0, // Align buttons inside the text input at the bottom
+      left: 0,
+      right: 0,
+      flexDirection: "row",
+      justifyContent: "space-evenly",
+      alignItems: "center",
+      padding: 0, // Add some padding for spacing
+      backgroundColor: "rgba(150, 211, 211, 0.1)", // Light grey with transparency
+      borderRadius: 10, // Rounded edges for a soft look
+    },
+    buttonWithInfo: {
+      position: "relative",
+      alignItems: "center",
+    },
+    infoIcon: {
+      position: "absolute",
+      top: -5, // Adjust for alignment
+      right: -5, // Adjust for alignment
     },
     buttonsAIRow: {
       flexDirection: "row",

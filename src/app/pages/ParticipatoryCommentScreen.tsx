@@ -16,9 +16,10 @@ import esFlag from '@assets/flags/es.png';
 import enFlag from '@assets/flags/en.png';
 import uuid from 'react-native-uuid';
 import { franc } from 'franc';
-import * as Speech from 'expo-speech';
+import { useSpeech } from "@context/SpeechProvider"; // Import SpeechProvider hook
 import { useVoiceRecognition } from "@hooks/useVoiceRecognition";
-import { useCapitoService } from "@hooks/useCapitoService";
+//import { useCapitoService } from "@hooks/useCapitoService";
+import { useLanguageService } from "@hooks/useLanguageService";
 import { useCamera } from '@context/OCRContextProvider';
 import AnimatedProgressBar from '@/components/progressBar/ProgressBar';
 import { usePlatformContext } from '@context/PlatformContextProvider';
@@ -34,7 +35,7 @@ const ParticipatoryCommentScreen = () => {
   const navigation = useNavigation();
   const { id, itemId } = useLocalSearchParams();
   const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
-  const { capitoSimplify ,capitoAssistanceScores } = useCapitoService();
+  const { simplify, calculateTtlScore } = useLanguageService();
   const [modalVisible, setModalVisible] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [selectedNode, setSelectedNode] = useState(null);
@@ -71,6 +72,7 @@ const ParticipatoryCommentScreen = () => {
 
   const   bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
 
+  const { speak, stop, isSpeaking } = useSpeech(); // Use SpeechProvider
 
   useEffect(() => {
     if (id && isMounted) {
@@ -236,11 +238,11 @@ const ParticipatoryCommentScreen = () => {
   const simplifyText = async (text, proficiency) => {
     setIsLoading(true);
     const detectedLanguage = detectLanguage(text);
-    if (detectedLanguage === 'ca') {
+   /* if (detectedLanguage === 'ca') {
       Alert.alert('Language Not Supported', 'Please translate to English or Spanish first, then simplify.');
       setIsLoading(false);
       return;
-    }
+    }*/
 
     const languageMapping = {
       'cat': 'ca',
@@ -253,8 +255,8 @@ const ParticipatoryCommentScreen = () => {
     const language = languageMapping[detectedLanguage] || 'en';
 
     try {
-      const result = await capitoSimplify(text, language, proficiency);
-      return result.content;
+      const result = await simplify(text, language, proficiency);
+      return result;
     } catch (error) {
       console.error('Error simplifying text:', error);
       return text;
@@ -274,7 +276,7 @@ const ParticipatoryCommentScreen = () => {
     }));
     setIsSimplifying(false);
   };
-
+/*
   const handleSpeechDone = () => {
     setIsPlaying(false);
   };
@@ -287,9 +289,10 @@ const ParticipatoryCommentScreen = () => {
   const handlePlayStop = (textToSpeak: any) => {
     setCurrentTextToSpeak(textToSpeak);
     setIsPlaying(!isPlaying);
-  };
+  };*/
 
-  useEffect(() => {
+ /* useEffect(() => {
+    
     if (isPlaying) {
       const options = {
         onDone: handleSpeechDone,
@@ -301,8 +304,29 @@ const ParticipatoryCommentScreen = () => {
     } else {
       Speech.stop();
     }
-  }, [isPlaying, currentTextToSpeak]);
-
+  }, [isPlaying, currentTextToSpeak]);*/
+const handlePlayStop = (textToSpeak, description) => {
+    // Detect language based on the description
+    const detectedLang = detectLanguage(description);
+    
+    // Log detected language
+    console.log("🎤 Detected Language:", detectedLang);
+  
+    // Map detectedLang to a valid language code
+    const languageCode = languages.find(lang => lang.id === detectedLang)?.value || "en"; // Default to English
+  
+    // Log what will be set in the provider
+    console.log("🔄 Setting language in SpeechProvider:", languageCode);
+  
+    // Set the language in the SpeechProvider
+    //setCurrentLanguage(languageCode);
+  
+    if (isSpeaking) {
+      stop();
+    } else {
+      speak(textToSpeak, languageCode);
+    }
+  };
   const handlePressComments = (node) => {
     console.log('Navigating to comments for node:', node.id);
     console.log('Current node data:', JSON.stringify(node, null, 2));
@@ -368,8 +392,11 @@ const ParticipatoryCommentScreen = () => {
               onPress={() => handleSimplify(item.id, 'a1', displayText)}
             />
           </View>
-          <TouchableOpacity style={styles.iconButton} onPress={() => handlePlayStop(displayText)}>
-            <MaterialIcons name={isPlaying ? "stop-circle" : "play-circle"} size={30} color="black" />
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={() => handlePlayStop(`${title}. ${description}`, displayText)}
+          >
+            <MaterialIcons name={isSpeaking ? "stop-circle" : "play-circle"} size={38} color="black" />
           </TouchableOpacity>
         </View>
       </View>

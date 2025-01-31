@@ -26,7 +26,8 @@ import b1Image from "@assets/iconLanguages/b1.png";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import {useVoice} from "@context/VoiceContextProvider";
-import { useCapitoService } from "@hooks/useCapitoService";
+//import { useCapitoService } from "@hooks/useCapitoService";
+import { useLanguageService } from "@hooks/useLanguageService";
 import { useCamera } from "@context/OCRContextProvider";
 import { useFavs } from "@context/FavsContextProvider";
 import { Starred } from "@customTypes/starred";
@@ -56,7 +57,8 @@ export default function IdemToolsScreen() {
 
   const { voicestate, startRecognizing, stopRecognizing,resetState,isReady } = useVoice();
   const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
-  const { capitoSimplify, capitoAssistanceScores } = useCapitoService();
+  //const { capitoSimplify, capitoAssistanceScores } = useCapitoService();
+  const { simplify, calculateTtlScore } = useLanguageService();
   const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
   const [textInputKey, setTextInputKey] = useState(0);
   const [a1Score, seta1Score] = useState(0);
@@ -194,9 +196,12 @@ export default function IdemToolsScreen() {
     }
 
     try {
-      const result = await capitoSimplify(text, language, proficiency);
-      const capitioResponse = result.content;
-      const scores = await capitoAssistanceScores(result.content, language);
+     // const result = await capitoSimplify(text, language, proficiency);
+      const result = await simplify(text, language, proficiency);
+      const capitioResponse = result;
+      
+      //const scores = await capitoAssistanceScores(result.content, language);
+      const scores = await calculateTtlScore(result, language);
 
       seta1Score(scores.a1.combined);
       seta2Score(scores.a2.combined);

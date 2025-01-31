@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+/*import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Image, Alert } from 'react-native';
 import { useNavigation, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -15,7 +15,8 @@ import useDecidimData from '@hooks/useDecidimData';
 import { subsciptionStyles } from '@styles/SubscriptionStyles';
 import { franc } from 'franc';
 import * as Speech from 'expo-speech';
-import { useCapitoService } from '@hooks/useCapitoService';
+//import { useCapitoService } from '@hooks/useCapitoService';
+import { useLanguageService } from "@hooks/useLanguageService";
 import { colorTheme } from "@styles/ColorTheme";
 import { LanguageContext } from "@context/LanguageContextProvider"; // Adjust path if necessary
 import { I18nContext } from "@app/_layout"; // Import the I18n context for localization
@@ -41,7 +42,8 @@ const detectLanguage = (text) => {
 
 const ParticipatoryProcessList = () => {
   const { processes, loading, error, getParticipatoryProcesses } = useDecidimData();
-  const { capitoSimplify } = useCapitoService();
+  //const { capitoSimplify } = useCapitoService();
+  const { simplify, calculateTtlScore } = useLanguageService();
   const locale = 'ca'; // Set the locale to 'ca' for now
   const router = useRouter();
   const { language } = useContext(LanguageContext); // Current language context
@@ -149,15 +151,16 @@ const ParticipatoryProcessList = () => {
   const simplifyText = async (text, proficiency) => {
     setIsSimplifying(true);
     const detectedLanguage = detectLanguage(text);
-    if (detectedLanguage === 'ca') {
-      Alert.alert('Language Not Supported', 'Please translate to English or Spanish first, then simplify.');
-      setIsSimplifying(false);
-      return;
-    }
+   // if (detectedLanguage === 'ca') {
+   //   Alert.alert('Language Not Supported', 'Please translate to English or Spanish first, then simplify.');
+   //   setIsSimplifying(false);
+   //   return;
+   // }
 
     try {
-      const result = await capitoSimplify(text, language, proficiency);
-      return result.content;
+     // const result = await capitoSimplify(text, language, proficiency);
+      const result = await simplify(text, detectedLanguage, proficiency);
+      return result;
     } catch (error) {
       console.error('Error simplifying text:', error);
       return text;
@@ -277,4 +280,260 @@ const ParticipatoryProcessList = () => {
 
 const styles = subsciptionStyles();
 
+export default ParticipatoryProcessList;*/
+import React, { useContext, useEffect, useState } from 'react';
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
+import { useNavigation, useRouter } from 'expo-router';
+import { MaterialIcons } from '@expo/vector-icons';
+import a1Image from '@assets/iconLanguages/a1.png';
+import a2Image from '@assets/iconLanguages/a2.png';
+import b1Image from '@assets/iconLanguages/b1.png';
+import caFlag from '@assets/flags/ca.png';
+import esFlag from '@assets/flags/es.png';
+import enFlag from '@assets/flags/en.png';
+import itFlag from '@assets/flags/it.png';
+import deFlag from '@assets/flags/de.png';
+import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import useDecidimData from '@hooks/useDecidimData';
+import { subsciptionStyles } from '@styles/SubscriptionStyles';
+import { franc } from 'franc';
+import { useLanguageService } from "@hooks/useLanguageService";
+import { colorTheme } from "@styles/ColorTheme";
+import { LanguageContext } from "@context/LanguageContextProvider";
+import { I18nContext } from "@app/_layout";
+import { useSpeech } from "@context/SpeechProvider"; // Import SpeechProvider hook
+const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
+const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
+const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
+const languages = [
+  { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
+  { id: 'es', value: 'es', label: 'Español', flag: Image.resolveAssetSource(esFlag).uri },
+  { id: 'en', value: 'en', label: 'English', flag: Image.resolveAssetSource(enFlag).uri },
+  { id: 'it', value: 'it', label: 'Italian', flag: Image.resolveAssetSource(itFlag).uri },
+  { id: 'de', value: 'de', label: 'German', flag: Image.resolveAssetSource(deFlag).uri },
+];
+
+const detectLanguage = (text) => {
+  const langCode = franc(text);
+  const languageMapping = {
+    'cat': 'ca',
+    'spa': 'es',
+    'eng': 'en',
+    'deu': 'de',
+    'ita': 'it'
+  };
+  return languageMapping[langCode] || 'und';
+};
+
+const ParticipatoryProcessList = () => {
+  const { processes, loading, error, getParticipatoryProcesses } = useDecidimData();
+  const { simplify } = useLanguageService();
+  const { speak, stop, isSpeaking } = useSpeech(); // Use SpeechProvider
+  const locale = 'ca';
+  const router = useRouter();
+  const { language } = useContext(LanguageContext);
+  const { i18n } = useContext(I18nContext);
+  const themeColors = colorTheme();
+
+  const [translatedItems, setTranslatedItems] = useState({});
+  const [simplifiedItems, setSimplifiedItems] = useState({});
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [isSimplifying, setIsSimplifying] = useState(false);
+  const [currentLanguage, setCurrentLanguage] = useState("en");
+
+  useEffect(() => {
+    getParticipatoryProcesses(locale);
+  }, []);
+
+  const calculateDaysToGo = (endDate) => {
+    const end = new Date(endDate);
+    const now = new Date();
+    return Math.ceil((end.getTime() - now.getTime()) / (1000 * 3600 * 24));
+  };
+
+  const sortedProcesses = processes
+    .map((process) => ({
+      ...process,
+      daysToGo: calculateDaysToGo(process.endDate),
+    }))
+    .sort((a, b) => a.daysToGo - b.daysToGo);
+
+  const navigation = useNavigation();
+  const handlePressNav = (item) => {
+    stop(); // Stop speech playback immediately
+    navigation.navigate("pages/ParticipatoryItemScreen", {
+      id: item.id,
+    });
+  };
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('blur', () => {
+        console.log("🔄 Page changed, stopping speech...");
+        stop(); // Stop speech when leaving screen
+    });
+
+    return unsubscribe;
+}, [navigation]);
+
+  const removeHtmlTags = (text) => {
+    return text.replace(/<\/?[^>]+(>|$)/g, "");
+  };
+  const handlePlayStop = (textToSpeak, description) => {
+    // Detect language based on the description
+    const detectedLang = detectLanguage(description);
+    
+    // Log detected language
+    console.log("🎤 Detected Language:", detectedLang);
+  
+    // Map detectedLang to a valid language code
+    const languageCode = languages.find(lang => lang.id === detectedLang)?.value || "en"; // Default to English
+  
+    // Log what will be set in the provider
+    console.log("🔄 Setting language in SpeechProvider:", languageCode);
+  
+    // Set the language in the SpeechProvider
+    setCurrentLanguage(languageCode);
+  
+    if (isSpeaking) {
+      stop();
+    } else {
+      speak(textToSpeak, languageCode);
+    }
+  };
+  
+  
+
+  const handleTranslate = async (id, title, description) => {
+    setIsTranslating(true);
+    const langCodeTitle = franc(title);
+    const langCodeDescription = franc(description);
+
+    const languageMapping = {
+      'cat': 'ca',
+      'spa': 'es',
+      'eng': 'en'
+    };
+
+    const detectedLangTitle = languageMapping[langCodeTitle] || 'en';
+    const detectedLangDescription = languageMapping[langCodeDescription] || 'en';
+
+    try {
+      const translatedTitle = await translateText(title, detectedLangTitle);
+      const translatedDescription = await translateText(description, detectedLangDescription);
+
+      setTranslatedItems((prev) => ({
+        ...prev,
+        [id]: {
+          translatedTitle,
+          translatedDescription
+        }
+      }));
+    } catch (error) {
+    } finally {
+      setIsTranslating(false);
+    }
+  };
+
+  const simplifyText = async (text, proficiency) => {
+    setIsSimplifying(true);
+    const detectedLanguage = detectLanguage(text);
+   // if (detectedLanguage === 'ca') {
+   //   Alert.alert('Language Not Supported', 'Please translate to English or Spanish first, then simplify.');
+   //   setIsSimplifying(false);
+   //   return;
+   // }
+
+    try {
+     // const result = await capitoSimplify(text, language, proficiency);
+      const result = await simplify(text, detectedLanguage, proficiency);
+      return result;
+    } catch (error) {
+      console.error('Error simplifying text:', error);
+      return text;
+    } finally {
+      setIsSimplifying(false);
+    }
+  };
+
+  const handleSimplify = async (id, level, description) => {
+    const simplifiedText = await simplifyText(removeHtmlTags(description), level);
+    const detectedLangDescription = detectLanguage(description);
+    setSimplifiedItems((prev) => ({
+      ...prev,
+      [id]: {
+        simplifiedDescription: simplifiedText,
+        language: detectedLangDescription,
+      }
+    }));
+  };
+  const renderItem = ({ item }) => {
+    const translatedItem = translatedItems[item.id] || {};
+    const simplifiedItem = simplifiedItems[item.id] || {};
+    const title = simplifiedItem.simplifiedTitle || translatedItem.translatedTitle || item.translatedTitle;
+    const description = simplifiedItem.simplifiedDescription || translatedItem.translatedDescription || item.translatedShortDescription.replace(/<\/?[^>]+(>|$)/g, "");
+
+    const detectedLangDescription = simplifiedItem.language || detectLanguage(description);
+   // console.log(detectedLangDescription);
+    const language = languages.find(lang => lang.id === detectedLangDescription);
+
+
+
+    return (
+      <TouchableOpacity onPress={() => handlePressNav(item)}>
+          <View style={[styles.itemContainer,{backgroundColor:themeColors.card}]}>
+          <View style={styles.itemHeader}>
+            <Text  style={[styles.itemTitle,{color:themeColors.text}]}>{title}</Text>
+            {language && <Image source={{ uri: language.flag }} style={styles.flagIcon} />}
+          </View>
+          <Text style={styles.daysToGo}>
+            {item.daysToGo} {i18n('days_to_participate')}
+          </Text>
+          <Text style={[styles.itemDescription,{color:themeColors.text}]}>{description}</Text>
+          <View style={styles.buttonRow}>
+            <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslate(item.id, item.translatedTitle, item.translatedShortDescription)}>
+              <MaterialIcons name="translate" size={38} color="black" />
+            </TouchableOpacity>
+            <View style={styles.buttonGroup}>
+              <CustomButtonComponent
+                iconUri={b1ImageUri}
+                onPress={() => handleSimplify(item.id, 'b1', description)}
+              />
+              <CustomButtonComponent
+                iconUri={a2ImageUri}
+                onPress={() => handleSimplify(item.id, 'a2', description)}
+              />
+              <CustomButtonComponent
+                iconUri={a1ImageUri}
+                onPress={() => handleSimplify(item.id, 'a1', description)}
+              />
+            </View>
+          {/* Pass detected language */}
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={() => handlePlayStop(`${title}. ${description}`, description)}
+          >
+            <MaterialIcons name={isSpeaking ? "stop-circle" : "play-circle"} size={38} color="black" />
+          </TouchableOpacity>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+  
+
+  return (
+    <View style={{ flex: 1 }}>
+      <FlatList data={sortedProcesses} keyExtractor={(item) => item.id} renderItem={renderItem} contentContainerStyle={styles.listContainer} />
+      {(loading || isSimplifying || isTranslating) && (
+        <View style={styles.activityIndicatorOverlay}>
+          <ActivityIndicator size="large" color="#48cee1" />
+        </View>
+      )}
+    </View>
+  );
+};
+
+const styles = subsciptionStyles();
+
 export default ParticipatoryProcessList;
+
+

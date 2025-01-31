@@ -17,8 +17,8 @@ import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
 import ParticipatoryProcessList from '@/components/participate/ParticipatoryProcessList'; // Ensure the correct import
 import { franc } from 'franc';
 
-import { useCapitoService } from "@hooks/useCapitoService";
-
+//import { useCapitoService } from "@hooks/useCapitoService";
+import { useLanguageService } from "@hooks/useLanguageService";
 //import {translate} from '@utils/translate.js'
 import axios from "axios";
 import AnimatedProgressBar from "@components/progressBar/ProgressBar";
@@ -52,14 +52,15 @@ const SubscriptionScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [canGoBack, setCanGoBack] = useState(false);
 
-  const {
+  /*const {
     capitostate,
     capitoSimplify,
     capitoAssistanceAnalysis,
     capitoAssistanceLexicon,
     capitoAssistanceScores,
     capitoAssistanceTokens,
-  } = useCapitoService();
+  } = useCapitoService();*/
+     const { simplify } = useLanguageService();
   const [isBottomSheetExpanded, setIsBottomSheetExpanded] = useState(false);
   const [selectedText, setSelectedText] = useState("");
   const [languageFrom, setLanguageFrom] = useState("");
@@ -367,15 +368,15 @@ const SubscriptionScreen = () => {
     }
 
     try {
-      const result = await capitoSimplify(
+      const result = await simplify(
         text,
-        detectedLanguage === "und" ? "en" : detectedLanguage,
+        null,
         proficiency
       );
       if (input === false) {
-        setSelectedText(result.content);
+        setSelectedText(result);
       } else {
-        setInputValue(result.content);
+        setInputValue(result);
       }
     } catch (error) {
       console.error("Error simplifying text:", error);

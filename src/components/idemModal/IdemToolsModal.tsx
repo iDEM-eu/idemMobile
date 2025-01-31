@@ -19,7 +19,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { I18nContext } from "@app/_layout";
 import { useVoice } from "@context/VoiceContextProvider";
-import { useCapitoService } from "@hooks/useCapitoService";
+//import { useCapitoService } from "@hooks/useCapitoService";
+import { useLanguageService } from "@hooks/useLanguageService";
 import { useCamera } from "@context/OCRContextProvider";
 import uuid from "react-native-uuid";
 import bannerImage from "@assets/images/bannerlogo.png";
@@ -47,7 +48,8 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
   const themeColors = colorTheme();
   const { voicestate, startRecognizing, stopRecognizing, resetState, isReady } = useVoice();
   const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
-  const { capitoSimplify, capitoAssistanceScores } = useCapitoService();
+  //const { capitoSimplify, capitoAssistanceScores } = useCapitoService();
+    const { simplify, calculateTtlScore } = useLanguageService();
   const { language } = useContext(LanguageContext); // Current language context
   const { i18n } = useContext(I18nContext); // Multilingual context
 
@@ -128,10 +130,15 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
     }
 
     try {
-      const result = await capitoSimplify(text, language, proficiency);
-      const capitioResponse = result.content;
-      const scores = await capitoAssistanceScores(result.content, language);
-
+     // const result = await capitoSimplify(text, language, proficiency);
+     // const capitioResponse = result.content;
+      //const scores = await capitoAssistanceScores(result.content, language);
+     // const result = await capitoSimplify(text, language, proficiency);
+     const result = await simplify(text, language, proficiency);
+     const capitioResponse = result;
+     
+     //const scores = await capitoAssistanceScores(result.content, language);
+     const scores = await calculateTtlScore(result, language);
       seta1Score(scores.a1.combined);
       seta2Score(scores.a2.combined);
       setb1Score(scores.b1.combined);

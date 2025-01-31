@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useContext } from "react";
 import Voice from "@react-native-voice/voice";
-
+import { LanguageContext } from '@context/LanguageContextProvider'; // Adjust the path as needed
 export const useVoiceRecognition = () => {
   const [voicestate, setVoiceState] = useState({
     results: [],
@@ -10,7 +10,7 @@ export const useVoiceRecognition = () => {
   const [isReady, setIsReady] = useState(false); // Add isReady state
   const [isResetting, setIsResetting] = useState(false); // Add isResetting state
   const stopInitiated = useRef(false); // Tracks if stop was manually initiated
-
+  const { language } = useContext(LanguageContext); // Access the current language from context
   const onSpeechStart = useCallback(() => {
     console.log("onSpeechStart");
     setVoiceState((prevState) => ({ ...prevState, isRecording: true }));
@@ -80,8 +80,13 @@ export const useVoiceRecognition = () => {
       results: [],
       partialResults: [],
     }));
+    let currentlang = language;
+    if(currentlang === "ca")
+    {
+      currentlang = "es-ES";
+    }
     try {
-      await Voice.start("en-US");
+      await Voice.start(currentlang);
     } catch (e) {
       console.error("startRecognizing error", e);
     }

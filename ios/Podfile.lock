@@ -1129,6 +1129,8 @@ PODS:
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
+  - react-native-netinfo (11.1.0):
+    - React-Core
   - react-native-pdf (6.7.5):
     - React-Core
   - react-native-safe-area-context (4.8.2):
@@ -1407,6 +1409,7 @@ DEPENDENCIES:
   - react-native-blob-util (from `../node_modules/react-native-blob-util`)
   - react-native-date-picker (from `../node_modules/react-native-date-picker`)
   - react-native-document-picker (from `../node_modules/react-native-document-picker`)
+  - "react-native-netinfo (from `../node_modules/@react-native-community/netinfo`)"
   - react-native-pdf (from `../node_modules/react-native-pdf`)
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - react-native-view-shot (from `../node_modules/react-native-view-shot`)
@@ -1591,6 +1594,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-date-picker"
   react-native-document-picker:
     :path: "../node_modules/react-native-document-picker"
+  react-native-netinfo:
+    :path: "../node_modules/@react-native-community/netinfo"
   react-native-pdf:
     :path: "../node_modules/react-native-pdf"
   react-native-safe-area-context:
@@ -1661,35 +1666,35 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   boost: d3f49c53809116a5d38da093a8aa78bf551aed09
   DoubleConversion: fea03f2699887d960129cc54bba7e52542b6f953
-  EASClient: 9e19d42136afdb4cb7073e12084f6ca44c7034d6
-  EXApplication: 2a6413fa056ab421f7ebec9ce74841002bbc52e4
-  EXAV: 6601603c5e9052b945c429f32cf22d9a8810a0e5
-  EXConstants: 02c2e37264aa0722752b33bf20d23253e58cddf5
-  EXFont: 7ad885024075184b4c1e89010a99860439099a02
-  EXImageLoader: 70edf871f713ec63ed13036d524106ce81cc0c06
+  EASClient: d8505b846dc2d862247d50115bb97fd41eb2059d
+  EXApplication: 522075e12ba6633e867b5e08d3beb11e8963b412
+  EXAV: f4148682ff9dbff02f2e3a591583546773f9cb9b
+  EXConstants: fb35d8a5ab2ec7d31dd4f50506f38629ee47b0f6
+  EXFont: 546a15ea3eafc7b3fa3e7710a21595308048f4b5
+  EXImageLoader: 833fcde30295aee83489401e7d73642f73d07f81
   EXJSONUtils: 856ee5473f6f3281e8f93ae3b1624d7b34a275d0
-  EXManifests: 16bb6eb9eda3afd804eafa9b9dd6945400694239
-  EXMediaLibrary: 8e0fac3468b55c163b4705981d93c5d1a81d17f2
-  Expo: a471c971bbf1de67747456524ba0129ccde8f2c1
-  expo-dev-client: 6d9b8fe5bea865a8bf93ee4ce75ae6f464ac61e9
-  expo-dev-launcher: 4d8026e753e6d1d20a3db1f98180bb061126cba1
-  expo-dev-menu: 691ea63b6e38ba1d838341a759f7a22323bfeeaf
-  expo-dev-menu-interface: 708e09694f1e9d45093e597495221a8c831c1480
-  ExpoDocumentPicker: c5f68a37709bb6e4b0f8de750698372677ef44f2
-  ExpoFileSystem: 293e83ef273b3d4f45f2e226a05f4468a28f500e
-  ExpoHead: d23521e2cce247404cdbefd08eb8353dc9defc45
-  ExpoImagePicker: ec58076bea9f4d752caa9c644d1febab1c0328e3
-  ExpoKeepAwake: aa130960163e30042bd4d253c610a0e0cc9f1150
-  ExpoLinearGradient: 7f13ee7466362dabb30f0e2484d4e1455415b23c
-  ExpoLocalization: fc447f42df1cc757fdd359529fde79e7b4a1918c
-  ExpoModulesCore: d4c457ee2b1c7001ed5ada97400c56ff992366bb
-  ExpoSecureStore: 0640e26280963f57a84b75e90f75f028e57cd03c
-  ExpoSharing: 5c6522f56717ae28e704ed597244d43b6272ae25
-  ExpoSpeech: c839b2c0b21a4016246d34d16a30c2dcf9546420
-  ExpoWebBrowser: b777946d06a0477a46e4a146658d73cfcaa5d565
-  EXSplashScreen: 7ceea9c2f1f56d4d0d8ba4172c0fdf8ae83f24fe
+  EXManifests: deadb8f2e4044764b519bd52cc6b414421640b65
+  EXMediaLibrary: c925cf6beef873cbb2c572695e81cd4c5205f3f7
+  Expo: e0eb648e3fdb95d55b44fc59748123fb5f14d7e4
+  expo-dev-client: b2c969848b981ff9878478f137b5e02e645f644c
+  expo-dev-launcher: 32c182548b867727eb87178062f17d0c1660e5ea
+  expo-dev-menu: c70502150fa25597c47dd4b724e3cc4065b76388
+  expo-dev-menu-interface: 9b9efc2d78322da9d5cd66171c4417916b9940d9
+  ExpoDocumentPicker: 64c188eb46fc2bd5972b56e5f6073865d9a06ea6
+  ExpoFileSystem: 745f8b7be1eb0d29a2c4012fcaab2261c199c6c3
+  ExpoHead: 28383fcff88b00f979feedba650d6aa8936d8b43
+  ExpoImagePicker: d7a3b203b9a42b6f2aeb1f58d0a77348ed97dbcb
+  ExpoKeepAwake: 520c6c05a0d3cd54f37f56da93bd63fe8e17ed1a
+  ExpoLinearGradient: dbf00d4092f5603bb56d790a686f016fe0be7859
+  ExpoLocalization: 0df2dea64c9f0002956abb570125684d57c785c0
+  ExpoModulesCore: 732ca45bdc40b6efcf266e7d3eb1b6aab62d2495
+  ExpoSecureStore: 6dba0d1f7b862cc673274612d16dc5471abca935
+  ExpoSharing: 03c1d4525331a7a4dd024baf3f00b7bf23786013
+  ExpoSpeech: 078f8debcb77e4ad8de8e884a12f81e00ad805a6
+  ExpoWebBrowser: e05da2195c12adbe6d2ff8bd9fb505544a69615c
+  EXSplashScreen: 0b73935ab095e09b8f411fcddebeaca5c59443b8
   EXStructuredHeaders: 68e2a63647e2dd0c5e88ed193f00ca19e6b03cf1
-  EXUpdates: 6343923a94304fb57199c8810bee15ef4a0cf001
+  EXUpdates: 04c491eda1cc56434b9abc54ec6ef17cd5c314e8
   EXUpdatesInterface: 22c676df3eb9c70548005fe6d778750d7242086a
   FBLazyVector: f64d1e2ea739b4d8f7e4740cde18089cd97fe864
   FBReactNativeSpec: 9f2b8b243131565335437dba74923a8d3015e780
@@ -1704,7 +1709,7 @@ SPEC CHECKSUMS:
   hermes-engine: 9cecf9953a681df7556b8cc9c74905de8f3293c0
   libevent: 4049cae6c81cdb3654a443be001fb9bdceff7913
   lottie-ios: 3d98679b41fa6fd6aff2352b3953dbd3df8a397e
-  lottie-react-native: 199dd6c448b1defec6990b026b8b8dde57141eaf
+  lottie-react-native: 6b20cf77099dd34119d32352d4830d9e3f76ca1d
   MLImage: 7bb7c4264164ade9bf64f679b40fb29c8f33ee9b
   MLKitCommon: c1b791c3e667091918d91bda4bba69a91011e390
   MLKitTextRecognition: 9ff0c843f2723d31d4bdd0c0d17a0a18382ed23e
@@ -1722,61 +1727,62 @@ SPEC CHECKSUMS:
   ReachabilitySwift: 2128f3a8c9107e1ad33574c6e58e8285d460b149
   React: e296bcebb489deaad87326067204eb74145934ab
   React-callinvoker: d0b7015973fa6ccb592bb0363f6bc2164238ab8c
-  React-Codegen: f034a5de6f28e15e8d95d171df17e581d5309268
-  React-Core: 44c936d0ab879e9c32e5381bd7596a677c59c974
-  React-CoreModules: 558228e12cddb9ca00ff7937894cc5104a21be6b
-  React-cxxreact: 1fcf565012c203655b3638f35aa03c13c2ed7e9e
+  React-Codegen: a89833d9b3ccafeb8cc7b2e87800aad8903b8990
+  React-Core: 3c065b603637303cd150644b633e0b8980d258f1
+  React-CoreModules: 069bdb1c6013215afe85fb9627569dc1f21b8f44
+  React-cxxreact: a1ec4ab2c051f62ab752b86acb3ab1498d46d82f
   React-debug: d444db402065cca460d9c5b072caab802a04f729
-  React-Fabric: 7d11905695e42f8bdaedddcf294959b43b290ab8
-  React-FabricImage: 6e06a512d2fb5f55669c721578736785d915d4f5
-  React-graphics: 5500206f7c9a481456365403c9fcf1638de108b7
-  React-hermes: 783023e43af9d6be4fbaeeb96b5beee00649a5f7
-  React-ImageManager: df193215ff3cf1a8dad297e554c89c632e42436c
-  React-jserrorhandler: a4d0f541c5852cf031db2f82f51de90be55b1334
-  React-jsi: ae102ccb38d2e4d0f512b7074d0c9b4e1851f402
-  React-jsiexecutor: bd12ec75873d3ef0a755c11f878f2c420430f5a9
+  React-Fabric: 30d61b17f5ec61b8f69e074d359a942c8edb48ed
+  React-FabricImage: 52209c0a7828893788d89b342657747fff852e52
+  React-graphics: 2d3bb1c23fb71e7dc0f25e1c13f9cd8a0f331166
+  React-hermes: 2b8dd8fa2082a7e219cd329ee1c5eec18b82b206
+  React-ImageManager: 37eeded59dc2bac8d76c9f78f421980c972215b6
+  React-jserrorhandler: 1ddd1e3e596bd3846ad81d2aa7ca3946c15b9ed0
+  React-jsi: 84c4e48ed0a563c9e103514ea9572bac486a61a1
+  React-jsiexecutor: 6206f71ec0fe8e0d5db321a7f7d91922d310fee9
   React-jsinspector: 85583ef014ce53d731a98c66a0e24496f7a83066
-  React-logger: 3eb80a977f0d9669468ef641a5e1fabbc50a09ec
-  React-Mapbuffer: 84ea43c6c6232049135b1550b8c60b2faac19fab
-  react-native-blob-util: 39a20f2ef11556d958dc4beb0aa07d1ef2690745
-  react-native-date-picker: 90687f1dbd374ff0265dca99d949998364c22fa9
-  react-native-document-picker: 726b0c869b15ca000c1e8d61e872d09c39b20450
-  react-native-pdf: 103940c90d62adfd259f63cca99c7c0c306b514c
-  react-native-safe-area-context: 5b8b7895f54d0652426f3f594643d5f5a077096c
-  react-native-view-shot: 7cb16f2b9772a885e70205382bf8967635d96204
-  react-native-voice: f94012019bd485dead7e8f43d2efa554333be30a
-  react-native-webview: 54e3b1f8284962347913e5a91950304f295a1835
+  React-logger: 55764cd993880c6f887505854581c9faf68feff2
+  React-Mapbuffer: 15dfcfeb4428d8799cce75e7fe85b18b706029e0
+  react-native-blob-util: f7234c91ad0e3faeee51b3edee80b61553f74993
+  react-native-date-picker: 45adef1b455a9e1ff9c5e98c35e7cdde24722aef
+  react-native-document-picker: 19a32423ea3231830015d79657fb05dd5fa9b52a
+  react-native-netinfo: 906b0f5287d5ef16bb01d04ae0d12330888f9f09
+  react-native-pdf: 58e0b0d938c63bd08fb9c2d852a9dfc1b79af2e2
+  react-native-safe-area-context: b692c20faaed92c1c8c437503faf8440e8ba7d71
+  react-native-view-shot: 5dc08dd28e7a68cd678dd3df334c806939fed97d
+  react-native-voice: e00f3ac825bbe1c6a61e818f19c83f2d945cc050
+  react-native-webview: 3384af32dd61389f1523b67588fdc2375709b61c
   React-nativeconfig: b4d4e9901d4cabb57be63053fd2aa6086eb3c85f
-  React-NativeModulesApple: cd26e56d56350e123da0c1e3e4c76cb58a05e1ee
+  React-NativeModulesApple: 541d64309a3037060cc416db5c8a63ee5884048e
   React-perflogger: 5f49905de275bac07ac7ea7f575a70611fa988f2
   React-RCTActionSheet: 37edf35aeb8e4f30e76c82aab61f12d1b75c04ec
-  React-RCTAnimation: a69de7f3daa8462743094f4736c455e844ea63f7
-  React-RCTAppDelegate: 51fb96b554a6acd0cd7818acecd5aa5ca2f3ab9f
-  React-RCTBlob: d91771caebf2d015005d750cd1dc2b433ad07c99
-  React-RCTFabric: c5b9451d1f2b546119b7a0353226a8a26247d4a9
-  React-RCTImage: a0bfe87b6908c7b76bd7d74520f40660bd0ad881
-  React-RCTLinking: 5f10be1647952cceddfa1970fdb374087582fc34
-  React-RCTNetwork: a0bc3dd45a2dc7c879c80cebb6f9707b2c8bbed6
-  React-RCTSettings: 28c202b68afa59afb4067510f2c69c5a530fb9e3
-  React-RCTText: 4119d9e53ca5db9502b916e1b146e99798986d21
-  React-RCTVibration: 55bd7c48487eb9a2562f2bd3fdc833274f5b0636
-  React-rendererdebug: 5fa97ba664806cee4700e95aec42dff1b6f8ea36
+  React-RCTAnimation: b49b2e3beffa553e2120ef0767ce99b4591893c4
+  React-RCTAppDelegate: 95e826d48b372cb5c90947c72667f3ce86e77009
+  React-RCTBlob: c88cdc50aa116f53353b82d2d394d49e1de47ad3
+  React-RCTFabric: b6f90f1bfd1f601e66f4deeb9b21e217c6fb6b69
+  React-RCTImage: 665aaf80481423b2e896dcc67afa72e5993a2a4c
+  React-RCTLinking: a9321777212cf50b396983b4f3b3190fbfe53aa8
+  React-RCTNetwork: 4726e738c784679902d8425bd02c78f7e69d2ebf
+  React-RCTSettings: 4831390d89a911f10f154d5c440f6312f8aebe3d
+  React-RCTText: 7b1451059ba1d2c40f057c58211864c5e81e90a4
+  React-RCTVibration: d23654befc1d9eda8b69b0e9d4127800abcae76f
+  React-rendererdebug: ec22f2e3e545bd0ad15abc6e5710595ccfe45c94
   React-rncore: b0a8e1d14dabb7115c7a5b4ec8b9b74d1727d382
   React-runtimeexecutor: bb328dbe2865f3a550df0240df8e2d8c3aaa4c57
-  React-runtimescheduler: 9636eee762c699ca7c85751a359101797e4c8b3b
-  React-utils: d16c1d2251c088ad817996621947d0ac8167b46c
-  ReactCommon: 2aa35648354bd4c4665b9a5084a7d37097b89c10
-  RNCAsyncStorage: 85e2462877b7f753d5350002967c5017afb2f64c
-  RNGestureHandler: 15c6ef51acba34c49ff03003806cf5dd6098f383
-  RNMLKitTextRecognition: 797751bdd11e118066915c254fc612993cceb950
-  RNReanimated: f6b02d8f5eaa2830296411d4ec3b8ef5442dd13d
-  RNScreens: 17e2f657f1b09a71ec3c821368a04acbb7ebcb46
-  RNSVG: ba3e7232f45e34b7b47e74472386cf4e1a676d0a
+  React-runtimescheduler: a01dfb7ca980edebcc7d2d289ca900dea5d7e28b
+  React-utils: 288c9cb9a73bb150c273c84df7c2f8546f28e23f
+  ReactCommon: 2e5492a3e3a8e72d635c266405e49d12627e5bf0
+  RNCAsyncStorage: 4338460e6bf0755c8e37beb1b25b7b7a284a4f75
+  RNGestureHandler: dd5543af5c344cb2bdd8de81a8ec85adb5ec4b4b
+  RNMLKitTextRecognition: 327f671cf877413586bafeea54b163d9c2e30e5e
+  RNReanimated: 8adb252a83153bb04b99abf93a09b47d4cac8f92
+  RNScreens: 59f615aa0782077560c8eea46c2daec3a716dba9
+  RNSVG: 6d5ed33b6635ed6d6ecb50744dcf127580c39ed5
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
   sqlite3: f163dbbb7aa3339ad8fc622782c2d9d7b72f7e9c
-  VisionCamera: e264ebc579673febfd79aab107bffee69c299936
+  VisionCamera: aa66abebf311a1257694ae17d0b2df59a0959d0b
   Yoga: 805bf71192903b20fc14babe48080582fee65a80
 
 PODFILE CHECKSUM: 7d21a525e6f3f132218a75e6ad4055deef15ee47
 
-COCOAPODS: 1.15.2
+COCOAPODS: 1.16.2

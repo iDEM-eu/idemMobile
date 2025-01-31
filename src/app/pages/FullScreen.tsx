@@ -4,13 +4,14 @@ import {
   useLocalSearchParams,
   useRouter,
 } from "expo-router";
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import {
   Text,
   View,
   SafeAreaView,
   Pressable,
   ScrollView,
+  AccessibilityInfo,
 } from "react-native";
 import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -26,23 +27,27 @@ import { fullScreenStyles } from "@styles/FullScreenStyles";
 import Colors from "@styles/Colors";
 import { colorTheme } from "../styles/ColorTheme";
 import { Starred } from "@/customTypes";
-import * as Speech from "expo-speech"; // Import Speech to stop it when navigating back
-import { LanguageContext } from "@context/LanguageContextProvider"; // Adjust path if necessary
+import * as Speech from "expo-speech";
+import { LanguageContext } from "@context/LanguageContextProvider"; 
+
 export default function FullScreen() {
   const router = useRouter();
   const item = useLocalSearchParams();
-  const { i18n } = useContext(I18nContext); // Localization context
-  const { language } = useContext(LanguageContext); // Current language context
+  const { i18n } = useContext(I18nContext); 
+  const { language } = useContext(LanguageContext); 
   const styles = fullScreenStyles();
   const themeColors = colorTheme();
+
+  const [isVoiceOverActive, setIsVoiceOverActive] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [screenIndex, setScreenIndex] = useState(0);
 
   let Simplify: Starred | null = null;
   if (typeof item?.simplifyObject === "string" && item?.simplifyObject.length > 0) {
     Simplify = JSON.parse(item.simplifyObject);
   }
 
-  const onpageSteps = []; // Initialize steps
-  // Use Simplify as Starred
+  const onpageSteps = []; 
   if (Simplify) {
     if (Simplify.originalText?.text?.length > 0) {
       onpageSteps.push({
@@ -74,10 +79,34 @@ export default function FullScreen() {
     }
   }
 
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [screenIndex, setScreenIndex] = useState(0);
   const data = onpageSteps[screenIndex];
 
+  useEffect(() => {
+    AccessibilityInfo.isScreenReaderEnabled().then((enabled) => {
+      setIsVoiceOverActive(enabled);
+    });
+
+    const subscription = AccessibilityInfo.addEventListener(
+      "screenReaderChanged",
+      (enabled) => setIsVoiceOverActive(enabled)
+    );
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
+  // Speak the title when the page changes
+  /*useEffect(() => {
+
+    if (isVoiceOverActive) {
+      Speech.speak(data.title, {
+        language: language,
+        rate: 0.9,
+      });
+    }
+  }, [screenIndex]);
+*/
   const togglePlay = () => setIsPlaying(!isPlaying);
 
   const onContinue = () => {
@@ -92,7 +121,7 @@ export default function FullScreen() {
 
   const onBack = () => {
     const isFirstScreen = screenIndex === 0;
-    Speech.stop(); // Stop speech when navigating back
+    Speech.stop();
     setIsPlaying(false);
     if (isFirstScreen) {
       endOnpaging();
@@ -102,7 +131,7 @@ export default function FullScreen() {
   };
 
   const endOnpaging = () => {
-    Speech.stop(); // Stop speech when ending the on-page flow
+    Speech.stop();
     setScreenIndex(0);
     setIsPlaying(false);
     router.back();
@@ -114,9 +143,23 @@ export default function FullScreen() {
   );
 
   return (
-    <SafeAreaView style={[styles.page, { backgroundColor: themeColors.background }]}>
+    <SafeAreaView 
+      style={[styles.page, { backgroundColor: themeColors.background }]}
+      accessible={false} // Avoid blocking interactions
+    >
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.stepIndicatorContainer} accessible accessibilityLabel={i18n("step_indicator_accessibility_label")}>
+
+      {/* Page indicator with Previous & Next buttons far left & right */}
+      <View style={styles.stepIndicatorContainer}>
+        <Pressable
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel={i18n("previous_step")}
+          style={styles.prevNextButton}
+        >
+          <MaterialCommunityIcons name="arrow-left-circle" size={40} color={Colors.lightBlue} />
+        </Pressable>
+
         {onpageSteps.map((step, index) => (
           <View
             key={index}
@@ -126,6 +169,15 @@ export default function FullScreen() {
             ]}
           />
         ))}
+
+        <Pressable
+          onPress={onContinue}
+          accessibilityRole="button"
+          accessibilityLabel={i18n("next_step")}
+          style={styles.prevNextButton}
+        >
+          <MaterialCommunityIcons name="arrow-right-circle" size={40} color={Colors.lightBlue} />
+        </Pressable>
       </View>
 
       <GestureDetector gesture={swipes}>
@@ -139,6 +191,7 @@ export default function FullScreen() {
           >
             {data.title}
           </Animated.Text>
+          
           <ScrollView style={styles.scrollView} contentContainerStyle={{ flexGrow: 1 }}>
             <HighlightSpeech
               text={data.description}
@@ -148,22 +201,32 @@ export default function FullScreen() {
               textStyle={styles.description}
               highlightStyle={{ backgroundColor: "#48cee1", fontFamily: "InterSemi" }}
               scroll={false}
-              accessibilityLabel={i18n("highlight_speech_accessibility_label")}
             />
           </ScrollView>
+
+          {/* Keep your original LinearGradient footer with "Back" & Play button */}
           <LinearGradient
             colors={[themeColors.background, Colors.tLightBlue2]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
             style={styles.footer}
-            accessible
-            accessibilityLabel={i18n("footer_gradient_accessibility_label")}
           >
             <View style={styles.buttonsRow}>
-              <Pressable onPress={endOnpaging} accessible accessibilityLabel={i18n("end_onpaging_accessibility_label")}>
+              {/* Back to previous screen */}
+              <Pressable
+                onPress={endOnpaging}
+                accessibilityRole="button"
+                accessibilityLabel={i18n("end_onpaging_accessibility_label")}
+              >
                 <MaterialCommunityIcons name="message-arrow-left-outline" size={48} color={Colors.lightBlue} />
               </Pressable>
-              <Pressable onPress={togglePlay} accessible accessibilityLabel={isPlaying ? i18n("stop_playback") : i18n("start_playback")}>
+
+              {/* Play/Pause button */}
+              <Pressable
+                onPress={togglePlay}
+                accessibilityRole="button"
+                accessibilityLabel={isPlaying ? i18n("stop_playback") : i18n("start_playback")}
+              >
                 {isPlaying ? (
                   <FontAwesome5 name="stop-circle" size={48} color={Colors.lightBlue} />
                 ) : (
