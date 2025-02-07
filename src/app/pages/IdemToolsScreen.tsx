@@ -16,6 +16,7 @@ import {
   Dimensions,
   Button,
   Platform,
+  Alert,
 } from "react-native";
 import Toast from "react-native-root-toast";
 import { StatusBar } from "expo-status-bar";
@@ -42,6 +43,7 @@ import { colorTheme } from "@styles/ColorTheme";
 import useDecidimData from "@hooks/useDecidimData";
 import { LanguageContext } from "@context/LanguageContextProvider"; // Adjust path if necessary
 import { I18nContext } from "@app/_layout"; // Import the I18n context for localization
+import AsyncStorage from "@react-native-async-storage/async-storage";
 Audio.setAudioModeAsync({
   allowsRecordingIOS: false,
   staysActiveInBackground: false,
@@ -164,7 +166,7 @@ export default function IdemToolsScreen() {
     setb1Score(0);
     setttlScore(0);
   };
-
+/*
   const simplifyText = async (proficiency: string) => {
     if (!text.trim()) {
       Toast.show("Must provide input text.", {
@@ -265,7 +267,131 @@ export default function IdemToolsScreen() {
       setIsSimplify(false);
     }
   };
+*/
+const simplifyText = async (proficiency: string) => {
+  console.log("simplifyText: Start");
+  if (!text.trim()) {
+    Toast.show("Must provide input text.", {
+      duration: Toast.durations.SHORT,
+    });
+    console.log("simplifyText: No input text provided.");
+    return;
+  }
 
+  console.log("simplifyText: Processing started.");
+  setIsSimplify(true);
+ // setIsProcessing(true);
+
+  const proficiencyMap = {
+    a1: "easyRead",
+    a2: "easyLanguage",
+    b1: "simpleLanguage",
+  };
+  const proficiencyField = proficiencyMap[proficiency] || "easyRead";
+
+  if (
+    mySimplify &&
+    mySimplify[proficiencyField] &&
+    mySimplify[proficiencyField].text
+  ) {
+    console.log("simplifyText: Using previously simplified text.");
+    console.log(
+      "Stored scores:",
+      JSON.stringify(mySimplify[proficiencyField].scores, null, 2)
+    );
+
+    setText(mySimplify[proficiencyField].text);
+    seta1Score(mySimplify[proficiencyField].scores.a1score);
+    seta2Score(mySimplify[proficiencyField].scores.a2score);
+    setb1Score(mySimplify[proficiencyField].scores.b1score);
+    setttlScore(mySimplify[proficiencyField].scores.ttlscore);
+    setIsSimplify(false);
+   // setIsProcessing(false);
+    return;
+  }
+
+  console.log("simplifyText: Calling capitoSimplify API.");
+  try {
+    const result = await simplify(text, language, proficiency);
+    const capitioResponse = result;
+    console.log("simplifyText: API response:", capitioResponse);
+
+    const scores = await calculateTtlScore(result, language);
+    console.log("simplifyText: Calculated scores:", JSON.stringify(scores, null, 2));
+    seta1Score(scores.a1.combined);
+    seta2Score(scores.a2.combined);
+    setb1Score(scores.b1.combined);
+    setttlScore(100 - Math.ceil((scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3));
+
+    const newScores = {
+      a1score: scores.a1.combined,
+      a2score: scores.a2.combined,
+      b1score: scores.b1.combined,
+      ttlscore: Math.ceil(
+        100 - (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
+      ),
+    };
+
+    setMySimplify((prevData) => {
+      const safePrevData = prevData ?? {
+        id: uuid.v4() as string,
+        date: new Date().toISOString(),
+        originalText: {
+          text: text,
+          scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+        },
+        easyRead: {
+          text: "",
+          scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+        },
+        easyLanguage: {
+          text: "",
+          scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+        },
+        simpleLanguage: {
+          text: "",
+          scores: { a1score: 0, a2score: 0, b1score: 0, ttlscore: 0 },
+        },
+      };
+
+      const updatedData = {
+        ...safePrevData,
+        [proficiencyField]: {
+          text: capitioResponse,
+          scores: newScores,
+        },
+        originalText: {
+          ...safePrevData.originalText,
+          scores: {
+            a1score: scores.a1.combined,
+            a2score: scores.a2.combined,
+            b1score: scores.b1.combined,
+            ttlscore: Math.ceil(
+              100 - (scores.a1.combined + scores.a2.combined + scores.b1.combined) / 3
+            ),
+          },
+        },
+      };
+
+      console.log("simplifyText: Updated mySimplify object:", JSON.stringify(updatedData, null, 2));
+      return updatedData;
+    });
+
+    setText(capitioResponse);
+    setTranslate(true);
+    console.log("simplifyText: Text and translation updated.");
+  } catch (error) {
+    console.error("simplifyText: Error in capitoSimplify:", error);
+    Alert.alert(
+      "An Error Occurred",
+      error.message || "Something went wrong. Please try again."
+    );
+  } finally {
+    setIsSimplify(false);
+    //setIsProcessing(false);
+    console.log("simplifyText: Processing finished.");
+  }
+};
   const showOriginalText = async () => {
     if (mySimplify && mySimplify.originalText) {
       setText(mySimplify.originalText.text);
@@ -292,7 +418,7 @@ export default function IdemToolsScreen() {
     const fetchScores = async () => {
       try {
         if (text.length > 0 && !translate) {
-          const score = await capitoAssistanceScores(text, "en");
+          const score = await calculateTtlScore(text, null);
           seta1Score(score.a1.combined);
           seta2Score(score.a2.combined);
           setb1Score(score.b1.combined);
@@ -320,14 +446,28 @@ export default function IdemToolsScreen() {
     fetchScores();
   }, [text, translate]);
 
-  const navigatetoFullScreen = () => {
+  const navigatetoFullScreen = async() => {
     setIsPlaying(false);
-    router.push({
+   /* router.push({
       pathname: "/pages/FullScreen",
       params: {
         simplifyObject: JSON.stringify(mySimplify),
       },
-    });
+    });*/
+    try {
+       if (!mySimplify) {
+        console.warn("⚠️ simplifyObject is null or undefined.");
+        return;
+      }
+      console.log("🔍 Logging simplifyObject before navigation:", mySimplify);
+
+  
+      await AsyncStorage.setItem("simplifyObject", JSON.stringify(mySimplify));
+
+      router.push("/pages/FullScreen");
+    } catch (error) {
+      console.error("❌ Error in onFullScreen:", error.message);
+    }
   };
   useFocusEffect(
     useCallback(() => {
@@ -424,7 +564,7 @@ export default function IdemToolsScreen() {
           <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
         </View>
         <View style={styles.header}>
-          <Text style={[styles.title,{    color: themeColors.text}]}>{i18n("aitextsimplify")}</Text>
+          <Text style={[styles.title,{    color: themeColors.text}]}accessibilityLabel={i18n('tool_screen_accessibility_label')}>{i18n("aitextsimplify")}</Text>
           {text.length > 0 && (
             <AnimatedProgressBar
               percentage={ttlScore}
@@ -443,20 +583,51 @@ export default function IdemToolsScreen() {
             value={text}
             onChangeText={setText}
             inputAccessoryViewID={inputAccessoryViewID}
+            accessibilityLabel={i18n("text_input_accessibility_label")}
+            accessible={true} // Make sure VoiceOver recognizes it
+            accessibilityRole="text" // Helps VoiceOver treat it as text input
+            contextMenuHidden={false}
           />
+                      <View style={styles.simplifyButtonContainer}>
+              <View style={styles.buttonTextContainer}>
+                <CustomButtonComponent
+                  iconUri={b1ImageUri}
+                  shadowColor="grey"
+                  onPress={() => simplifyText("b1")}
+                  opacity={0.8} // <-- Adjust transparency
+
+                  onLongPress={() => Alert.alert(i18n("simple_simplification"))}
+                  accessibilityLabel={i18n("b1button")}
+                />
+              </View>
+              <View style={styles.buttonTextContainer}>
+                <CustomButtonComponent
+                  iconUri={a2ImageUri}
+                  shadowColor="grey"
+                  opacity={0.8} // <-- Adjust transparency
+                  onPress={() => simplifyText("a2")}
+                  onLongPress={() => Alert.alert(i18n("easy_simplification"))}
+                  accessibilityLabel={i18n("a2button")}
+                />
+              </View>
+
+              <View style={styles.buttonTextContainer}>
+                <CustomButtonComponent
+                  iconUri={a1ImageUri}
+                  shadowColor="grey"
+                  opacity={0.8} // <-- Adjust transparency
+                  onPress={() => simplifyText("a1")}
+                  onLongPress={() => Alert.alert(i18n("easyread_simplification"))}
+                  accessibilityLabel={i18n("a1button")}
+                />
+              </View>
+            </View>
           {translate && (
             <>
               <View style={[styles.bottomColumn,{    backgroundColor: themeColors.card,}]}>
-                <Link
-                  href={{
-                    pathname: "/pages/FullScreen",
-                    params: {
-                      simplifyObject: JSON.stringify(mySimplify),
-                    },
-                  }}
-                >
-                  <Ionicons name="resize-outline" size={35} color="#48cee1" />
-                </Link>
+                     <TouchableOpacity onPress={navigatetoFullScreen} accessibilityLabel={i18n('fullscreenbutton')} accessibilityRole="button">
+                       <Ionicons name="resize-outline" size={35} color="#48cee1" />
+                     </TouchableOpacity>
               </View>
               <View style={[styles.rightTopColumn,{    backgroundColor: themeColors.background,}]}>
                 {(!mySimplify || (mySimplify && mySimplify.originalText.text !== text)) && (
@@ -475,34 +646,6 @@ export default function IdemToolsScreen() {
             </View>
           )}
         </View>
-        {!hideControls && !hideSimplify && (
-
-            <View style={[styles.buttonsAIRow,{    backgroundColor: themeColors.background,}]}>
-              <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
-                <CustomButtonComponent
-                  iconUri={b1ImageUri}
-                  shadowColor="grey"
-                  onPress={() => simplifyText("b1")}
-                />
-              </View>
-              <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
-              <CustomButtonComponent
-                  iconUri={a2ImageUri}
-                  shadowColor="grey"
-                  onPress={() => simplifyText("a2")}
-                />
-  
-              </View>
-              <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
-              <CustomButtonComponent
-                  iconUri={a1ImageUri}
-                  shadowColor="grey"
-                  onPress={() => simplifyText("a1")}
-                />
-
-              </View>
-            </View>
-        )}
         {!hideControls && !hideToolBar && (
           <View style={[styles.buttonsRow,{ backgroundColor: themeColors.background,}]}>
    <View style={[styles.buttonContainer,{    backgroundColor: themeColors.background,}]}>
@@ -512,7 +655,7 @@ export default function IdemToolsScreen() {
                   clearState();
                   openGallery();
                 }}
-              >
+                accessibilityLabel={i18n('gallerybutton')} accessibilityRole="button">
                 <Ionicons name="images" size={40} color="#48cee1" />
               </TouchableOpacity>
             </View>
@@ -528,7 +671,7 @@ export default function IdemToolsScreen() {
                     startRecognizing();
                   }
                 }}
-              >
+                accessibilityLabel={i18n('voicebutton')} accessibilityRole="button">
                 <Ionicons
                   name={
                     voicestate.isRecording
@@ -547,7 +690,7 @@ export default function IdemToolsScreen() {
                   clearState();
                   toggleCamera();
                 }}
-              >
+                accessibilityLabel={i18n('camerabutton')} accessibilityRole="button">
                 <Ionicons name="camera" size={48} color="#48cee1" />
               </TouchableOpacity>
             </View>
@@ -710,6 +853,18 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  simplifyButtonContainer: {
+    position: "absolute",
+    bottom: 0, // Align buttons inside the text input at the bottom
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    alignItems: "center",
+    padding: 0, // Add some padding for spacing
+    backgroundColor: "rgba(150, 211, 211, 0.1)", // Light grey with transparency
+    borderRadius: 10, // Rounded edges for a soft look
   },
   submitButtonText: {
     color: 'white',

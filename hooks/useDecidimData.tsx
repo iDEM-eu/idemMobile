@@ -111,7 +111,7 @@ const useDecidimData = () => {
 
       const today = new Date().toISOString().split('T')[0];
       const filteredProcesses = data.participatoryProcesses.filter(process => process.endDate >= today);
-     // console.log('Filtered processes:', filteredProcesses);
+      console.log('Filtered processes:', filteredProcesses);
 
       const storedProcesses = await AsyncStorage.getItem('translatedProcesses');
       const parsedStoredProcesses = storedProcesses ? JSON.parse(storedProcesses) : [];
@@ -130,7 +130,7 @@ const useDecidimData = () => {
             return existingProcess;
           }
 
-          console.log(`Translating process with ID ${process.id}`);
+          //console.log(`Translating process with ID ${process.id}`);
 
           const titleTranslation = process.title.translations.find(
             (t: any) => t.locale === locale
@@ -153,9 +153,9 @@ const useDecidimData = () => {
             translatedShortDescription,
           };
 
-          console.log(
+         /* console.log(
             `Adding translated process with ID ${process.id} to storage.`
-          );
+          );*/
           parsedStoredProcesses.push(translatedProcess);
           return translatedProcess;
         })
@@ -178,12 +178,12 @@ const useDecidimData = () => {
     setError(null);
   
     try {
-      console.log('***************  ' + id) ;
+     // console.log('***************  ' + id) ;
       const storedComponents = await AsyncStorage.getItem(`components_${id}`);
       const parsedStoredComponents = storedComponents ? JSON.parse(storedComponents) : [];
   
       if (parsedStoredComponents.length > 0) {
-        console.log('Using stored components from AsyncStorage:', parsedStoredComponents);
+       // console.log('Using stored components from AsyncStorage:', parsedStoredComponents);
         setComponents(parsedStoredComponents);
       } else {
         console.log('Fetching components from server for ID:', id);

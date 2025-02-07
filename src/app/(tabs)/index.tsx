@@ -51,6 +51,7 @@ import ViewShot from "react-native-view-shot";
 import Pdf from "react-native-pdf";
 import { usePdfParser } from "@hooks/usePdfParser";
 import { useLanguageService } from "@hooks/useLanguageService";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // Language flags setup
 const languages = [
@@ -357,7 +358,7 @@ export default function HomeScreen() {
       console.error(error.message);
     }
   };
-  const onFullScreen = async () => {
+  /*const onFullScreen = async () => {
     try {
       const link = {
         pathname: "/pages/FullScreen",
@@ -368,7 +369,24 @@ export default function HomeScreen() {
     } catch (error: any) {
       console.error(error.message);
     }
+  };*/
+  const onFullScreen = async () => {
+    try {
+      console.log("🔍 Logging simplifyObject before navigation:", mySimplify);
+
+      if (!mySimplify) {
+        console.warn("⚠️ simplifyObject is null or undefined.");
+        return;
+      }
+
+      await AsyncStorage.setItem("simplifyObject", JSON.stringify(mySimplify));
+
+      router.push("/pages/FullScreen");
+    } catch (error) {
+      console.error("❌ Error in onFullScreen:", error.message);
+    }
   };
+
   /*
     const simplifyText = async (proficiency: string) => {
       console.log(' simplifyText 1');
@@ -629,7 +647,7 @@ export default function HomeScreen() {
     <>
       <SafeAreaView style={[styles.page, { backgroundColor: themeColors.background }]}
         accessible={false}
-      
+
       >
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar style={theme === "light" ? "dark" : "light"} />
@@ -637,7 +655,7 @@ export default function HomeScreen() {
           <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
         </View>
         <View style={styles.header} >
-          <Text style={[styles.title, { color: themeColors.text }]}accessibilityLabel={i18n('home_screen_accessibility_label')}>{i18n('aitextsimplify')}   </Text>
+          <Text style={[styles.title, { color: themeColors.text }]} accessibilityLabel={i18n('home_screen_accessibility_label')}>{i18n('aitextsimplify')}   </Text>
           <Image source={currentLanguage.flag} style={styles.flagIcon} />
         </View>
 
@@ -651,7 +669,7 @@ export default function HomeScreen() {
             />
           )}
         </View>
-        
+
 
         {pdfPath ? (
           <ViewShot ref={pdfViewShotRef} options={{ format: "jpg", quality: 0.8 }}>
@@ -673,46 +691,46 @@ export default function HomeScreen() {
               contextMenuHidden={false}
             />
             {/* Simplify Buttons Inside the Text Box */}
-  <View style={styles.simplifyButtonContainer}>
-    <View style={styles.buttonTextContainer}>
-    <CustomButtonComponent
-  iconUri={b1ImageUri}
-  shadowColor="grey"
-  onPress={() => simplifyText("b1")}
-  opacity={0.8} // <-- Adjust transparency
+            <View style={styles.simplifyButtonContainer}>
+              <View style={styles.buttonTextContainer}>
+                <CustomButtonComponent
+                  iconUri={b1ImageUri}
+                  shadowColor="grey"
+                  onPress={() => simplifyText("b1")}
+                  opacity={0.8} // <-- Adjust transparency
 
-  onLongPress={() => Alert.alert(i18n("simple_simplification"))}
-  accessibilityLabel={i18n("b1button")}
-/>
-    </View>
-    <View style={styles.buttonTextContainer}>
-    <CustomButtonComponent
-  iconUri={a2ImageUri}
-  shadowColor="grey"
-  opacity={0.8} // <-- Adjust transparency
-  onPress={() => simplifyText("a2")}
-  onLongPress={() => Alert.alert(i18n("easy_simplification"))}
-  accessibilityLabel={i18n("a2button")}
-/>
-    </View>
+                  onLongPress={() => Alert.alert(i18n("simple_simplification"))}
+                  accessibilityLabel={i18n("b1button")}
+                />
+              </View>
+              <View style={styles.buttonTextContainer}>
+                <CustomButtonComponent
+                  iconUri={a2ImageUri}
+                  shadowColor="grey"
+                  opacity={0.8} // <-- Adjust transparency
+                  onPress={() => simplifyText("a2")}
+                  onLongPress={() => Alert.alert(i18n("easy_simplification"))}
+                  accessibilityLabel={i18n("a2button")}
+                />
+              </View>
 
-    <View style={styles.buttonTextContainer}>
-    <CustomButtonComponent
-  iconUri={a1ImageUri}
-  shadowColor="grey"
-  opacity={0.8} // <-- Adjust transparency
-  onPress={() => simplifyText("a1")}
-  onLongPress={() => Alert.alert(i18n("easyread_simplification"))}
-  accessibilityLabel={i18n("a1button")}
-/>
-    </View>
-  </View>
+              <View style={styles.buttonTextContainer}>
+                <CustomButtonComponent
+                  iconUri={a1ImageUri}
+                  shadowColor="grey"
+                  opacity={0.8} // <-- Adjust transparency
+                  onPress={() => simplifyText("a1")}
+                  onLongPress={() => Alert.alert(i18n("easyread_simplification"))}
+                  accessibilityLabel={i18n("a1button")}
+                />
+              </View>
+            </View>
             {translate && (
               <>
                 <View style={[styles.bottomColumn, { backgroundColor: themeColors.card }]}>
-                <TouchableOpacity onPress={onFullScreen} accessibilityLabel={i18n('fullscreenbutton')} accessibilityRole="button">
-  <Ionicons name="resize-outline" size={35} color="#48cee1" />
-</TouchableOpacity>
+                  <TouchableOpacity onPress={onFullScreen} accessibilityLabel={i18n('fullscreenbutton')} accessibilityRole="button">
+                    <Ionicons name="resize-outline" size={35} color="#48cee1" />
+                  </TouchableOpacity>
                   <TouchableOpacity onPress={saveToFavourites} accessibilityLabel={i18n('savefavsbutton')} accessibilityRole="button">
                     <FontAwesome name="sticky-note-o" size={35} color="#48cee1" />
                   </TouchableOpacity>
@@ -736,7 +754,7 @@ export default function HomeScreen() {
                 </TouchableOpacity>
               </View>
             )}
-            
+
           </View>
         )}
 
@@ -779,7 +797,7 @@ export default function HomeScreen() {
         {!hideControls && !hideToolBar && (
           <View style={[styles.buttonsRow, { backgroundColor: themeColors.background }]}>
             <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
-              <TouchableOpacity onPress={() => setModalVisible(true)}accessibilityLabel={i18n('gallerybutton')} accessibilityRole="button">
+              <TouchableOpacity onPress={() => setModalVisible(true)} accessibilityLabel={i18n('gallerybutton')} accessibilityRole="button">
                 <Ionicons name="images" size={40} color="#48cee1" />
               </TouchableOpacity>
             </View>

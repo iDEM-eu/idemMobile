@@ -1,7 +1,6 @@
 import {
   Link,
   Stack,
-  useLocalSearchParams,
   useRouter,
 } from "expo-router";
 import React, { useContext, useState, useEffect } from "react";
@@ -13,6 +12,7 @@ import {
   ScrollView,
   AccessibilityInfo,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import HighlightSpeech from "@/components/speech/HighlightSpeech";
@@ -28,58 +28,89 @@ import Colors from "@styles/Colors";
 import { colorTheme } from "../styles/ColorTheme";
 import { Starred } from "@/customTypes";
 import * as Speech from "expo-speech";
-import { LanguageContext } from "@context/LanguageContextProvider"; 
+import { LanguageContext } from "@context/LanguageContextProvider";
 
 export default function FullScreen() {
   const router = useRouter();
-  const item = useLocalSearchParams();
-  const { i18n } = useContext(I18nContext); 
-  const { language } = useContext(LanguageContext); 
+  const { i18n } = useContext(I18nContext);
+  const { language } = useContext(LanguageContext);
   const styles = fullScreenStyles();
   const themeColors = colorTheme();
 
   const [isVoiceOverActive, setIsVoiceOverActive] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [screenIndex, setScreenIndex] = useState(0);
+  const [Simplify, setSimplify] = useState<Starred | null>(null);
 
-  let Simplify: Starred | null = null;
-  if (typeof item?.simplifyObject === "string" && item?.simplifyObject.length > 0) {
-    Simplify = JSON.parse(item.simplifyObject);
-  }
+  // Retrieve simplifyObject from AsyncStorage
+  useEffect(() => {
+    const fetchSimplifyObject = async () => {
+      try {
+        const storedData = await AsyncStorage.getItem("simplifyObject");
+        if (storedData) {
+          const parsedData = JSON.parse(storedData);
+          console.log("✅ Loaded simplifyObject from AsyncStorage:", parsedData);
+          setSimplify(parsedData);
+        } else {
+          console.warn("⚠️ No simplifyObject found in AsyncStorage.");
+        }
+      } catch (error) {
+        console.error("❌ Error loading simplifyObject from AsyncStorage:", error);
+      }
+    };
 
-  const onpageSteps = []; 
+    fetchSimplifyObject();
+  }, []);
+
+  const onpageSteps = [];
+
   if (Simplify) {
-    if (Simplify.originalText?.text?.length > 0) {
+    if (Simplify.originalText?.text?.trim()) {
       onpageSteps.push({
-        title: i18n('original_text'),
+        title: i18n("original_text"),
         description: Simplify.originalText.text,
         color: Colors.lightBlue,
       });
     }
-    if (Simplify.simpleLanguage?.text?.length > 0) {
+    if (Simplify.simpleLanguage?.text?.trim()) {
       onpageSteps.push({
-        title: i18n('simple_language'),
+        title: i18n("simple_language"),
         description: Simplify.simpleLanguage.text,
         color: Colors.blueGreen,
       });
     }
-    if (Simplify.easyLanguage?.text?.length > 0) {
+    if (Simplify.easyLanguage?.text?.trim()) {
       onpageSteps.push({
-        title: i18n('easy_language'),
+        title: i18n("easy_language"),
         description: Simplify.easyLanguage.text,
         color: Colors.lightYellow,
       });
     }
-    if (Simplify.easyRead?.text?.length > 0) {
+    if (Simplify.easyRead?.text?.trim()) {
       onpageSteps.push({
         title: i18n("easy_read"),
         description: Simplify.easyRead.text,
         color: Colors.coolBlue,
       });
     }
+  } else {
+    console.warn("⚠️ Simplify object is null or invalid.");
   }
 
-  const data = onpageSteps[screenIndex];
+  if (onpageSteps.length === 0) {
+    onpageSteps.push({
+      title: "No Content",
+      description: "No data available.",
+      color: Colors.midGrey,
+    });
+    console.warn("⚠️ No valid text found in Simplify object, using fallback content.");
+  }
+
+  const data = onpageSteps[screenIndex] || {
+    title: "No Content",
+    description: "No data available.",
+    color: Colors.midGrey,
+  };
 
   useEffect(() => {
     AccessibilityInfo.isScreenReaderEnabled().then((enabled) => {
@@ -96,17 +127,6 @@ export default function FullScreen() {
     };
   }, []);
 
-  // Speak the title when the page changes
-  /*useEffect(() => {
-
-    if (isVoiceOverActive) {
-      Speech.speak(data.title, {
-        language: language,
-        rate: 0.9,
-      });
-    }
-  }, [screenIndex]);
-*/
   const togglePlay = () => setIsPlaying(!isPlaying);
 
   const onContinue = () => {
@@ -143,13 +163,12 @@ export default function FullScreen() {
   );
 
   return (
-    <SafeAreaView 
+    <SafeAreaView
       style={[styles.page, { backgroundColor: themeColors.background }]}
-      accessible={false} // Avoid blocking interactions
+      accessible={false}
     >
       <Stack.Screen options={{ headerShown: false }} />
 
-      {/* Page indicator with Previous & Next buttons far left & right */}
       <View style={styles.stepIndicatorContainer}>
         <Pressable
           onPress={onBack}
@@ -191,7 +210,7 @@ export default function FullScreen() {
           >
             {data.title}
           </Animated.Text>
-          
+
           <ScrollView style={styles.scrollView} contentContainerStyle={{ flexGrow: 1 }}>
             <HighlightSpeech
               text={data.description}
@@ -204,7 +223,6 @@ export default function FullScreen() {
             />
           </ScrollView>
 
-          {/* Keep your original LinearGradient footer with "Back" & Play button */}
           <LinearGradient
             colors={[themeColors.background, Colors.tLightBlue2]}
             start={{ x: 0, y: 0 }}
@@ -212,21 +230,11 @@ export default function FullScreen() {
             style={styles.footer}
           >
             <View style={styles.buttonsRow}>
-              {/* Back to previous screen */}
-              <Pressable
-                onPress={endOnpaging}
-                accessibilityRole="button"
-                accessibilityLabel={i18n("end_onpaging_accessibility_label")}
-              >
+              <Pressable onPress={endOnpaging} accessibilityRole="button">
                 <MaterialCommunityIcons name="message-arrow-left-outline" size={48} color={Colors.lightBlue} />
               </Pressable>
 
-              {/* Play/Pause button */}
-              <Pressable
-                onPress={togglePlay}
-                accessibilityRole="button"
-                accessibilityLabel={isPlaying ? i18n("stop_playback") : i18n("start_playback")}
-              >
+              <Pressable onPress={togglePlay} accessibilityRole="button">
                 {isPlaying ? (
                   <FontAwesome5 name="stop-circle" size={48} color={Colors.lightBlue} />
                 ) : (

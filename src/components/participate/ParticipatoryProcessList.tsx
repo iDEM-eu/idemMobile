@@ -327,7 +327,7 @@ const detectLanguage = (text) => {
 
 const ParticipatoryProcessList = () => {
   const { processes, loading, error, getParticipatoryProcesses } = useDecidimData();
-  const { simplify } = useLanguageService();
+  const { simplify,translateText } = useLanguageService();
   const { speak, stop, isSpeaking } = useSpeech(); // Use SpeechProvider
   const locale = 'ca';
   const router = useRouter();
@@ -340,7 +340,7 @@ const ParticipatoryProcessList = () => {
   const [isTranslating, setIsTranslating] = useState(false);
   const [isSimplifying, setIsSimplifying] = useState(false);
   const [currentLanguage, setCurrentLanguage] = useState("en");
-
+  const [lastActionItems, setLastActionItems] = useState({});
   useEffect(() => {
     getParticipatoryProcesses(locale);
   }, []);
@@ -410,15 +410,16 @@ const ParticipatoryProcessList = () => {
     const languageMapping = {
       'cat': 'ca',
       'spa': 'es',
-      'eng': 'en'
+      'eng': 'en',
+      'fra': 'ca'
     };
-
-    const detectedLangTitle = languageMapping[langCodeTitle] || 'en';
-    const detectedLangDescription = languageMapping[langCodeDescription] || 'en';
+    console.log(langCodeTitle + ' ' + language);
+    const detectedLangTitle = languageMapping[langCodeTitle] || language;
+    const detectedLangDescription = languageMapping[langCodeDescription] || language;
 
     try {
-      const translatedTitle = await translateText(title, detectedLangTitle);
-      const translatedDescription = await translateText(description, detectedLangDescription);
+      const translatedTitle = await translateText(title, detectedLangTitle,language);
+      const translatedDescription = await translateText(description, detectedLangDescription,language);
 
       setTranslatedItems((prev) => ({
         ...prev,
@@ -427,6 +428,11 @@ const ParticipatoryProcessList = () => {
           translatedDescription
         }
       }));
+              // 🔄 Track last action as translation
+              setLastActionItems((prev) => ({
+                ...prev,
+                [id]: "translate"
+              }));
     } catch (error) {
     } finally {
       setIsTranslating(false);
@@ -464,19 +470,35 @@ const ParticipatoryProcessList = () => {
         language: detectedLangDescription,
       }
     }));
+          // 🔄 Track last action as simplification
+          setLastActionItems((prev) => ({
+            ...prev,
+            [id]: "simplify"
+          }));
   };
+  //getParticipatoryProcessComponents(id)
   const renderItem = ({ item }) => {
     const translatedItem = translatedItems[item.id] || {};
     const simplifiedItem = simplifiedItems[item.id] || {};
-    const title = simplifiedItem.simplifiedTitle || translatedItem.translatedTitle || item.translatedTitle;
-    const description = simplifiedItem.simplifiedDescription || translatedItem.translatedDescription || item.translatedShortDescription.replace(/<\/?[^>]+(>|$)/g, "");
+    const lastAction = lastActionItems[item.id];
+    let title = simplifiedItem.simplifiedTitle || translatedItem.translatedTitle || item.translatedTitle;
+    let description = simplifiedItem.simplifiedDescription || translatedItem.translatedDescription || item.translatedShortDescription.replace(/<\/?[^>]+(>|$)/g, "");
 
-    const detectedLangDescription = simplifiedItem.language || detectLanguage(description);
+    let detectedLangDescription = simplifiedItem.language || detectLanguage(description);
    // console.log(detectedLangDescription);
-    const language = languages.find(lang => lang.id === detectedLangDescription);
+    let language = languages.find(lang => lang.id === detectedLangDescription);
+   // console.log('************** ' + title);
 
-
-
+    if (lastAction === "simplify" && simplifiedItem) {
+      description = simplifiedItem.simplifiedDescription;
+      //title =simplifiedItem.simplifiedTitle;
+    } else if (lastAction === "translate" && translatedItem) {
+      description = translatedItem.translatedDescription;
+      title =translatedItem.translatedTitle;
+       detectedLangDescription =  detectLanguage(description);
+      // console.log(detectedLangDescription);
+        language = languages.find(lang => lang.id === detectedLangDescription);
+    }
     return (
       <TouchableOpacity onPress={() => handlePressNav(item)}>
           <View style={[styles.itemContainer,{backgroundColor:themeColors.card}]}>

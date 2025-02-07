@@ -131,7 +131,7 @@ export const useLanguageService = () => {
     return languageMapping[langCode] || "und";
   };
 
-  const translateText = async (text, fromLang, toLang) => {
+  /*const translateText = async (text, fromLang, toLang) => {
     const removeHtmlTags = (text) => text.replace(/<\/?[^>]+(>|$)/g, "");
     text = removeHtmlTags(text);
 
@@ -151,13 +151,78 @@ export const useLanguageService = () => {
     );
 
     return translatedBlocks.join(" ");
+  };*/
+  const translateText = async (text, fromLang, toLang = "en") => {
+    try {
+      if (!text || !fromLang) {
+        console.error("❌ Missing required parameters: text or fromLang.");
+        return text; // Return original text if input is missing
+      }
+  
+      // **Skip translation if source and target languages are the same**
+      if (fromLang === toLang) {
+        console.log(`⚡ Skipping translation: ${fromLang} to ${toLang} is unnecessary.`);
+        return text;
+      }
+  
+      console.log(`🌍 Translating from ${fromLang} to ${toLang}`);
+  
+      // Function to remove HTML tags
+      const removeHtmlTags = (text) => text.replace(/<\/?[^>]+(>|$)/g, "");
+      text = removeHtmlTags(text);
+  
+      // Split text into chunks if too long
+      const blockSize = 500;
+      const textBlocks = [];
+      for (let i = 0; i < text.length; i += blockSize) {
+        textBlocks.push(text.substring(i, i + blockSize));
+      }
+  
+      // Perform parallel translation requests
+      const translatedBlocks = await Promise.all(
+        textBlocks.map(async (block) => {
+          try {
+            const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(block)}&langpair=${fromLang}|${toLang}`;
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+  
+            if (data.responseData && data.responseData.translatedText) {
+              return data.responseData.translatedText;
+            } else {
+              console.warn("⚠️ Translation API returned an unexpected response:", data);
+              return block; // Fallback to original text if translation fails
+            }
+          } catch (error) {
+            console.error("❌ Translation error:", error);
+            return block; // Return original text on failure
+          }
+        })
+      );
+  
+      const translatedText = translatedBlocks.join(" ");
+      console.log(`✅ Translated Text: ${translatedText}`);
+      return translatedText;
+    } catch (error) {
+      console.error("❌ Error in translateText:", error);
+      return text; // Return original text if error occurs
+    }
   };
-  const handleTranslate = async (id, title, body, setTranslatedItems) => {
+  
+  
+  const handleTranslate = async (id, title, body, setTranslatedItems, targetLanguage = "en") => {
     setIsTranslating(true);
     try {
-      const { detectedLang: detectedLangTitle, translatedText: translatedTitle } = await translate(title);
-      const { detectedLang: detectedLangBody, translatedText: translatedBody } = await translate(body);
-
+      // Detect the language of both title and body
+      const detectedLangTitle = detectLanguage(title);
+      const detectedLangBody = detectLanguage(body);
+  
+      console.log(`🔍 Detected title language: ${detectedLangTitle}`);
+      console.log(`🔍 Detected body language: ${detectedLangBody}`);
+  
+      // Translate title and body while passing the detected language and target language
+      const translatedTitle = await translateText(title, detectedLangTitle, targetLanguage);
+      const translatedBody = await translateText(body, detectedLangBody, targetLanguage);
+  
       setTranslatedItems((prev) => ({
         ...prev,
         [id]: {
@@ -165,12 +230,15 @@ export const useLanguageService = () => {
           translatedBody,
         },
       }));
+  
+      console.log("✅ Translation complete!");
     } catch (error) {
-      console.error("Translation failed:", error);
+      console.error("❌ Translation failed:", error);
     } finally {
       setIsTranslating(false);
     }
   };
+  
 
   const handleSimplify = async (id, level, description, setSimplifiedItems) => {
     setIsSimplifying(true);

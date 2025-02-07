@@ -3,6 +3,8 @@ import DocumentPicker from "react-native-document-picker";
 import * as FileSystem from "expo-file-system";
 import ViewShot from "react-native-view-shot";
 import TextRecognition from "@react-native-ml-kit/text-recognition";
+import { Alert } from "react-native";
+
 
 export const usePdfParser = () => {
   const [pdfPath, setPdfPath] = useState<string | null>(null);
@@ -13,7 +15,9 @@ export const usePdfParser = () => {
   const viewShotRef = useRef<ViewShot>(null);
   const processingCompleted = useRef<boolean>(false);
   const fileDeleted = useRef<boolean>(false);
-  const PAGE_LIMIT = 10;
+  const PAGE_LIMIT = 20;
+  const alertShown = useRef(false); // Ref to track whether alert has been shown
+  const extractedTextRef = useRef(""); // Store extracted text persistently
   const parsePdf = async () => {
     try {
       const result = await DocumentPicker.pick({
@@ -47,7 +51,7 @@ export const usePdfParser = () => {
     processPdfPages(numPages);
   };
 
-  const processPdfPages = async (numPages: number) => {
+ /* const processPdfPages = async (numPages: number) => {
     try {
       const pagesToProcess = Math.min(numPages, PAGE_LIMIT);
       for (let i = 1; i <= pagesToProcess; i++) {
@@ -63,8 +67,8 @@ export const usePdfParser = () => {
       processingCompleted.current = true;
       await deletePdfFile();
     }
-  };
-
+  };*/
+/*
   const captureAndRecognizeText = async () => {
     if (viewShotRef.current) {
       try {
@@ -102,7 +106,113 @@ export const usePdfParser = () => {
       console.warn("viewShotRef.current is null. Cannot capture.");
     }
   };
-  
+*/
+
+const captureAndRecognizeText = async () => {
+  if (!viewShotRef.current) {
+    console.warn("⚠️ PDF viewShotRef is null. Skipping capture.");
+    return false;
+  }
+
+  try {
+    console.log("📸 Attempting to capture view...");
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    const uri = await viewShotRef.current.capture();
+    if (!uri) {
+      console.warn("⚠️ Capture failed: URI is null.");
+      return false;
+    }
+
+    console.log("✅ Captured image URI:", uri);
+
+    const newImagePath = `${FileSystem.documentDirectory}captured_image.jpg`;
+    await FileSystem.copyAsync({ from: uri, to: newImagePath });
+
+    console.log("🔍 Running TextRecognition on:", newImagePath);
+    const result = await TextRecognition.recognize(newImagePath);
+
+    if (!result.text.trim()) {
+      console.warn("⚠️ No text recognized on this page.");
+      return false;
+    }
+
+    console.log("📜 Recognized text:", result.text);
+
+    // Append text using the ref to persist across renders
+    extractedTextRef.current += "\n" + result.text;
+
+    return true;
+  } catch (error) {
+    console.error("❌ Error capturing or recognizing text:", error);
+    return false;
+  }
+};
+
+// Update the final extracted text once processing is complete
+
+const processPdfPages = async (numPages: number) => {
+  let errorCount = 0;
+  let successfulTextCount = 0;
+
+  if (isProcessing) {
+    console.warn("⚠️ PDF processing is already running.");
+    return;
+  }
+
+  setIsProcessing(true);
+  extractedTextRef.current = ""; // Reset stored text before processing
+
+  try {
+    const pagesToProcess = Math.min(numPages, PAGE_LIMIT);
+
+    if (!pdfPath) {
+      console.warn("⚠️ PDF file is missing, skipping processing.");
+      Alert.alert("Parsing Error", "The selected PDF file is missing or cannot be loaded.");
+      return;
+    }
+
+    for (let i = 1; i <= pagesToProcess; i++) {
+      setCurrentPage(i);
+      console.log(`Processing page ${i}...`);
+
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      const textRecognized = await captureAndRecognizeText();
+      if (!textRecognized) {
+        errorCount++;
+      } else {
+        successfulTextCount++;
+      }
+    }
+  } catch (error) {
+    console.error("❌ Error processing PDF pages:", error);
+    Alert.alert("Processing Error", "An error occurred while processing the PDF pages.");
+  } finally {
+    console.log("🗑️ Cleaning up PDF...");
+    setIsProcessing(false);
+    processingCompleted.current = true;
+
+    setTimeout(async () => {
+      // ✅ Only update the state once after all pages are processed
+      setExtractedText(extractedTextRef.current);
+
+      if (successfulTextCount === 0) {
+        Alert.alert("No Text Found", "No text was recognized in the document. Try another PDF or check the document quality.");
+      } else if (errorCount > 0) {
+        Alert.alert(
+          "Parsing Issues",
+          `There ${errorCount === 1 ? "was an issue parsing 1 page" : `were issues parsing ${errorCount} pages`}. Some text may not have been recognized.`
+        );
+      }
+      
+
+      await deletePdfFile();
+    }, 2500);
+  }
+};
+
+
 
   const deletePdfFile = async () => {
     if (pdfPath && processingCompleted.current && !fileDeleted.current) {

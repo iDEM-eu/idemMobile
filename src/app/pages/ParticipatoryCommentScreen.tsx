@@ -54,7 +54,7 @@ const ParticipatoryCommentScreen = () => {
   const scrollToEndRef = useRef(false);
   const [currentPosition, setCurrentPosition] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
-
+  const [lastActionItems, setLastActionItems] = useState({});
   const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
   const [a1Score, seta1Score] = useState(0);
   const [a2Score, seta2Score] = useState(0);
@@ -89,7 +89,7 @@ const ParticipatoryCommentScreen = () => {
   );
   useEffect(() => {
     if (components.length > 0) {
-      console.log('Setting local components with fetched components:', components);
+     // console.log('Setting local components with fetched components:', components);
       setLocalComponents(components);
 
       // Set the proposal based on the passed id
@@ -155,7 +155,7 @@ const ParticipatoryCommentScreen = () => {
     setIsTranslating(true);
     const langCodeBody = franc(text);
     console.log("Detected language code for comment:", langCodeBody);
-
+  
     const languageMapping = {
       'cat': 'ca',
       'spa': 'es',
@@ -163,29 +163,32 @@ const ParticipatoryCommentScreen = () => {
       'fra': 'fr',
       'und': 'en'
     };
-
+  
     const detectedLang = languageMapping[langCodeBody] || 'en';
-
+  
     try {
-      console.log('Comment text:', text, 'Language:', detectedLang);
-      if(detectedLang != 'en'){  
-      const translatedText = await translateText(text, detectedLang);
-
-      console.log('Translated Comment:', translatedText);
-
-      setTranslatedItems((prev) => ({
-        ...prev,
-        [id]: {
-          translatedBody: translatedText
-        }
-      }));
-    }
+      if (detectedLang !== 'en') {  
+        const translatedText = await translateText(text, detectedLang);
+        console.log('Translated Comment:', translatedText);
+  
+        setTranslatedItems((prev) => ({
+          ...prev,
+          [id]: { translatedBody: translatedText }
+        }));
+  
+        // 🔄 Track last action as translation
+        setLastActionItems((prev) => ({
+          ...prev,
+          [id]: "translate"
+        }));
+      }
     } catch (error) {
       console.error('Translation failed:', error);
     } finally {
       setIsTranslating(false);
     }
   };
+  
 
   const handleTranslateTitleBody = async (id, title, body) => {
     setIsTranslating(true);
@@ -244,7 +247,7 @@ const ParticipatoryCommentScreen = () => {
       return;
     }*/
 
-    const languageMapping = {
+   /* const languageMapping = {
       'cat': 'ca',
       'spa': 'es',
       'eng': 'en',
@@ -252,10 +255,10 @@ const ParticipatoryCommentScreen = () => {
       'und': 'en'
     };
 
-    const language = languageMapping[detectedLanguage] || 'en';
+    const language = languageMapping[detectedLanguage] || 'en';*/
 
     try {
-      const result = await simplify(text, language, proficiency);
+      const result = await simplify(text, null, proficiency);
       return result;
     } catch (error) {
       console.error('Error simplifying text:', error);
@@ -264,18 +267,55 @@ const ParticipatoryCommentScreen = () => {
       setIsLoading(false);
     }
   };
-
-  const handleSimplify = async (id, level, text) => {
+ /* const handleSimplify = async (id, level, text) => {
     setIsSimplifying(true);
-    const simplifiedText = await simplifyText(removeHtmlTags(text), level);
-    setSimplifiedItems((prev) => ({
-      ...prev,
-      [id]: {
-        simplifiedBody: simplifiedText,
+    console.log(`🔄 Simplifying: "${text}" | Level: "${level}"`);
+  
+    try {
+      const simplifiedTextResponse = await simplifyText(removeHtmlTags(text), level);
+  
+      if (simplifiedTextResponse && simplifiedTextResponse.content) {
+        console.log(`✅ Simplified Response:`, simplifiedTextResponse);
+  
+        // 🛠 Force state update with a new object reference
+        setSimplifiedItems(prev => {
+          const updated = { ...prev, [id]: { simplifiedBody: simplifiedTextResponse.content } };
+          console.log("✅ Updated Simplified Items:", updated);
+          return updated;
+        });
+  
+      } else {
+        console.warn("❌ Simplification failed or returned undefined");
       }
-    }));
+    } catch (error) {
+      console.error("⚠️ Error during simplification:", error);
+    }
+  
     setIsSimplifying(false);
+  };*/
+  const handleSimplify = async (id, level, description) => {
+    const simplifiedTextResponse = await simplifyText(removeHtmlTags(description), level);
+  
+    if (simplifiedTextResponse) {
+      console.log(`✅ Simplified Response:`, simplifiedTextResponse);
+  
+      setSimplifiedItems((prev) => ({
+        ...prev,
+        [id]: { simplifiedDescription: simplifiedTextResponse
+         }
+      }));
+  
+      // 🔄 Track last action as simplification
+      setLastActionItems((prev) => ({
+        ...prev,
+        [id]: "simplify"
+      }));
+    }
   };
+  
+  
+  
+  
 /*
   const handleSpeechDone = () => {
     setIsPlaying(false);
@@ -308,7 +348,8 @@ const ParticipatoryCommentScreen = () => {
 const handlePlayStop = (textToSpeak, description) => {
     // Detect language based on the description
     const detectedLang = detectLanguage(description);
-    
+    console.log(textToSpeak);
+    console.log(description);
     // Log detected language
     console.log("🎤 Detected Language:", detectedLang);
   
@@ -358,15 +399,31 @@ const handlePlayStop = (textToSpeak, description) => {
     };
     return languageMapping[langCode] || 'und';
   };
-
   const renderComment = ({ item }) => {
     const translatedText = translatedItems[item.id]?.translatedBody;
-    const simplifiedText = simplifiedItems[item.id]?.simplifiedBody;
-    const displayText = translatedText || simplifiedText || removeHtmlTags(item.body);
-
+    const simplifiedText = simplifiedItems[item.id]?.simplifiedDescription;
+    const lastAction = lastActionItems[item.id];
+  
+    let displayText;
+  
+    if (lastAction === "simplify" && simplifiedText) {
+      displayText = simplifiedText;
+    } else if (lastAction === "translate" && translatedText) {
+      displayText = translatedText;
+    } else {
+      displayText = removeHtmlTags(item.body);
+    }
+  
+    console.log(`📝 Rendering Comment: ${item.id}`);
+    console.log(`🔹 Original: ${item.body}`);
+    console.log(`🔸 Translated: ${translatedText}`);
+    console.log(`✅ Simplified: ${simplifiedText}`);
+    console.log(`🔄 Last Action: ${lastAction}`);
+    console.log(`🟢 Final Display: ${displayText}`);
+  
     const langCodeDescription = detectLanguage(displayText);
     const language = languages.find(lang => lang.id === langCodeDescription);
-
+  
     return (
       <View style={styles.commentContainer}>
         <View style={styles.commentHeader}>
@@ -394,7 +451,7 @@ const handlePlayStop = (textToSpeak, description) => {
           </View>
           <TouchableOpacity
             style={styles.iconButton}
-            onPress={() => handlePlayStop(`${title}. ${description}`, displayText)}
+            onPress={() => handlePlayStop(displayText, displayText)}
           >
             <MaterialIcons name={isSpeaking ? "stop-circle" : "play-circle"} size={38} color="black" />
           </TouchableOpacity>
@@ -402,6 +459,10 @@ const handlePlayStop = (textToSpeak, description) => {
       </View>
     );
   };
+  
+  
+  
+
 
   // Ensure proposal is defined before rendering its properties
   if (!proposal) {
@@ -474,23 +535,22 @@ const handlePlayStop = (textToSpeak, description) => {
           </View>
           <TouchableOpacity
             style={styles.iconButton}
-            onPress={() => handlePlayStop(`${title}. ${description}`)}
+            onPress={() => handlePlayStop(`${title}. ${description}`,description)}
           >
             <MaterialIcons
-              name={isPlaying ? "stop-circle" : "play-circle"}
+              name={isSpeaking ? "stop-circle" : "play-circle"}
               size={38}
               color="black"
             />
           </TouchableOpacity>
         </View>
       </View>
-
       <FlatList
-        data={proposal.comments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))}
-        keyExtractor={(item) => item.id}
-        renderItem={renderComment}
-        contentContainerStyle={styles.listContainer}
-      />
+  data={proposal.comments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))}
+  keyExtractor={(item) => `${item.id}-${simplifiedItems[item.id]?.simplifiedBody || ''}`}
+  renderItem={renderComment}
+  contentContainerStyle={styles.listContainer}
+/>
 
       <View style={styles.footerContainer}>
         <TouchableOpacity style={styles.publishButton} onPress={() => handlePublish(proposal)}>

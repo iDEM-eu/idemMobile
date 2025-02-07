@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useContext } from 'react';
 import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, SafeAreaView, StatusBar, Image } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import useDecidimData from '@hooks/useDecidimData';
@@ -20,7 +20,7 @@ import bannerImage from '@assets/images/bannerlogo.png';
 import { colorTheme } from "@styles/ColorTheme";
 import { participatoryItemStyles } from '@styles/ParticipatoryItemStyles';
 import { useLanguageService } from '@hooks/useLanguageService';
-
+import { LanguageContext } from "@context/LanguageContextProvider";
 const languages = [
   { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
   { id: 'es', value: 'es', label: 'Español', flag: Image.resolveAssetSource(esFlag).uri },
@@ -37,19 +37,20 @@ const ParticipatoryItemScreen = () => {
   const [selectedNode, setSelectedNode] = useState(null);
   const [translatedItems, setTranslatedItems] = useState({});
   const [simplifiedItems, setSimplifiedItems] = useState({});
+  const [lastActionItems, setLastActionItems] = useState({});
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTextToSpeak, setCurrentTextToSpeak] = useState("");
   const [newComment, setNewComment] = useState("");
   const [localComponents, setLocalComponents] = useState([]);
 
-  const { isTranslating, isSimplifying, detectLanguage, handleTranslate, handleSimplify, translate, simplify } = useLanguageService();
+  const { isTranslating, isSimplifying, detectLanguage, handleTranslate, handleSimplify, simplify } = useLanguageService();
 
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const styles = participatoryItemStyles();
-
+  const { language } = useContext(LanguageContext);
   useEffect(() => {
     if (id) {
       getParticipatoryProcessComponents(id);
@@ -142,20 +143,20 @@ const handlePlayStop = (textToSpeak, description) => {
     const commentCount = node?.comments?.length || 0;
 
     const detectedLanguage = detectLanguage(description);
-    const language = languages.find(lang => lang.id === detectedLanguage);
+    const languagefind = languages.find(lang => lang.id === detectedLanguage);
 
     return (
       <View style={[styles.itemContainer,{backgroundColor:themeColors.card}]}>
         <View style={styles.itemHeader}>
           <Text style={[styles.itemTitle,{color:themeColors.text}]}>{title}</Text>
-          {language && <Image source={{ uri: language.flag }} style={participatoryItemStyles.flagIcon} />}
+          {languagefind && <Image source={{ uri: languagefind.flag }} style={styles.flagIcon} />}
         </View>
         <Text style={[styles.itemDescription,{color:themeColors.partText}]}>{description}</Text>
 
         <View style={styles.buttonRow}>
           <TouchableOpacity
             style={styles.iconButton}
-            onPress={() => handleTranslate(node.id, title, description, setTranslatedItems)}
+            onPress={() => handleTranslate(node.id, title, description, setTranslatedItems,language)}
           >
             <MaterialIcons name="translate" size={38} color="black" />
           </TouchableOpacity>

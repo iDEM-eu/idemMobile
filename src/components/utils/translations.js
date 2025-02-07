@@ -2,6 +2,7 @@ export default {
   en: {
      submit: "Submit",
     cancel: "Cancel",
+    tool_screen_accessibility_label: "Screen to particapte in the democratic process",
     next_step: "Move on to next simplifcation page",
     previous_step:"Move back to previous simplifcation page",
     full_screen_accessibility_label:"Allow the user to playback the different simplications performed in full screen",
@@ -130,6 +131,7 @@ export default {
     grant_info: "The iDEM project is funded under Grant Agreement. No. 101132431 © iDEM Consortium, 2024",
   },
   es: {
+    tool_screen_accessibility_label: "Pantalla para participar en el proceso democrático",
     next_step: "Pasar a la siguiente página de simplificación",
     previous_step:"Volver a la página de simplificación anterior",
     full_screen_accessibility_label:"Permitir al usuario reproducir las diferentes simplificaciones realizadas en pantalla completa",
@@ -259,6 +261,7 @@ export default {
     grant_info: "El proyecto iDEM está financiado por el Acuerdo de Subvención No. 101132431 © iDEM Consortium, 2024",
   },
   ca: {
+    tool_screen_accessibility_label: "Pantalla per participar en el procés democràtic",
     next_step: "Anar a la següent pàgina de simplificació",
     previous_step:"Tornar a la pàgina de simplificació anterior",
     full_screen_accessibility_label:"Permetre a l'usuari reproduir les diferents simplificacions realitzades a pantalla completa Permitir",
@@ -388,6 +391,7 @@ export default {
     grant_info: "El projecte iDEM està finançat per l'Acord de Subvenció No. 101132431 © iDEM Consortium, 2024",
   },
   it: {
+    tool_screen_accessibility_label: "Schermata per partecipare al processo democratico",
     next_step: "Passa alla pagina successiva di semplificazione",
     previous_step:"Torna alla pagina precedente di semplificazione",
     full_screen_accessibility_label:"Consentire all'utente di riprodurre le diverse semplificazioni eseguite a schermo intero",
@@ -517,6 +521,7 @@ export default {
     grant_info: "Il progetto iDEM è finanziato dall'Accordo di Sovvenzione n. 101132431 © iDEM Consortium, 2024",
   },
   de: {
+    tool_screen_accessibility_label: "Bildschirm zur Teilnahme am demokratischen Prozess",
     next_step: "Zur nächsten Vereinfachungsseite wechseln",
     previous_step:"Zur vorherigen Vereinfachungsseite zurückkehren",
     full_screen_accessibility_label:"Dem Benutzer erlauben, die verschiedenen durchgeführten Vereinfachungen im Vollbildmodus abzuspielen",

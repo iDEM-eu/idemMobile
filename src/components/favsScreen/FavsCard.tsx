@@ -18,6 +18,7 @@ import Divider from "@components/favsScreen/Divider";
 import Colors from "@styles/Colors";
 import { favsCardStyles, swipeableStyles } from "@styles/FavsStyles";
 import { colorTheme } from "@styles/ColorTheme";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 interface FavsCardProps {
   fav: Starred;
   index: number;
@@ -50,10 +51,9 @@ const FavsCard = ({ fav, index }: FavsCardProps) => {
 
   const navigation = useNavigation<any>();
 
-  const handlePressNav = (item: Starred) => {
-    navigation.navigate("pages/FullScreen", {
-      simplifyObject: JSON.stringify(item),
-    });
+  const handlePressNav = async(item: Starred) => {
+    await AsyncStorage.setItem("simplifyObject", JSON.stringify(item));
+    navigation.navigate("pages/FullScreen");
   };
 
   return (
