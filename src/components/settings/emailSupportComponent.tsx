@@ -11,8 +11,8 @@ import FeatherIcon from "@expo/vector-icons/Feather";
 import Colors from "@styles/Colors";
 import { settingsStyles } from "@/app/styles/SettingsStyles";
 import { colorTheme } from "@styles/ColorTheme";
-const idemSupport = "contact@idemSupport.ie"; // Example email direction
-const idemBugReport = "contact@idemBugReport.ie"; // Example email direction
+const idemSupport = "info@mac.ie"; // Example email direction
+const idemBugReport = "info@mac.ie"; // Example email direction
 
 const EmailSupport = ({
   isBugReport,

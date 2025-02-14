@@ -282,7 +282,7 @@ const styles = subsciptionStyles();
 
 export default ParticipatoryProcessList;*/
 import React, { useContext, useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Image, AccessibilityInfo } from 'react-native';
 import { useNavigation, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import a1Image from '@assets/iconLanguages/a1.png';
@@ -483,75 +483,106 @@ const ParticipatoryProcessList = () => {
     const lastAction = lastActionItems[item.id];
     let title = simplifiedItem.simplifiedTitle || translatedItem.translatedTitle || item.translatedTitle;
     let description = simplifiedItem.simplifiedDescription || translatedItem.translatedDescription || item.translatedShortDescription.replace(/<\/?[^>]+(>|$)/g, "");
-
+  
     let detectedLangDescription = simplifiedItem.language || detectLanguage(description);
-   // console.log(detectedLangDescription);
     let language = languages.find(lang => lang.id === detectedLangDescription);
-   // console.log('************** ' + title);
-
+  
     if (lastAction === "simplify" && simplifiedItem) {
       description = simplifiedItem.simplifiedDescription;
-      //title =simplifiedItem.simplifiedTitle;
     } else if (lastAction === "translate" && translatedItem) {
       description = translatedItem.translatedDescription;
-      title =translatedItem.translatedTitle;
-       detectedLangDescription =  detectLanguage(description);
-      // console.log(detectedLangDescription);
-        language = languages.find(lang => lang.id === detectedLangDescription);
+      title = translatedItem.translatedTitle;
+      detectedLangDescription = detectLanguage(description);
+      language = languages.find(lang => lang.id === detectedLangDescription);
     }
+  
     return (
-      <TouchableOpacity onPress={() => handlePressNav(item)}>
-          <View style={[styles.itemContainer,{backgroundColor:themeColors.card}]}>
-          <View style={styles.itemHeader}>
-            <Text  style={[styles.itemTitle,{color:themeColors.text}]}>{title}</Text>
-            {language && <Image source={{ uri: language.flag }} style={styles.flagIcon} />}
-          </View>
-          <Text style={styles.daysToGo}>
-            {item.daysToGo} {i18n('days_to_participate')}
-          </Text>
-          <Text style={[styles.itemDescription,{color:themeColors.text}]}>{description}</Text>
-          <View style={styles.buttonRow}>
-            <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslate(item.id, item.translatedTitle, item.translatedShortDescription)}>
-              <MaterialIcons name="translate" size={38} color="black" />
-            </TouchableOpacity>
-            <View style={styles.buttonGroup}>
-              <CustomButtonComponent
-                iconUri={b1ImageUri}
-                onPress={() => handleSimplify(item.id, 'b1', description)}
-              />
-              <CustomButtonComponent
-                iconUri={a2ImageUri}
-                onPress={() => handleSimplify(item.id, 'a2', description)}
-              />
-              <CustomButtonComponent
-                iconUri={a1ImageUri}
-                onPress={() => handleSimplify(item.id, 'a1', description)}
-              />
+      <>
+        {/* ✅ Main TouchableOpacity for Navigation */}
+        <TouchableOpacity 
+          onPress={() => handlePressNav(item)}  
+          accessibilityRole="button"
+          accessibilityLabel={`${title}.`}
+          accessibilityHint={i18n("participation_hint")}
+          accessible={true} 
+        >
+          <View style={[styles.itemContainer, { backgroundColor: themeColors.card }]}>
+            <View style={styles.itemHeader}>
+              <Text style={[styles.itemTitle, { color: themeColors.text }]}>{title}</Text>
+              {language && <Image source={{ uri: language.flag }} style={styles.flagIcon} />}
             </View>
-          {/* Pass detected language */}
+            <Text style={styles.daysToGo}>
+              {item.daysToGo} {i18n('days_to_participate')}
+            </Text>
+            <Text style={[styles.itemDescription, { color: themeColors.text }]} accessible={false}>{description}</Text>
+          </View>
+        </TouchableOpacity>
+  
+        {/* ✅ Button Row Looks Attached But is Separate for VoiceOver */}
+        <View style={[styles.buttonRow, { backgroundColor: themeColors.card }]}>
+          <TouchableOpacity 
+            style={styles.iconButton} 
+            onPress={() => handleTranslate(item.id, item.translatedTitle, item.translatedShortDescription)}
+            accessibilityRole="button" 
+            accessible={true}
+            accessibilityLabel={i18n("translate_text")}
+          >
+            <MaterialIcons name="translate" size={38} color="black" />
+          </TouchableOpacity>
+          <View style={styles.buttonGroup}>
+            <CustomButtonComponent
+              iconUri={b1ImageUri}
+              onPress={() => handleSimplify(item.id, 'b1', description)}
+              accessibilityLabel={i18n("b1button")}
+            />
+            <CustomButtonComponent
+              iconUri={a2ImageUri}
+              onPress={() => handleSimplify(item.id, 'a2', description)}
+              accessibilityLabel={i18n("a2button")}
+            />
+            <CustomButtonComponent
+              iconUri={a1ImageUri}
+              onPress={() => handleSimplify(item.id, 'a1', description)}
+              accessibilityLabel={i18n("a1button")}
+            />
+          </View>
           <TouchableOpacity
             style={styles.iconButton}
             onPress={() => handlePlayStop(`${title}. ${description}`, description)}
+            accessibilityRole="button"
+            accessibilityLabel={i18n("start_playback")}
           >
             <MaterialIcons name={isSpeaking ? "stop-circle" : "play-circle"} size={38} color="black" />
           </TouchableOpacity>
-          </View>
         </View>
-      </TouchableOpacity>
+      </>
     );
   };
   
+  
+  
+  
 
   return (
-    <View style={{ flex: 1 }}>
-      <FlatList data={sortedProcesses} keyExtractor={(item) => item.id} renderItem={renderItem} contentContainerStyle={styles.listContainer} />
+    <View style={{ flex: 1 }} // ❌ Remove `accessible={true}`
+      accessibilityLabel={i18n("paticipationlist")}
+      accessibilityLiveRegion="polite"
+    >
+      <FlatList
+        data={sortedProcesses}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        contentContainerStyle={styles.listContainer}
+        accessible={false} // ✅ Ensures each item is treated separately
+      />
+      
       {(loading || isSimplifying || isTranslating) && (
-        <View style={styles.activityIndicatorOverlay}>
+        <View style={styles.activityIndicatorOverlay} accessible={false}>
           <ActivityIndicator size="large" color="#48cee1" />
         </View>
       )}
     </View>
-  );
+  );  
 };
 
 const styles = subsciptionStyles();

@@ -4,17 +4,17 @@ import {
   Text,
   Image,
   StyleSheet,
-  TouchableHighlight,
-  AccessibilityProps,
   TouchableOpacity,
+  AccessibilityProps,
 } from "react-native";
 
 interface CustomButtonProps extends AccessibilityProps {
   iconUri: string;
   onPress: () => void;
-  onLongPress?: () => void; // <-- Added this property
+  onLongPress?: () => void;
   shadowColor?: string;
-  opacity?: number; // <-- Add this line
+  opacity?: number;
+  disabled?: boolean; // ✅ Allow disabling
 }
 
 const CustomButtonComponent: React.FC<CustomButtonProps> = ({
@@ -22,22 +22,24 @@ const CustomButtonComponent: React.FC<CustomButtonProps> = ({
   onPress,
   onLongPress,
   shadowColor = "#000",
-  accessibilityLabel, // Add this prop
-  accessibilityRole = "button", // Default role for buttons
-  opacity = 1.0 // <-- Default opacity to fully visible (1.0)
+  accessibilityLabel,
+  accessibilityRole = "button",
+  opacity = 1.0,
+  disabled = false, // ✅ Default is false (button is enabled)
 }) => {
   return (
     <TouchableOpacity
-      style={[styles.buttonContainer]} // Apply shadowColor dynamically
-      onPress={onPress}
-      onLongPress={onLongPress}
-      activeOpacity={0.4}
-      accessibilityLabel={accessibilityLabel} // Set accessibilityLabel
-      accessibilityRole={accessibilityRole} // Set accessibilityRole
+      style={[styles.buttonContainer, disabled && styles.disabledButton]} // ✅ Apply disabled style
+      onPress={disabled ? undefined : onPress} // ✅ Ignore press when disabled
+      onLongPress={disabled ? undefined : onLongPress} // ✅ Ignore long press when disabled
+      activeOpacity={disabled ? 1.0 : 0.4} // ✅ Disable touch feedback if disabled
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole}
+      accessibilityState={{ disabled }} // ✅ Announce disabled state for screen readers
     >
       <View style={styles.shadowContainer}>
         <View style={styles.contentContainer}>
-          <Image source={{ uri: iconUri }} style={[styles.iconStyle, { opacity }]} />
+          <Image source={{ uri: iconUri }} style={[styles.iconStyle, { opacity: disabled ? 0.5 : opacity }]} />
         </View>
       </View>
     </TouchableOpacity>
@@ -49,7 +51,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     width: 60,
-    height: 60
+    height: 60,
+  },
+  disabledButton: {
+    opacity: 0.5, // ✅ Reduce opacity to indicate it's disabled
   },
   shadowContainer: {
     alignItems: "center",

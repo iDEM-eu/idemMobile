@@ -126,6 +126,7 @@ export const useLanguageService = () => {
       spa: "es",
       eng: "en",
       fra: "fr",
+      ita: "it",
       und: "en",
     };
     return languageMapping[langCode] || "und";
@@ -182,12 +183,21 @@ export const useLanguageService = () => {
       const translatedBlocks = await Promise.all(
         textBlocks.map(async (block) => {
           try {
-            const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(block)}&langpair=${fromLang}|${toLang}`;
+            const apiUrl = `https://api.mymemory.translated.net/get?q=${block}&langpair=${fromLang}|${toLang}`;
             const response = await fetch(apiUrl);
             const data = await response.json();
   
             if (data.responseData && data.responseData.translatedText) {
-              return data.responseData.translatedText;
+              let translatedText = data.responseData.translatedText;
+  
+              // ✅ Safe decoding: Only decode if it's properly encoded
+              try {
+                translatedText = decodeURIComponent(translatedText);
+              } catch (decodeError) {
+                console.warn("⚠️ Decode failed, returning original translation:", decodeError);
+              }
+  
+              return translatedText;
             } else {
               console.warn("⚠️ Translation API returned an unexpected response:", data);
               return block; // Fallback to original text if translation fails
@@ -199,14 +209,16 @@ export const useLanguageService = () => {
         })
       );
   
-      const translatedText = translatedBlocks.join(" ");
-      console.log(`✅ Translated Text: ${translatedText}`);
+      const translatedText = removeHtmlTags(translatedBlocks.join(" "));
+      console.log(`✅ >>> Translated Text: ${translatedText}`);
       return translatedText;
     } catch (error) {
       console.error("❌ Error in translateText:", error);
       return text; // Return original text if error occurs
     }
   };
+  
+
   
   
   const handleTranslate = async (id, title, body, setTranslatedItems, targetLanguage = "en") => {
@@ -267,18 +279,19 @@ export const useLanguageService = () => {
 const simplify = async (text, language = null, proficiency) => {
   try {
     let detectedLanguage = language || detectLanguage(text);
-    let iscatan =false;
+    let translatetrue =false;
+    console.log('detected ' + detectedLanguage);
     // If text is in Catalan, translate to English first
-    if (detectedLanguage === "ca") {
-      console.log("Translating from Catalan to English before simplification...");
+    if ((detectedLanguage === "ca")|| (detectedLanguage === "it")) {
+      console.log("Translating from " + detectedLanguage + " to English before simplification...");
       console.log(text);
-      text = await translateText(text, "ca", "en");
-      detectedLanguage = "en"; // Force English for Capito
-      iscatan = true;
+      text = await translateText(text, detectedLanguage, "en");
+     // detectedLanguage = "en"; // Force English for Capito
+      translatetrue = true;
     }
 
     // Call Capito API
-    const response = await capitoSimplify(text, detectedLanguage, proficiency);
+    const response = await capitoSimplify(text, translatetrue ==true ? 'en' : detectedLanguage, proficiency);
 
     // Ensure response has valid data
     if (!response || !response.content) {
@@ -289,9 +302,9 @@ const simplify = async (text, language = null, proficiency) => {
     let simplifiedText = response.content;
    // console.log(detectedLanguage + ' !!!!!!!!!!');
     // If original text was Catalan, translate back to Catalan
-    if (iscatan) {
-      console.log("Translating back from English to Catalan...");
-      simplifiedText = await translateText(simplifiedText, "en", "ca");
+    if (translatetrue) {
+      console.log("Translating back from English to " + detectedLanguage);
+      simplifiedText = await translateText(simplifiedText, "en", detectedLanguage);
       console.log(simplifiedText);
     }
 

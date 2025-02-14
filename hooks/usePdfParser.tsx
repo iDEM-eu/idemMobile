@@ -44,11 +44,23 @@ export const usePdfParser = () => {
     }
   };
   
-
+/*
   const onPdfLoadComplete = (numPages: number) => {
     console.log(`PDF loaded with ${numPages} pages.`);
     setNumberOfPages(numPages);
     processPdfPages(numPages);
+  };*/
+  const onPdfLoadComplete = (numPages: number) => {
+    console.log(`PDF loaded with ${numPages} pages.`);
+  
+    try {
+      setNumberOfPages(numPages);
+      setTimeout(() => {
+        processPdfPages(numPages); // ⏳ Give the UI some time before starting processing
+      }, 1000);
+    } catch (error) {
+      console.error('Error processing PDF pages:', error);
+    }
   };
 
  /* const processPdfPages = async (numPages: number) => {

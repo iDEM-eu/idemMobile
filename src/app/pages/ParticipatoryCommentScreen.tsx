@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useCallback, useContext } from 'react';
 import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, TextInput, Image, SafeAreaView, StatusBar, Dimensions, KeyboardAvoidingView, Pressable, Platform, Keyboard, Alert } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import Modal from 'react-native-modal';
@@ -27,12 +27,13 @@ import useDecidimData from '@hooks/useDecidimData';
 import { subsciptionStyles } from '../styles/SubscriptionStyles';
 import Colors from "@styles/Colors";
 import { colorTheme } from "@styles/ColorTheme";
-
+import { I18nContext } from "@app/_layout";
 const ParticipatoryCommentScreen = () => {
   const styles = participatoryCommentStyles();
   const themeStyles = subsciptionStyles();
   const themeColors = colorTheme();
   const navigation = useNavigation();
+   const { i18n } = useContext(I18nContext) || {} as I18nType; // Multilingual integration
   const { id, itemId } = useLocalSearchParams();
   const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
   const { simplify, calculateTtlScore } = useLanguageService();
@@ -294,8 +295,9 @@ const ParticipatoryCommentScreen = () => {
     setIsSimplifying(false);
   };*/
   const handleSimplify = async (id, level, description) => {
+    setIsSimplifying(true);
     const simplifiedTextResponse = await simplifyText(removeHtmlTags(description), level);
-  
+
     if (simplifiedTextResponse) {
       console.log(`✅ Simplified Response:`, simplifiedTextResponse);
   
@@ -311,6 +313,7 @@ const ParticipatoryCommentScreen = () => {
         [id]: "simplify"
       }));
     }
+    setIsSimplifying(false);
   };
   
   
@@ -432,26 +435,29 @@ const handlePlayStop = (textToSpeak, description) => {
         </View>
         <Text style={styles.commentDate}>Created Date: {new Date(item.createdAt).toLocaleDateString()}</Text>
         <View style={styles.buttonRow}>
-          <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslateComment(item.id, item.body)}>
+          <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslateComment(item.id, item.body)} accessibilityRole="button" accessibilityLabel={i18n("translate_text")}>
             <MaterialIcons name="translate" size={30} color="black" />
           </TouchableOpacity>
           <View style={styles.buttonGroup}>
             <CustomButtonComponent
               iconUri={b1ImageUri}
               onPress={() => handleSimplify(item.id, 'b1', displayText)}
+              accessibilityLabel={i18n("b1button")}
             />
             <CustomButtonComponent
               iconUri={a2ImageUri}
               onPress={() => handleSimplify(item.id, 'a2', displayText)}
+              accessibilityLabel={i18n("a2button")}
             />
             <CustomButtonComponent
               iconUri={a1ImageUri}
               onPress={() => handleSimplify(item.id, 'a1', displayText)}
+              accessibilityLabel={i18n("a1button")}
             />
           </View>
           <TouchableOpacity
-            style={styles.iconButton}
-            onPress={() => handlePlayStop(displayText, displayText)}
+            style={styles.iconButton} accessibilityLabel={i18n("start_playback")}
+            onPress={() => handlePlayStop(displayText, displayText)} 
           >
             <MaterialIcons name={isSpeaking ? "stop-circle" : "play-circle"} size={38} color="black" />
           </TouchableOpacity>
@@ -473,7 +479,7 @@ const handlePlayStop = (textToSpeak, description) => {
       <View style={[styles.header,{backgroundColor:themeColors.background}]}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
-          style={styles.backButton}
+          style={styles.backButton} accessibilityRole="button" accessibilityLabel={i18n("back")}
         >
           <FeatherIcon name="chevron-left" size={36} color="#000" />
         </TouchableOpacity>
@@ -516,25 +522,28 @@ const handlePlayStop = (textToSpeak, description) => {
         </View>
         <Text style={styles.description}>{description}</Text>
         <View style={styles.buttonRow}>
-          <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslateTitleBody(proposal.id, title, description)}>
+          <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslateTitleBody(proposal.id, title, description)}  accessibilityRole="button" accessibilityLabel={i18n("translate_text")}>
             <MaterialIcons name="translate" size={38} color="black" />
           </TouchableOpacity>
           <View style={styles.buttonGroup}>
             <CustomButtonComponent
               iconUri={b1ImageUri}
               onPress={() => handleSimplify(proposal.id, 'b1', description)}
+              accessibilityLabel={i18n("b1button")}
             />
             <CustomButtonComponent
               iconUri={a2ImageUri}
               onPress={() => handleSimplify(proposal.id, 'a2', description)}
+              accessibilityLabel={i18n("a2button")}
             />
             <CustomButtonComponent
               iconUri={a1ImageUri}
               onPress={() => handleSimplify(proposal.id, 'a1', description)}
+              accessibilityLabel={i18n("a1button")}
             />
           </View>
           <TouchableOpacity
-            style={styles.iconButton}
+            style={styles.iconButton} accessibilityLabel={i18n("start_playback")}
             onPress={() => handlePlayStop(`${title}. ${description}`,description)}
           >
             <MaterialIcons
@@ -551,18 +560,18 @@ const handlePlayStop = (textToSpeak, description) => {
   renderItem={renderComment}
   contentContainerStyle={styles.listContainer}
 />
-
-      <View style={styles.footerContainer}>
-        <TouchableOpacity style={styles.publishButton} onPress={() => handlePublish(proposal)}>
-          <Text style={styles.publishButtonText}>Participate</Text>
-        </TouchableOpacity>
-      </View>
-
-      {(isTranslating || isSimplifying || loading) && (
+{(isTranslating || isSimplifying || loading) && (
         <View style={themeStyles.activityIndicatorContainer}>
           <ActivityIndicator size="large" color="#48cee1" />
         </View>
       )}
+      <View style={styles.footerContainer}>
+        <TouchableOpacity style={styles.publishButton} accessibilityRole="button" accessibilityLabel={i18n("publish")}onPress={() => handlePublish(proposal)}>
+          <Text style={styles.publishButtonText}>Participate</Text>
+        </TouchableOpacity>
+      </View>
+
+
     </SafeAreaView>
   );
 };

@@ -183,9 +183,9 @@ export default function SettingsScreen() {
               colorTheme={colorTheme}
             />
 
-            {/* Rate App */}
+            {/* Rate App
             <RateApp />
-
+            */}
             <TouchableOpacity
               onPress={async () => {
                 try {

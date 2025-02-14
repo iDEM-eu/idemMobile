@@ -1,5 +1,6 @@
 // RootLayout.tsx
 import { Stack } from "expo-router";
+import { View, Text } from "react-native";
 import { useEffect, useState, createContext, useContext } from "react";
 import { getLocales } from 'expo-localization';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -32,7 +33,7 @@ export const I18nContext = createContext<I18nType | null>(null);
 
 export default function RootLayout() {
   const [appReady, setAppReady] = useState(false);
-  const [splashAnimationFinished, setSplashAnimationFinished] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
   const [fontsLoaded, fontError] = useFonts({
     Inter: Inter_400Regular,
     InterSemi: Inter_600SemiBold,
@@ -66,20 +67,9 @@ export default function RootLayout() {
     }
   }, [fontsLoaded, fontError]);
 
-  const showAnimatedSplash = !appReady || !splashAnimationFinished;
-
-  if (showAnimatedSplash) {
-    return (
-      <AnimatedSplashScreen
-        onAnimationFinish={(isCancelled) => {
-          if (!isCancelled) {
-            setSplashAnimationFinished(true);
-          }
-        }}
-      />
-    );
+  if (showSplash) {
+    return <AnimatedSplashScreen onAnimationFinish={() => setShowSplash(false)} />;
   }
-
   return (
     <LanguageProvider initialLanguage={systemLanguage}>
       <SpeechProvider>

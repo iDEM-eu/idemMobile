@@ -21,6 +21,7 @@ import { colorTheme } from "@styles/ColorTheme";
 import { participatoryItemStyles } from '@styles/ParticipatoryItemStyles';
 import { useLanguageService } from '@hooks/useLanguageService';
 import { LanguageContext } from "@context/LanguageContextProvider";
+import { I18nContext } from "@app/_layout";
 const languages = [
   { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
   { id: 'es', value: 'es', label: 'Español', flag: Image.resolveAssetSource(esFlag).uri },
@@ -31,7 +32,7 @@ const ParticipatoryItemScreen = () => {
   const navigation = useNavigation();
   const { id } = useLocalSearchParams();
   const { components, loading, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
-
+  const { i18n } = useContext(I18nContext) || {} as I18nType; // Multilingual integration
   const { speak, stop, isSpeaking } = useSpeech(); // Use SpeechProvider
   const themeColors = colorTheme();
   const [selectedNode, setSelectedNode] = useState(null);
@@ -156,7 +157,7 @@ const handlePlayStop = (textToSpeak, description) => {
         <View style={styles.buttonRow}>
           <TouchableOpacity
             style={styles.iconButton}
-            onPress={() => handleTranslate(node.id, title, description, setTranslatedItems,language)}
+            onPress={() => handleTranslate(node.id, title, description, setTranslatedItems,language)}accessibilityRole="button" accessibilityLabel={i18n("translate_text")}
           >
             <MaterialIcons name="translate" size={38} color="black" />
           </TouchableOpacity>
@@ -164,20 +165,23 @@ const handlePlayStop = (textToSpeak, description) => {
             <CustomButtonComponent
               iconUri={b1ImageUri}
               onPress={() => handleSimplify(node.id, 'b1', description, setSimplifiedItems)}
+              accessibilityLabel={i18n("b1button")}
             />
             <CustomButtonComponent
               iconUri={a2ImageUri}
               onPress={() => handleSimplify(node.id, 'a2', description, setSimplifiedItems)}
+              accessibilityLabel={i18n("a2button")}
             />
             <CustomButtonComponent
               iconUri={a1ImageUri}
               onPress={() => handleSimplify(node.id, 'a1', description, setSimplifiedItems)}
+              accessibilityLabel={i18n("a1button")}
             />
           </View>
          {/* Pass detected language */}
           <TouchableOpacity
             style={styles.iconButton}
-            onPress={() => handlePlayStop(`${title}. ${description}`, description)}
+            onPress={() => handlePlayStop(`${title}. ${description}`, description)}accessibilityLabel={i18n("start_playback")}
           >
             <MaterialIcons name={isSpeaking ? "stop-circle" : "play-circle"} size={38} color="black" />
           </TouchableOpacity>
@@ -187,10 +191,11 @@ const handlePlayStop = (textToSpeak, description) => {
 
         <View style={styles.footerContainer}>
           <TouchableOpacity onPress={() => handlePressComments(node)}>
-            <Text style={styles.commentButton}>Comments: {commentCount}</Text>
+            <Text style={styles.commentButton}   accessibilityRole="button" accessibilityLabel={`${i18n("comments")}: ${commentCount}`} // Corrected interpolation
+            >{i18n("comments")}: {commentCount}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.publishButton} onPress={() => handlePublish(node)}>
-            <Text style={styles.publishButtonText}>Participate</Text>
+          <TouchableOpacity style={styles.publishButton} onPress={() => handlePublish(node)}accessibilityRole="button" accessibilityLabel={i18n("publish")}>
+            <Text style={styles.publishButtonText}>{i18n("participate")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -202,7 +207,7 @@ const handlePlayStop = (textToSpeak, description) => {
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="dark" />
       <View style={[styles.header,{backgroundColor:themeColors.card}]}>
-        <TouchableOpacity onPress={() =>   {stop(); navigation.goBack();}} style={styles.backButton}>
+        <TouchableOpacity onPress={() =>   {stop(); navigation.goBack();}} style={styles.backButton} accessibilityRole="button" accessibilityLabel={i18n("back")}>
           <FeatherIcon name="chevron-left" size={36} color="#000" />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>

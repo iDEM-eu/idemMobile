@@ -1123,6 +1123,8 @@ PODS:
     - React-debug
   - react-native-blob-util (0.19.11):
     - React-Core
+  - react-native-cookies (6.2.1):
+    - React-Core
   - react-native-date-picker (5.0.2):
     - React-Core
   - react-native-document-picker (9.3.1):
@@ -1407,6 +1409,7 @@ DEPENDENCIES:
   - React-logger (from `../node_modules/react-native/ReactCommon/logger`)
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - react-native-blob-util (from `../node_modules/react-native-blob-util`)
+  - "react-native-cookies (from `../node_modules/@react-native-cookies/cookies`)"
   - react-native-date-picker (from `../node_modules/react-native-date-picker`)
   - react-native-document-picker (from `../node_modules/react-native-document-picker`)
   - "react-native-netinfo (from `../node_modules/@react-native-community/netinfo`)"
@@ -1590,6 +1593,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon"
   react-native-blob-util:
     :path: "../node_modules/react-native-blob-util"
+  react-native-cookies:
+    :path: "../node_modules/@react-native-cookies/cookies"
   react-native-date-picker:
     :path: "../node_modules/react-native-date-picker"
   react-native-document-picker:
@@ -1744,6 +1749,7 @@ SPEC CHECKSUMS:
   React-logger: 55764cd993880c6f887505854581c9faf68feff2
   React-Mapbuffer: 15dfcfeb4428d8799cce75e7fe85b18b706029e0
   react-native-blob-util: f7234c91ad0e3faeee51b3edee80b61553f74993
+  react-native-cookies: d648ab7025833b977c0b19e142503034f5f29411
   react-native-date-picker: 45adef1b455a9e1ff9c5e98c35e7cdde24722aef
   react-native-document-picker: 19a32423ea3231830015d79657fb05dd5fa9b52a
   react-native-netinfo: 906b0f5287d5ef16bb01d04ae0d12330888f9f09

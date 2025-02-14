@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const GET_PARTICIPATORY_PROCESSES = gql`
   query GetParticipatoryProcesses {
-    participatoryProcesses {
+participatoryProcesses {
       id
       title {
         translations {
@@ -31,10 +31,23 @@ const GET_PARTICIPATORY_PROCESSES = gql`
         }
       }
       endDate
-      # Add any additional fields here
+      components(filter: { type: "Proposals" }) {
+        id
+        ... on Proposals {
+          proposals {
+            edges {
+              node {
+                id
+              }
+            }
+          }
+        }
+      }
     }
   }
 `;
+
+
 
 const GET_PARTICIPATORY_PROCESS_COMPONENTS = gql`
   query GetParticipatoryProcessComponents($id: ID!) {
@@ -110,12 +123,29 @@ const useDecidimData = () => {
       });
 
       const today = new Date().toISOString().split('T')[0];
-      const filteredProcesses = data.participatoryProcesses.filter(process => process.endDate >= today);
-      console.log('Filtered processes:', filteredProcesses);
+ // ✅ Ensure components exist and have at least one item
+ const processesWithProposals = data?.participatoryProcesses.filter(
+  (process) =>
+    process?.components?.some(
+      (component) =>
+        component.__typename === "Proposals" &&
+        component.proposals?.edges?.length > 0
+    )
+);
+
+console.log("Processes with Proposals:", processesWithProposals);
+
+// ✅ Ensure endDate is valid before filtering
+const filteredProcesses = processesWithProposals.filter(
+  (process) => process?.endDate && process.endDate >= today
+);
+
+console.log("Filtered Processes:", filteredProcesses);
+
 
       const storedProcesses = await AsyncStorage.getItem('translatedProcesses');
       const parsedStoredProcesses = storedProcesses ? JSON.parse(storedProcesses) : [];
-      //console.log('Stored processes:', parsedStoredProcesses);
+      console.log('Stored processes:', parsedStoredProcesses);
 
       const translatedProcesses = await Promise.all(
         filteredProcesses.map(async (process: any) => {

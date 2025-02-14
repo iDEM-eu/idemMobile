@@ -49,25 +49,39 @@ export const indexStyles = () => {
       marginBottom: 10,
     },
     containerInput: {
-      flex: 1, // Ensure text input expands to fill available space
+      flex: 1,
       position: "relative",
-      flexDirection: "row",
+      flexDirection: "column",
       borderRadius: 10,
-      marginBottom:10,
+      marginBottom: 10,
       marginLeft: 10,
       marginRight: 10,
     },
-    textInput: {
+    toolbarRow: {
+      flexDirection: "row",
+      justifyContent: "center",
+      alignItems: "center",
+      gap: 20,
+      borderRadius: 10,
+      backgroundColor: "rgba(150, 211, 211, 0.1)",
+      paddingVertical: 10,
+    },
+    textInputWrapper: {
       flex: 1,
-      paddingLeft: 10,
+      justifyContent: "flex-start",
+      paddingBottom: 50,
+    },
+    textMovedDown: {
+      marginTop: 3, // Moves text down when toolbar is visible
+    },
+    textInput: {
+      flex: 1, // ✅ Allows TextInput to grow dynamically
       fontSize: 15,
       fontFamily: "InterSemi",
       textAlignVertical: "top",
-      minHeight: 300,
-      maxHeight: 370,
-      paddingTop: 50,
-      paddingBottom: 30,
       borderRadius: 10,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
     },
     rightColumn: {
       position: "absolute",
@@ -93,15 +107,15 @@ export const indexStyles = () => {
     },
     simplifyButtonContainer: {
       position: "absolute",
-      bottom: 0, // Align buttons inside the text input at the bottom
+      bottom: 0,
       left: 0,
       right: 0,
       flexDirection: "row",
       justifyContent: "space-evenly",
       alignItems: "center",
-      padding: 0, // Add some padding for spacing
-      backgroundColor: "rgba(150, 211, 211, 0.1)", // Light grey with transparency
-      borderRadius: 10, // Rounded edges for a soft look
+      padding: 5,
+      backgroundColor: "rgba(150, 211, 211, 0.1)",
+      borderRadius: 10,
     },
     buttonWithInfo: {
       position: "relative",

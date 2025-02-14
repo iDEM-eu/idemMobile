@@ -5,7 +5,7 @@ const SpeechContext = createContext(null);
 
 export const SpeechProvider = ({ children }) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const getAvailableVoices = async (retryCount = 3) => {
+  const getAvailableVoices = async (retryCount = 10) => {
     let attempts = 0;
     let availableVoices = [];
   

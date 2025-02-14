@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useRef, useState, useCallback, useMemo, useEffect, useContext } from 'react';
 import { View, Image, Text, StyleSheet, Animated, TouchableOpacity, ActivityIndicator, SafeAreaView, ScrollView, RefreshControl, Button, Platform, TextInput, Dimensions, KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard, Pressable, Alert, StatusBar } from 'react-native';
 import { WebView } from 'react-native-webview';
 import Modal from 'react-native-modal';
@@ -16,7 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
 import ParticipatoryProcessList from '@/components/participate/ParticipatoryProcessList'; // Ensure the correct import
 import { franc } from 'franc';
-
+import CookieManager from '@react-native-cookies/cookies';
 //import { useCapitoService } from "@hooks/useCapitoService";
 import { useLanguageService } from "@hooks/useLanguageService";
 //import {translate} from '@utils/translate.js'
@@ -28,6 +28,7 @@ import { usePlatformContext } from "@context/PlatformContextProvider";
 import { Colors } from "react-native/Libraries/NewAppScreen";
 import { colorTheme } from "@styles/ColorTheme";
 import IdemToolsModal from '@/components/idemModal/IdemToolsModal';
+import { I18nContext } from "@app/_layout";
 
 const SubscriptionScreen = () => {
   const styles = participatoryStyles();
@@ -60,7 +61,7 @@ const SubscriptionScreen = () => {
     capitoAssistanceScores,
     capitoAssistanceTokens,
   } = useCapitoService();*/
-     const { simplify } = useLanguageService();
+     const { simplify,translateText } = useLanguageService();
   const [isBottomSheetExpanded, setIsBottomSheetExpanded] = useState(false);
   const [selectedText, setSelectedText] = useState("");
   const [languageFrom, setLanguageFrom] = useState("");
@@ -86,13 +87,31 @@ const SubscriptionScreen = () => {
   const [shouldSubmit, setShouldSubmit] = useState(false);
   const [focusedInputName, setFocusedInputName] = useState("");
   const [focusedInputIndex, setFocusedInputIndex] = useState(-1);
-
+  const { i18n } = useContext(I18nContext) || {} as I18nType; // Multilingual integration
   const [a1Score, seta1Score] = useState(0);
   const [a2Score, seta2Score] = useState(0);
   const [b1Score, setb1Score] = useState(0);
   const [ttlScore, setttlScore] = useState(0);
   const screenHeight = Dimensions.get("window").height;
   const modalHeight = screenHeight * 0.7;
+  const expirationDate = new Date();
+  expirationDate.setDate(expirationDate.getDate() + 5); // Adds 5 days
+  const [webViewKey, setWebViewKey] = useState(0); // Key to force reload
+
+  useEffect(() => {
+    // ✅ Only set cookies if URL exists
+    if (url) {
+      CookieManager.set(url, {
+        name: "session_id",
+        value: "random-value",
+        domain: new URL(url).hostname, // Extract domain dynamically
+        path: "/",
+        version: "1",
+      }).then((done) => {
+        console.log("Cookies set:", done);
+      });
+    }
+  }, [url]); // ✅ Runs when `url` changes
   const diagnosticScript = `
   (function() {
     console.log('Diagnostic Script Running');
@@ -334,12 +353,22 @@ const SubscriptionScreen = () => {
 
       setSelectedText(decodedText);
       }*/
-      const apiUrl = `https://api.mymemory.translated.net/get?q=${selectedText}&langpair=${encodeURIComponent(
-        languageFrom
-      )}|en`;
-      const response = await fetch(apiUrl);
-      const data = await response.json();
-      setSelectedText(data.responseData.translatedText);
+    const langCodeBody = franc(selectedText);
+    console.log("Detected language code for comment:", langCodeBody);
+  
+    const languageMapping = {
+      'cat': 'ca',
+      'spa': 'es',
+      'eng': 'en',
+      'fra': 'fr',
+      'ita': 'it',
+      'und': 'en'
+    };
+  
+    const detectedLang = languageMapping[langCodeBody] || 'en';
+    const translatedText = await translateText(selectedText,detectedLang);
+
+      setSelectedText(translatedText);
     } catch (error) {
       console.error(error);
     } finally {
@@ -349,17 +378,9 @@ const SubscriptionScreen = () => {
 
   const simplifyText = async (input: any, text: any, proficiency: any) => {
     setIsLoading(true); // Show loading indicator
-    console.log("Load " + isLoading);
+    //console.log("Load " + isLoading);
 
     const detectedLanguage = detectLanguage(text);
-    console.log(
-      "Detected Language: " +
-      detectedLanguage +
-      " prof " +
-      proficiency +
-      " text " +
-      text
-    );
 
     if (detectedLanguage === "und") {
       setLanguageFrom("en");
@@ -373,9 +394,13 @@ const SubscriptionScreen = () => {
         null,
         proficiency
       );
+
+      console.log(result);
       if (input === false) {
+        console.log('1');
         setSelectedText(result);
       } else {
+        console.log('2');
         setInputValue(result);
       }
     } catch (error) {
@@ -706,7 +731,7 @@ const SubscriptionScreen = () => {
     //webRef.current?.reload(); // Reload the current page in the WebView
     setRefreshing(false); // You might want to do this on some confirmation from the WebView that the page has reloaded
   }, []);
-  const onNavigationStateChange = (navState: any) => {
+/*const onNavigationStateChange = (navState: any) => {
     setIsSelectionStarted(false);
     if (selectionTimer) {
       clearTimeout(selectionTimer);
@@ -720,21 +745,51 @@ const SubscriptionScreen = () => {
     setCanGoBack(navState.canGoBack);
     setUrl(navState.url); // Update URL state if needed
     setIsLoading(navState.loading);
+  };*/
+  const onNavigationStateChange = (navState: any) => {
+    setIsSelectionStarted(false);
+    if (selectionTimer) {
+      clearTimeout(selectionTimer);
+      setSelectionTimer(null);
+    }
+  
+    // ✅ Only update if the URL actually changes
+    if (navState.url !== url) {
+      console.log("Navigating to:", navState.url, "loading State", navState.loading);
+      setUrl(navState.url); // Update URL only if it's different
+    }
+  
+    setCanGoBack(navState.canGoBack);
+    setIsLoading(navState.loading);
   };
+  
   const isValidUrl = (url: any) => {
     const unwantedPatterns = [
       "doubleclick.net",
       "googleadservices.com",
-      "adservice.google.com",
+      "adservice.google.com"
     ];
     return !unwantedPatterns.some((pattern) => url.includes(pattern));
+  };
+  const reloadWebView = () => {
+    //if (Platform.OS === "ios") {
+    //  setWebViewKey((prevKey) => prevKey + 1); // 🔄 Force WebView remount
+    //} else {
+      webRefer.current?.reload(); // 🔄 Reload normally on Android
+    //}
   };
 
   const onShouldStartLoadWithRequest = (request: any) => {
     if (request.url === "about:blank" || !isValidUrl(request.url)) {
       return false;
     }
-
+    if (request.url.includes("auth/checkLogin")) {
+      console.log("Blocked infinite redirect loop: ", request.url);
+      reloadWebView(); // 🔄 Reload WebView when stuck
+      return false;
+      //if(Platform.OS === "ios")
+      //  return true; // Stop loading
+    }
     if (request.url !== url) {
       setUrl(request.url);
       return false;
@@ -763,28 +818,7 @@ const SubscriptionScreen = () => {
     }
   };
 
-  const onTranslate = useCallback(async () => {
-    const options = {
-      method: "GET",
-      url: "https://nlp-translation.p.rapidapi.com/v1/translate",
-      params: {
-        text: "Hello, world!!",
-        to: "es",
-        from: "en",
-      },
-      headers: {
-        "X-RapidAPI-Key": "4fd2dd1833mshf670f9d8036560fp170dd3jsn703f64a3fdec",
-        "X-RapidAPI-Host": "nlp-translation.p.rapidapi.com",
-      },
-    };
 
-    try {
-      const response = await axios.request(options);
-      console.log(response.data);
-    } catch (error) {
-      console.error(error);
-    }
-  }, [selectedText, languageFrom]); // Make sure to include all dependencies used in the callback
 
   const theme = useThemeContext();
   return (
@@ -821,12 +855,12 @@ const SubscriptionScreen = () => {
             renderLoading={() => <ActivityIndicator size="large" color="#48cee1" />}
           />
         ) : (
-          <View style={styles.noWebViewContainer}>
+          <View style={styles.noWebViewContainer} accessibilityLabel={i18n("paticipationlist")}>
             <ParticipatoryProcessList />
           </View>
         )}
         {isLoading && (
-          <View style={styles.loadingOverlay}>
+          <View style={styles.loadingIndicatorContainer}>
             <ActivityIndicator size="large" color="#48cee1" />
           </View>
         )}
@@ -838,74 +872,69 @@ const SubscriptionScreen = () => {
           </View>
         )}
 
-        <BottomSheet
-          ref={bottomSheetRef}
-          index={-1}
-          snapPoints={snapPoints}
-          enablePanDownToClose={true}
-          onChange={handleBottomSheetChange}
-          onClose={handleCloseStart}
-          backgroundStyle={[styles.bottomSheetBackground, { backgroundColor: themeColors.border }]} // Dynamic opacity
+<BottomSheet
+  ref={bottomSheetRef}
+  index={-1}
+  snapPoints={snapPoints}
+  enablePanDownToClose={true}
+  onChange={handleBottomSheetChange}
+  onClose={handleCloseStart}
+  backgroundStyle={[styles.bottomSheetBackground, { backgroundColor: themeColors.border }]} 
+>
+  <View style={styles.contentContainer}>
+    <View style={styles.bannerModal}>
+      <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
+    </View>
 
-        >
-          <View style={styles.contentContainer}>
-            <View style={styles.bannerModal}>
-              <Image
-                style={{ width: 140, height: 45 }}
-                source={{ uri: bannerImageUri }}
-              />
-            </View>
+    <View style={styles.buttonRow}>
+      <TouchableOpacity style={styles.iconButton} onPress={handleTranslate}>
+        <MaterialIcons name="translate" size={24} color="black" />
+      </TouchableOpacity>
 
-            <View style={styles.buttonRow}>
-              <TouchableOpacity
-                style={styles.iconButton}
-                onPress={handleTranslate}
-              >
-                <MaterialIcons name="translate" size={24} color="black" />
-              </TouchableOpacity>
-              <View style={styles.buttonGroup}>
-                <CustomButtonComponent
-                  iconUri={b1ImageUri}
-                  onPress={() =>
-                    languageFrom !== "ca" &&
-                    simplifyText(false, selectedText, "b1")
-                  }
-                />
-                <CustomButtonComponent
-                  iconUri={a2ImageUri}
-                  onPress={() =>
-                    languageFrom !== "ca" &&
-                    simplifyText(false, selectedText, "a2")
-                  }
-                />
-                <CustomButtonComponent
-                  iconUri={a1ImageUri}
-                  onPress={() =>
-                    languageFrom !== "ca" &&
-                    simplifyText(false, selectedText, "a1")
-                  }
-                />
+      <View style={styles.buttonGroup}>
+        <CustomButtonComponent
+          iconUri={b1ImageUri}
+          onPress={() => simplifyText(false, selectedText, "b1")}
+          disabled={isLoading} // ✅ Disable when loading
+        />
+        <CustomButtonComponent
+          iconUri={a2ImageUri}
+          onPress={() => simplifyText(false, selectedText, "a2")}
+          disabled={isLoading} // ✅ Disable when loading
+        />
+        <CustomButtonComponent
+          iconUri={a1ImageUri}
+          onPress={() => simplifyText(false, selectedText, "a1")}
+          disabled={isLoading} // ✅ Disable when loading
+        />
 
-                {languageFrom === "ca" && (
-                  <View style={styles.cover}>
-                    {/* Optional: Add text or icon to indicate disabled */}
-                  </View>
-                )}
-              </View>
-
-              <TouchableOpacity
-                style={styles.iconButton}
-                onPress={() => bottomSheetRef.current?.close()}
-              >
-                <MaterialIcons name="close" size={24} color="black" />
-              </TouchableOpacity>
-            </View>
-            <BottomSheetScrollView contentContainerStyle={styles.scrollView}>
-              <Text style={styles.textInput}>{selectedText}</Text>
-            </BottomSheetScrollView>
+        {languageFrom === "ca" && (
+          <View style={styles.cover}>
+            {/* Optional: Add text or icon to indicate disabled */}
           </View>
-        </BottomSheet>
-        <IdemToolsModal isVisible={modalVisible} onClose={handleCancel}  onSubmit={handleModalSubmit}  />
+        )}
+      </View>
+
+      <TouchableOpacity style={styles.iconButton} onPress={() => bottomSheetRef.current?.close()}>
+        <MaterialIcons name="close" size={24} color="black" />
+      </TouchableOpacity>
+    </View>
+    {/* 🔄 Activity Indicator Overlay */}
+    {isLoading && (
+      <View style={styles.loadingIndicatorContainer}>
+        <ActivityIndicator size="large" color="#48cee1" />
+      </View>
+    )}
+    {/* Scrollable Content */}
+    <BottomSheetScrollView contentContainerStyle={styles.scrollView}>
+
+      <Text  style={[styles.textInput, { opacity: isLoading ? 0.5 : 1 }]} // 🔄 Change opacity when loading
+      >{selectedText}</Text>
+    </BottomSheetScrollView>
+  </View>
+</BottomSheet>
+
+       <IdemToolsModal isVisible={modalVisible} onClose={handleCancel}  onSubmit={handleModalSubmit}  />
 
       </View>
     </SafeAreaView>

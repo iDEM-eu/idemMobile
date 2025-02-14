@@ -78,10 +78,14 @@ const PdfParser = () => {
   // Called when the PDF has been loaded
   const onPdfLoadComplete = (numPages) => {
     console.log(`PDF loaded with ${numPages} pages.`);
+    try{
     setNumberOfPages(numPages);
 
     // Start processing the pages
     processPdfPages(numPages);
+  } catch (error) {
+    console.error('Error processing PDF pages:', error);
+  }
   };
 
   // Process all pages in the PDF (limited to PAGE_LIMIT)

@@ -56,14 +56,6 @@ export const subsciptionStyles = () => {
         textAlign: 'justify',
         paddingBottom: 50
       },
-      buttonRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-evenly',
-        width: '100%',
-        paddingTop: 10,
-        paddingBottom: 10,
-        backgroundColor: 'transparent',
-      },
       iconButton: {
         alignItems: 'center',
         padding: 10,
@@ -271,14 +263,31 @@ export const subsciptionStyles = () => {
       itemContainer: {
         backgroundColor: '#f9f9f9',
         padding: 15,
-        marginVertical: 8,
-        borderRadius: 5,
+        borderTopLeftRadius: 10,
+        borderTopRightRadius: 10,
         shadowColor: '#000',
         shadowOpacity: 0.1,
         shadowRadius: 5,
         shadowOffset: { width: 0, height: 2 },
         elevation: 3,
+        marginBottom: 0, // ✅ No extra space below item itself
       },
+      buttonRow: {
+        flexDirection: "row",
+        justifyContent: "space-evenly",
+        alignItems: "center",
+        width: "100%",
+        paddingVertical: 12,
+        backgroundColor: '#f9f9f9',
+        borderBottomLeftRadius: 10,
+        borderBottomRightRadius: 10,
+        shadowColor: '#000',
+        shadowOpacity: 0.1,
+        shadowRadius: 5,
+        shadowOffset: { width: 0, height: 2 },
+        elevation: 3,
+        marginBottom: 12, // ✅ Adds space before the next item
+      },     
       itemHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',

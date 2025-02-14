@@ -15,6 +15,20 @@ export const participatoryStyles = () => {
     container: {
       flex: 1,
     },
+
+      loadingOverlay: {
+        position: "absolute", // ✅ Keep it above everything
+        top: "50%", // ✅ Center it vertically
+        left: "50%", // ✅ Center it horizontally
+        transform: [{ translateX: -25 }, { translateY: -25 }], // ✅ Adjust for proper centering
+        zIndex: 10, // ✅ Ensure it's above other elements
+        backgroundColor: "rgba(255, 255, 255, 0.7)", // ✅ Optional: add semi-transparent background
+        padding: 10,
+        borderRadius: 10,
+      },
+    disabledButton: {
+      opacity: 0.5, // Makes the button greyed out
+    },
     bannerModal: {
       flexDirection: "row",
       alignItems: "center",
@@ -127,7 +141,7 @@ export const participatoryStyles = () => {
     spacer: {
       width: 36,
     },
-    loadingOverlay: {
+    loadingIndicatorContainer: {
       position: "absolute",
       left: 0,
       right: 0,
