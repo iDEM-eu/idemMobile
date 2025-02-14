@@ -30,7 +30,7 @@ yarn-error.*
 
 # local env files
 .env*.local
-
+android/app/release/app-release.aab
 # typescript
 *.tsbuildinfo
 
