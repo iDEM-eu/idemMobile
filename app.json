@@ -21,7 +21,7 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "buildNumber": "21",
+      "buildNumber": "23",
       "infoPlist": {
         "NSCameraUsageDescription": "This app requires access to the camera for scanning documents.",
         "NSMicrophoneUsageDescription": "This app requires access to the microphone for voice recording.",
@@ -42,7 +42,7 @@
         "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
       "package": "com.mac.idemMobile",
-      "versionCode": 21
+      "versionCode": 23
     },
     "web": {
       "favicon": "./assets/images/favicon.png",
