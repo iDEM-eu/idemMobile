@@ -27,6 +27,9 @@ yarn-error.*
 # macOS
 .DS_Store
 *.pem
+# Public CA certificate used by the Barcelona Android HTTPS workaround.
+!plugins/barcelona-network-security/digicert_eu_intermediate.pem
+!android/app/src/main/res/raw/idem_barcelona_intermediate.pem
 
 # local env files
 .env*.local
@@ -38,3 +41,9 @@ android/app/release/app-release.aab
 .expo
 dist/
 web-build/
+
+/credentials.json
+.venv/
+*.ipa
+*.apk
+*.aab
