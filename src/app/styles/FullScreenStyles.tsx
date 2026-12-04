@@ -15,8 +15,13 @@ export const fullScreenStyles = () => {
     },
 
     pageContent: {
-      padding: 20,
       flex: 1,
+    },
+
+    contentBody: {
+      flex: 1,
+      paddingHorizontal: 20,
+      paddingTop: 20,
     },
 
     image: {
@@ -43,14 +48,16 @@ export const fullScreenStyles = () => {
     },
 
     footer: {
-      position: "absolute",
-      bottom: 0,
-      left: 0,
-      right: 0,
       flexDirection: "row",
       justifyContent: "space-between",
-      paddingHorizontal: 20,
-      paddingVertical: 10,
+      alignItems: "center",
+      width: "100%",
+      paddingHorizontal: 22,
+      paddingTop: 6,
+      paddingBottom: 8,
+      marginTop: 4,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: "rgba(72, 206, 225, 0.18)",
     },
 
     buttonsRow: {
@@ -96,6 +103,12 @@ export const fullScreenStyles = () => {
 
     scrollView: {
       backgroundColor: "transparent",
+      flex: 1,
+    },
+
+    scrollContent: {
+      flexGrow: 1,
+      paddingBottom: 12,
     },
 
     baseText: {

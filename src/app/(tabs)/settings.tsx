@@ -135,6 +135,29 @@ export default function SettingsScreen() {
                 size={20}
               />
             </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => router.push("/pages/SimplifierScreen")}
+              style={styles.row}
+              accessible
+              accessibilityLabel={i18n("simplifier_accessibility_label")}
+            >
+              <View style={[styles.rowIcon, { backgroundColor: Colors.lightBlue }]}>
+                <FeatherIcon color={Colors.white} name="help-circle" size={20} />
+              </View>
+
+              <Text style={[styles.rowLabel, { color: themeColors.text }]}>
+                {i18n("simplifier")}
+              </Text>
+
+              <View style={styles.rowSpacer} />
+
+              <FeatherIcon
+                color={Colors.lightGrey}
+                name="chevron-right"
+                size={20}
+              />
+            </TouchableOpacity>
           </View>
 
           <View style={styles.section}>

@@ -1,16 +1,9 @@
 import React, { createContext, useContext } from "react";
-import { usePlatform } from "@hooks/usePlatform";
+import { defaultPlatforms, usePlatform } from "@hooks/usePlatform";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert } from "react-native";
-import Platform from "@customTypes/platform";
-import uuid from "react-native-uuid";
-export const defaultPlatforms: Platform[] = [
-  { id: uuid.v4().toString(), label: 'Decidim Barcelona', url: 'https://www.decidim.barcelona', webview: false },
-  { id: uuid.v4().toString(), label: 'Las Rozas Blog', url: 'https://lasrozasinnova.es/blog/', webview: false },
-  { id: uuid.v4().toString(), label: 'Bologna Partecipa', url: 'https://www.comune.bologna.it/partecipa', webview: false }
-];
 
-const PlatformContext = createContext();
+const PlatformContext = createContext<any>(null);
 
 export const PlatformProvider = ({ children }) => {
   const platformState = usePlatform();
@@ -18,24 +11,22 @@ export const PlatformProvider = ({ children }) => {
   const clearPlatforms = async () => {
     try {
       await AsyncStorage.removeItem("platforms");
-      platformState.setPlatforms(defaultPlatforms); // Assuming setPlatforms is a function in platformState
+      await AsyncStorage.removeItem("selectedPlatform");
+      platformState.setPlatforms(defaultPlatforms);
     } catch (e) {
       Alert.alert("Error clearing platforms");
     }
   };
+
   return (
     <PlatformContext.Provider value={{ ...platformState, clearPlatforms }}>
-     {children}
+      {children}
     </PlatformContext.Provider>
   );
 };
 
 export const usePlatformContext = () => {
-  const context = useContext(PlatformContext);
-  if (!context) {
-    throw new Error(
-      "usePlatformContext must be used within a PlatformProvider"
-    );
-  }
-  return context;
+  const ctx = useContext(PlatformContext);
+  if (!ctx) throw new Error("usePlatformContext must be used within a PlatformProvider");
+  return ctx;
 };

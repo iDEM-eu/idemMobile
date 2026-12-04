@@ -4,10 +4,80 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import uuid from "react-native-uuid";
 import Platform from "@customTypes/platform";
 
+const BARCELONA_LABEL = "Decidim Barcelona";
+const BARCELONA_URL = "https://www.decidim.barcelona";
+const BARCELONA_UC3_LABEL = "Decidim Barcelona UC3";
+const BARCELONA_UC3_URL = "https://www.decidim.barcelona/processes/projecteidem";
+const BOLOGNA_LABEL = "Decidim Bologna";
+const BOLOGNA_URL = "https://idem.it.participer.voca.city/";
+const LAS_ROZAS_LABEL = "Las Rozas UC1";
+const LAS_ROZAS_URL = "https://idemproject.eu/es/use-cases/las-rozas";
+
+const normalizeText = (value?: string | null) => value?.trim().toLowerCase() || "";
+
+const isBarcelonaUc3Platform = (platform: Partial<Platform>) => {
+  const label = normalizeText(platform.label);
+  const url = normalizeText(platform.url);
+  return (
+    label.includes("decidim barcelona uc3") ||
+    url.includes("decidim.barcelona/processes/projecteidem")
+  );
+};
+
+const isBarcelonaPlatform = (platform: Partial<Platform>) => {
+  const label = normalizeText(platform.label);
+  const url = normalizeText(platform.url);
+  return (
+    label === normalizeText(BARCELONA_LABEL) ||
+    url === normalizeText(BARCELONA_URL)
+  );
+};
+
+const isBolognaPlatform = (platform: Partial<Platform>) => {
+  const label = normalizeText(platform.label);
+  const url = normalizeText(platform.url);
+  return label.includes("decidim bologna") || url.includes("voca.city");
+};
+
+const normalizePlatform = (platform: Platform): Platform => {
+  if (isBarcelonaUc3Platform(platform)) {
+    return {
+      ...platform,
+      label: BARCELONA_UC3_LABEL,
+      url: BARCELONA_UC3_URL,
+      webview: true,
+    };
+  }
+
+  if (isBarcelonaPlatform(platform)) {
+    return {
+      ...platform,
+      label: BARCELONA_LABEL,
+      url: BARCELONA_URL,
+      webview: false,
+    };
+  }
+
+  if (isBolognaPlatform(platform)) {
+    return {
+      ...platform,
+      label: BOLOGNA_LABEL,
+      url: BOLOGNA_URL,
+      webview: false,
+    };
+  }
+
+  return {
+    ...platform,
+    webview: true,
+  };
+};
+
 export const defaultPlatforms: Platform[] = [
-  { id: uuid.v4().toString(), label: 'Decidim Barcelona', url: 'https://www.decidim.barcelona', webview: false },
-  { id: uuid.v4().toString(), label: 'Las Rozas Blog', url: 'https://lasrozasinnova.es/blog/', webview: false },
-  { id: uuid.v4().toString(), label: 'Bologna Partecipa', url: 'https://www.comune.bologna.it/partecipa', webview: false }
+  { id: uuid.v4().toString(), label: BARCELONA_LABEL, url: BARCELONA_URL, webview: false },
+  { id: uuid.v4().toString(), label: BARCELONA_UC3_LABEL, url: BARCELONA_UC3_URL, webview: true },
+  { id: uuid.v4().toString(), label: BOLOGNA_LABEL, url: BOLOGNA_URL, webview: false },
+  { id: uuid.v4().toString(), label: LAS_ROZAS_LABEL, url: LAS_ROZAS_URL, webview: true },
 ];
 
 export const usePlatform = () => {
@@ -22,18 +92,20 @@ export const usePlatform = () => {
       try {
         const storedPlatforms = await AsyncStorage.getItem("platforms");
         if (storedPlatforms) {
-          const parsedPlatforms = JSON.parse(storedPlatforms);
-          const platformsWithWebview = parsedPlatforms.map(
-            (platform: Platform) => ({
-              ...platform,
-              webview: platform.webview ?? false,
-            })
+          const parsed: Platform[] = JSON.parse(storedPlatforms);
+          const normalized = parsed.map((p) => normalizePlatform(p));
+          const existingLabels = new Set(normalized.map((p) => normalizeText(p.label)));
+          const missingDefaults = defaultPlatforms.filter(
+            (p) => !existingLabels.has(normalizeText(p.label))
           );
-          setPlatforms(platformsWithWebview);
+          const merged = [...normalized, ...missingDefaults];
+          setPlatforms(merged);
+          // persist the corrected flags and any missing defaults
+          await AsyncStorage.setItem("platforms", JSON.stringify(merged));
         } else {
           setPlatforms(defaultPlatforms);
         }
-      } catch (error) {
+      } catch (error: any) {
         Alert.alert("Error loading platforms", error.message);
         console.error("Failed to load platforms from storage", error);
       }
@@ -41,32 +113,31 @@ export const usePlatform = () => {
 
     const loadSelectedPlatform = async () => {
       try {
-        const storedSelectedPlatform = await AsyncStorage.getItem("selectedPlatform");
-        if (storedSelectedPlatform) {
-          const parsedPlatform = JSON.parse(storedSelectedPlatform);
-          const platformWithWebview = {
-            ...parsedPlatform,
-            webview: parsedPlatform.webview ?? false,
-          };
-          setSelectedPlatform(platformWithWebview);
+        const stored = await AsyncStorage.getItem("selectedPlatform");
+        if (stored) {
+          const parsed: Platform = JSON.parse(stored);
+          const normalized = normalizePlatform(parsed);
+          setSelectedPlatform(normalized);
+          // persist the corrected flag
+          await AsyncStorage.setItem("selectedPlatform", JSON.stringify(normalized));
         } else if (platforms.length > 0) {
-          setSelectedPlatform(platforms[0]);
-          saveSelectedPlatform(platforms[0]);
+          const first = normalizePlatform(platforms[0]);
+          setSelectedPlatform(first);
+          await AsyncStorage.setItem("selectedPlatform", JSON.stringify(first));
         }
-      } catch (error) {
+      } catch (error: any) {
         Alert.alert("Error loading selected platform", error.message);
         console.error("Failed to load selected platform from storage", error);
       }
     };
 
-    loadPlatforms();
-    loadSelectedPlatform();
+    loadPlatforms().then(loadSelectedPlatform);
   }, []);
 
   const savePlatforms = async (newPlatforms: Platform[]) => {
     try {
       await AsyncStorage.setItem("platforms", JSON.stringify(newPlatforms));
-    } catch (error) {
+    } catch (error: any) {
       Alert.alert("Error saving platforms", error.message);
       console.error("Failed to save platforms to storage", error);
     }
@@ -75,26 +146,24 @@ export const usePlatform = () => {
   const saveSelectedPlatform = async (platform: Platform) => {
     try {
       await AsyncStorage.setItem("selectedPlatform", JSON.stringify(platform));
-    } catch (error) {
+    } catch (error: any) {
       Alert.alert("Error saving selected platform", error.message);
       console.error("Failed to save selected platform to storage", error);
     }
   };
 
-  const toggleModal = () => {
-    setModalVisible(!isModalVisible);
-  };
+  const toggleModal = () => setModalVisible((v) => !v);
 
   const addPlatform = (values: { label: string; url: string }) => {
-    const newPlatform: Platform = {
+    const newPlatform = normalizePlatform({
       id: uuid.v4().toString(),
       label: values.label,
       url: values.url,
       webview: true,
-    };
-    const updatedPlatforms = [...platforms, newPlatform];
-    setPlatforms(updatedPlatforms);
-    savePlatforms(updatedPlatforms);
+    });
+    const next = [...platforms, newPlatform];
+    setPlatforms(next);
+    savePlatforms(next);
     toggleModal();
   };
 
@@ -104,21 +173,15 @@ export const usePlatform = () => {
   };
 
   const handleSelectForDelete = (platformId: string) => {
-    setSelectedForDelete((prev) => {
-      if (prev.includes(platformId)) {
-        return prev.filter((id) => id !== platformId);
-      } else {
-        return [...prev, platformId];
-      }
-    });
+    setSelectedForDelete((prev) =>
+      prev.includes(platformId) ? prev.filter((id) => id !== platformId) : [...prev, platformId]
+    );
   };
 
   const deleteSelectedPlatforms = () => {
-    const updatedPlatforms = platforms.filter(
-      (platform) => !selectedForDelete.includes(platform.id)
-    );
-    setPlatforms(updatedPlatforms);
-    savePlatforms(updatedPlatforms);
+    const next = platforms.filter((p) => !selectedForDelete.includes(p.id));
+    setPlatforms(next);
+    savePlatforms(next);
     setIsDeleteMode(false);
     setSelectedForDelete([]);
   };
@@ -129,34 +192,16 @@ export const usePlatform = () => {
   };
 
   const handleSelectPlatform = (platform: Platform) => {
-    const updatedPlatform = {
-      ...platform,
-      webview: true,
-    };
-    setSelectedPlatform(updatedPlatform);
-    saveSelectedPlatform(updatedPlatform);
+    const updated = normalizePlatform(platform);
+    setSelectedPlatform(updated);
+    saveSelectedPlatform(updated);
 
-    const updatedPlatforms = platforms.map((p) =>
-      p.id === platform.id ? updatedPlatform : p
-    );
-    setPlatforms(updatedPlatforms);
-    savePlatforms(updatedPlatforms);
+    const next = platforms.map((p) => (p.id === platform.id ? updated : p));
+    setPlatforms(next);
+    savePlatforms(next);
   };
 
-  const handleWebViewToggle = (newValue: boolean) => {
-    if (selectedPlatform) {
-      const updatedPlatform = { ...selectedPlatform, webview: newValue };
-      setSelectedPlatform(updatedPlatform);
-      saveSelectedPlatform(updatedPlatform);
-
-      const updatedPlatforms = platforms.map((platform) =>
-        platform.id === updatedPlatform.id ? updatedPlatform : platform
-      );
-      setPlatforms(updatedPlatforms);
-      savePlatforms(updatedPlatforms);
-    }
-  };
-
+  // NOTE: toggle removed from public API (no longer used)
   return {
     platforms,
     selectedForDelete,
@@ -171,6 +216,5 @@ export const usePlatform = () => {
     deleteSelectedPlatforms,
     cancelDeleteMode,
     handleSelectPlatform,
-    handleWebViewToggle,
   };
 };

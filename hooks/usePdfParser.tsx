@@ -20,10 +20,13 @@ export const usePdfParser = () => {
   const extractedTextRef = useRef(""); // Store extracted text persistently
   const parsePdf = async () => {
     try {
+         console.log("parsePdf ====>");
       const result = await DocumentPicker.pick({
         type: [DocumentPicker.types.pdf],
       });
       if (result) {
+        console.log("parsePdf document selected");
+
         const pickedUri = result[0].uri;
         const newPath = `${FileSystem.cacheDirectory}${result[0].name}`;
         console.log("Copying PDF to cache:", pickedUri, "->", newPath);
@@ -33,6 +36,8 @@ export const usePdfParser = () => {
         setExtractedText('');
         processingCompleted.current = false;
         fileDeleted.current = false;
+      }else{
+             console.log("parsePdf NO PDF");
       }
     } catch (err) {
       // Catch any error and handle cancellation cases

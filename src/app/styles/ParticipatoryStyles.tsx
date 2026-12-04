@@ -114,6 +114,7 @@ export const participatoryStyles = () => {
     //   paddingTop: 50,
     // },
     header: {
+      flexShrink: 0,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "flex-start",

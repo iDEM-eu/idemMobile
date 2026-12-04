@@ -61,6 +61,22 @@ export const participatoryCommentStyles = () => {
         height: 24,
         marginLeft: 10,
       },
+      unknownFlagBadge: {
+        width: 24,
+        height: 24,
+        marginLeft: 10,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: "#666",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#f2f2f2",
+      },
+      unknownFlagText: {
+        fontSize: 14,
+        fontWeight: "700",
+        color: "#444",
+      },
       commentDate: {
         fontSize: 13,
         fontFamily: 'InterSemi',
@@ -69,6 +85,9 @@ export const participatoryCommentStyles = () => {
       },
       listContainer: {
         paddingVertical: 10,
+      },
+      commentsList: {
+        flex: 1,
       },
       divider: {
         borderBottomWidth: 1,

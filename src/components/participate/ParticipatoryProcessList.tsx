@@ -11,6 +11,7 @@ import enFlag from '@assets/flags/en.png';
 import itFlag from '@assets/flags/it.png';
 import deFlag from '@assets/flags/de.png';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import SimplifyTextButton from '@/components/screen/SimplifyTextButton';
 import useDecidimData from '@hooks/useDecidimData';
 import { subsciptionStyles } from '@styles/SubscriptionStyles';
 import { franc } from 'franc';
@@ -20,6 +21,7 @@ import { useLanguageService } from "@hooks/useLanguageService";
 import { colorTheme } from "@styles/ColorTheme";
 import { LanguageContext } from "@context/LanguageContextProvider"; // Adjust path if necessary
 import { I18nContext } from "@app/_layout"; // Import the I18n context for localization
+import { usePlatformContext } from "@context/PlatformContextProvider";
 const languages = [
   { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
   { id: 'es', value: 'es', label: 'Español', flag: Image.resolveAssetSource(esFlag).uri },
@@ -59,9 +61,10 @@ const ParticipatoryProcessList = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSimplifying, setIsSimplifying] = useState(false);
   const themeColors = colorTheme();
+  const { selectedPlatform } = usePlatformContext();
   useEffect(() => {
     getParticipatoryProcesses(locale);
-  }, []);
+  }, [locale, selectedPlatform?.url]);
 
   const calculateDaysToGo = (endDate: any) => {
     const end = new Date(endDate);
@@ -89,7 +92,7 @@ const ParticipatoryProcessList = () => {
     return text.replace(/<\/?[^>]+(>|$)/g, "");
   };
 
-  const translateText = async (text, languageFrom) => {
+  const translateText = async (text, languageFrom, languageTo?: string) => {
     try {
       text = removeHtmlTags(text);
       const blockSize = 500;
@@ -98,19 +101,46 @@ const ParticipatoryProcessList = () => {
       for (let i = 0; i < text.length; i += blockSize) {
         textBlocks.push(text.substring(i, i + blockSize));
       }
-      const translatedBlocks = await Promise.all(
-        textBlocks.map(async (block) => {
-          const defaultLanguageTo = 'en'; // Default target language if not set in context
-          const languageToUse = language || defaultLanguageTo; // Target language from your context, fallback to English if not available
-      
-          const apiUrl = `https://api.mymemory.translated.net/get?q=${block}&langpair=${languageFrom}|${languageToUse}`; // Translate from languageFrom to languageTo
+      const translatedBlocks: string[] = [];
+      const defaultLanguageTo = 'en';
+      const languageToUse = languageTo || language || defaultLanguageTo;
+
+      const normalizeTranslated = (val: string) => {
+        if (!val) return val;
+        const collapsed = val.replace(/%\s+/g, "%").replace(/\+/g, " ");
+        if (/%[0-9a-fA-F]{2}/.test(collapsed)) {
+          try {
+            return decodeURIComponent(collapsed);
+          } catch {
+            return collapsed
+              .replace(/%20/gi, " ")
+              .replace(/%2C/gi, ",")
+              .replace(/%2E/gi, ".")
+              .replace(/%3A/gi, ":")
+              .replace(/%27/gi, "'");
+          }
+        }
+        return collapsed;
+      };
+
+      for (const block of textBlocks) {
+        try {
+          const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(block)}&langpair=${languageFrom}|${languageToUse}`;
           const response = await fetch(apiUrl);
           const data = await response.json();
-          return data.responseData.translatedText;
-        })
-      );
+          const translated = data?.responseData?.translatedText;
+          translatedBlocks.push(
+            typeof translated === "string" ? normalizeTranslated(translated) : block
+          );
+        } catch (error) {
+          console.warn("Translation error for block, returning original:", error);
+          translatedBlocks.push(block);
+        }
+      }
 
-      return translatedBlocks.join(' ');
+      const joined = translatedBlocks.join(' ');
+      console.log(`✅ >>> Translated Text: ${joined}`);
+      return joined;
 
     } catch (error) {
       return text; // Fallback to original text if translation fails
@@ -281,7 +311,7 @@ const ParticipatoryProcessList = () => {
 const styles = subsciptionStyles();
 
 export default ParticipatoryProcessList;*/
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Image, AccessibilityInfo } from 'react-native';
 import { useNavigation, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -294,6 +324,7 @@ import enFlag from '@assets/flags/en.png';
 import itFlag from '@assets/flags/it.png';
 import deFlag from '@assets/flags/de.png';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import SimplifyTextButton from '@/components/screen/SimplifyTextButton';
 import useDecidimData from '@hooks/useDecidimData';
 import { subsciptionStyles } from '@styles/SubscriptionStyles';
 import { franc } from 'franc';
@@ -302,6 +333,8 @@ import { colorTheme } from "@styles/ColorTheme";
 import { LanguageContext } from "@context/LanguageContextProvider";
 import { I18nContext } from "@app/_layout";
 import { useSpeech } from "@context/SpeechProvider"; // Import SpeechProvider hook
+import { usePlatformContext } from "@context/PlatformContextProvider";
+import { useSimplifierSettings } from "@context/SimplifierContextProvider";
 const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
 const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
 const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
@@ -329,11 +362,18 @@ const ParticipatoryProcessList = () => {
   const { processes, loading, error, getParticipatoryProcesses } = useDecidimData();
   const { simplify,translateText } = useLanguageService();
   const { speak, stop, isSpeaking } = useSpeech(); // Use SpeechProvider
-  const locale = 'ca';
+  const { selectedPlatform } = usePlatformContext();
+  const locale = useMemo(() => {
+    if (selectedPlatform?.label?.toLowerCase().includes("bologna")) return "it";
+    if (selectedPlatform?.label?.toLowerCase().includes("barcelona")) return "ca";
+    return "en";
+  }, [selectedPlatform?.label]);
   const router = useRouter();
   const { language } = useContext(LanguageContext);
   const { i18n } = useContext(I18nContext);
   const themeColors = colorTheme();
+  const { settings: simplifierSettings } = useSimplifierSettings();
+  const showSingleSimplify = simplifierSettings.provider === "idem";
 
   const [translatedItems, setTranslatedItems] = useState({});
   const [simplifiedItems, setSimplifiedItems] = useState({});
@@ -343,7 +383,7 @@ const ParticipatoryProcessList = () => {
   const [lastActionItems, setLastActionItems] = useState({});
   useEffect(() => {
     getParticipatoryProcesses(locale);
-  }, []);
+  }, [locale, selectedPlatform?.url]);
 
   const calculateDaysToGo = (endDate) => {
     const end = new Date(endDate);
@@ -400,27 +440,65 @@ const ParticipatoryProcessList = () => {
     }
   };
   
+  const decodeHtmlEntities = (text) => {
+    if (!text) return "";
   
+    return text
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&hellip;/g, '…');
+  };
+  const cleanText = (text) => {
+    if (!text) return "";
+    const noTags = text.replace(/<\/?[^>]+(>|$)/g, ""); // remove HTML tags
+    return decodeHtmlEntities(noTags); // decode basic entities
+  };
 
+  
   const handleTranslate = async (id, title, description) => {
     setIsTranslating(true);
-    const langCodeTitle = franc(title);
-    const langCodeDescription = franc(description);
+    console.log('Title:', title );
+    console.log('description:', description );
+    const cleanedTitle = cleanText(title);
+    const cleanedDesc= cleanText(description);
+    console.log('Clean Title:', cleanedTitle );
+    console.log('Clean description:', cleanedDesc );
+    const langCodeTitle = detectLanguage(cleanedTitle);
+    const langCodeDescription = detectLanguage(cleanedDesc);
 
-    const languageMapping = {
-      'cat': 'ca',
-      'spa': 'es',
-      'eng': 'en',
-      'fra': 'ca'
+  
+    const languageMapping: Record<string, string> = {
+      cat: 'ca',
+      spa: 'es',
+      eng: 'en',
+      fra: 'fr',
+      deu: 'de',
+      ita: 'it',
     };
-    console.log(langCodeTitle + ' ' + language);
-    const detectedLangTitle = languageMapping[langCodeTitle] || language;
-    const detectedLangDescription = languageMapping[langCodeDescription] || language;
 
+    const platformFallback =
+      selectedPlatform?.label?.toLowerCase().includes("bologna")
+        ? "it"
+        : selectedPlatform?.label?.toLowerCase().includes("barcelona")
+        ? "ca"
+        : "en";
+
+    const resolveLang = (code: string) => languageMapping[code] || platformFallback;
+
+    const detectedLangDescription = resolveLang(langCodeDescription);
+    const detectedLangTitle =
+      langCodeTitle === 'und' ? detectedLangDescription : resolveLang(langCodeTitle);
+    console.log('🌍 Detected title lang:', langCodeTitle, '→', detectedLangTitle);
+    console.log('🌍 Detected desc lang:', langCodeDescription, '→', detectedLangDescription);
+  
     try {
-      const translatedTitle = await translateText(title, detectedLangTitle,language);
-      const translatedDescription = await translateText(description, detectedLangDescription,language);
-
+      const translatedTitle = await translateText(cleanedTitle, detectedLangTitle, language);
+      const translatedDescription = await translateText(cleanedDesc, detectedLangDescription, language);
+  
       setTranslatedItems((prev) => ({
         ...prev,
         [id]: {
@@ -428,17 +506,19 @@ const ParticipatoryProcessList = () => {
           translatedDescription
         }
       }));
-              // 🔄 Track last action as translation
-              setLastActionItems((prev) => ({
-                ...prev,
-                [id]: "translate"
-              }));
+  
+      setLastActionItems((prev) => ({
+        ...prev,
+        [id]: "translate"
+      }));
     } catch (error) {
+      console.error("Translation error:", error);
     } finally {
       setIsTranslating(false);
     }
   };
-
+  
+  
   const simplifyText = async (text, proficiency) => {
     setIsSimplifying(true);
     const detectedLanguage = detectLanguage(text);
@@ -511,9 +591,11 @@ const ParticipatoryProcessList = () => {
               <Text style={[styles.itemTitle, { color: themeColors.text }]}>{title}</Text>
               {language && <Image source={{ uri: language.flag }} style={styles.flagIcon} />}
             </View>
-            <Text style={styles.daysToGo}>
-              {item.daysToGo} {i18n('days_to_participate')}
-            </Text>
+            {Number.isFinite(item.daysToGo) && item.daysToGo >= 0 && (
+              <Text style={styles.daysToGo}>
+                {item.daysToGo} {i18n('days_to_participate')}
+              </Text>
+            )}
             <Text style={[styles.itemDescription, { color: themeColors.text }]} accessible={false}>{description}</Text>
           </View>
         </TouchableOpacity>
@@ -530,21 +612,31 @@ const ParticipatoryProcessList = () => {
             <MaterialIcons name="translate" size={38} color="black" />
           </TouchableOpacity>
           <View style={styles.buttonGroup}>
-            <CustomButtonComponent
-              iconUri={b1ImageUri}
-              onPress={() => handleSimplify(item.id, 'b1', description)}
-              accessibilityLabel={i18n("b1button")}
-            />
-            <CustomButtonComponent
-              iconUri={a2ImageUri}
-              onPress={() => handleSimplify(item.id, 'a2', description)}
-              accessibilityLabel={i18n("a2button")}
-            />
-            <CustomButtonComponent
-              iconUri={a1ImageUri}
-              onPress={() => handleSimplify(item.id, 'a1', description)}
-              accessibilityLabel={i18n("a1button")}
-            />
+            {showSingleSimplify ? (
+              <SimplifyTextButton
+                label={i18n("aitextsimplify")}
+                onPress={() => handleSimplify(item.id, 'a2', description)}
+                accessibilityLabel={i18n("aitextsimplify")}
+              />
+            ) : (
+              <>
+                <CustomButtonComponent
+                  iconUri={b1ImageUri}
+                  onPress={() => handleSimplify(item.id, 'b1', description)}
+                  accessibilityLabel={i18n("b1button")}
+                />
+                <CustomButtonComponent
+                  iconUri={a2ImageUri}
+                  onPress={() => handleSimplify(item.id, 'a2', description)}
+                  accessibilityLabel={i18n("a2button")}
+                />
+                <CustomButtonComponent
+                  iconUri={a1ImageUri}
+                  onPress={() => handleSimplify(item.id, 'a1', description)}
+                  accessibilityLabel={i18n("a1button")}
+                />
+              </>
+            )}
           </View>
           <TouchableOpacity
             style={styles.iconButton}
@@ -588,5 +680,3 @@ const ParticipatoryProcessList = () => {
 const styles = subsciptionStyles();
 
 export default ParticipatoryProcessList;
-
-

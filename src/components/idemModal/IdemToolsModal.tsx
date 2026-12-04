@@ -28,6 +28,7 @@ import a1Image from "@assets/iconLanguages/a1.png";
 import a2Image from "@assets/iconLanguages/a2.png";
 import b1Image from "@assets/iconLanguages/b1.png";
 import CustomButtonComponent from "@/components/screen/CustomButtonComponent";
+import SimplifyTextButton from "@/components/screen/SimplifyTextButton";
 import AnimatedProgressBar from "@/components/progressBar/ProgressBar";
 import Constants from "expo-constants";
 import Colors from "@styles/Colors";
@@ -36,6 +37,7 @@ import CameraComponent from "@/components/camera/CameraComponent";
 import { useThemeContext } from "@context/ThemeContextProvider";
 import { LanguageContext } from '@context/LanguageContextProvider'; 
 import Toast from "react-native-root-toast";
+import { useSimplifierSettings } from "@context/SimplifierContextProvider";
 
 interface IdemToolsModalProps {
   isVisible: boolean;
@@ -49,9 +51,11 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
   const { voicestate, startRecognizing, stopRecognizing, resetState, isReady } = useVoice();
   const { openGallery, resetPhotoPath, resetImageSource, recognisedText, showCamera, setEnableCamera, isRecognising } = useCamera();
   //const { capitoSimplify, capitoAssistanceScores } = useCapitoService();
-    const { simplify, calculateTtlScore } = useLanguageService();
+  const { simplify, calculateTtlScore } = useLanguageService();
+  const { settings: simplifierSettings } = useSimplifierSettings();
   const { language } = useContext(LanguageContext); // Current language context
   const { i18n } = useContext(I18nContext); // Multilingual context
+  const showSingleSimplify = simplifierSettings.provider === "idem";
 
   const [text, setText] = useState("");
   const [translate, setTranslate] = useState(false);
@@ -78,6 +82,7 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
   };
 
   const clearState = () => {
+       console.log('clearState !!!!! toolsmodal' );
     setIsPlaying(false);
     setText("");
     setHideToolBar(false);
@@ -230,30 +235,40 @@ const IdemToolsModal: React.FC<IdemToolsModalProps> = ({ isVisible, onClose, onS
             </View>
             {!hideControls && !hideSimplify && (
               <View style={[styles.buttonsAIRow, { backgroundColor: themeColors.background }]}>
-                <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
-                  <CustomButtonComponent
-                    iconUri={b1ImageUri}
-                    shadowColor="grey"
-                    onPress={() => simplifyText("b1")}
-                    accessibilityLabel={i18n("simpleLanguage_accessibility_label")}
-                  />
-                </View>
-                <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
-                  <CustomButtonComponent
-                    iconUri={a2ImageUri}
-                    shadowColor="grey"
+                {showSingleSimplify ? (
+                  <SimplifyTextButton
+                    label={i18n("aitextsimplify")}
                     onPress={() => simplifyText("a2")}
-                    accessibilityLabel={i18n("easyLanguage_accessibility_label")}
+                    accessibilityLabel={i18n("aitextsimplify")}
                   />
-                </View>
-                <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
-                  <CustomButtonComponent
-                    iconUri={a1ImageUri}
-                    shadowColor="grey"
-                    onPress={() => simplifyText("a1")}
-                    accessibilityLabel={i18n("easyRead_accessibility_label")}
-                  />
-                </View>
+                ) : (
+                  <>
+                    <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
+                      <CustomButtonComponent
+                        iconUri={b1ImageUri}
+                        shadowColor="grey"
+                        onPress={() => simplifyText("b1")}
+                        accessibilityLabel={i18n("simpleLanguage_accessibility_label")}
+                      />
+                    </View>
+                    <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
+                      <CustomButtonComponent
+                        iconUri={a2ImageUri}
+                        shadowColor="grey"
+                        onPress={() => simplifyText("a2")}
+                        accessibilityLabel={i18n("easyLanguage_accessibility_label")}
+                      />
+                    </View>
+                    <View style={[styles.buttonContainer, { backgroundColor: themeColors.background }]}>
+                      <CustomButtonComponent
+                        iconUri={a1ImageUri}
+                        shadowColor="grey"
+                        onPress={() => simplifyText("a1")}
+                        accessibilityLabel={i18n("easyRead_accessibility_label")}
+                      />
+                    </View>
+                  </>
+                )}
               </View>
             )}
             {!hideControls && !hideToolBar && (

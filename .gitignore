@@ -47,3 +47,8 @@ web-build/
 *.ipa
 *.apk
 *.aab
+
+# Local configuration containing credentials
+/app.json
+/src/config/sharedComments.ts
+/src/components/utils/translate.js

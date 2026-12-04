@@ -5,7 +5,9 @@ import Modal from 'react-native-modal';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router, useFocusEffect } from 'expo-router';
-import decidimbannerImage from '@assets/images/decidimbanner.png';
+import decidimBannerDarkImage from '@assets/images/decidimbannerdark.png';
+import decidimBannerLightImage from '@assets/images/decidimbannerlight.png';
+import decidimbolognaImage from '@assets/images/decidimbologna.png';
 import bannerImage from '@assets/images/bannerlogo.png';
 import a1Image from '@assets/iconLanguages/a1.png';
 import a2Image from '@assets/iconLanguages/a2.png';
@@ -14,6 +16,7 @@ import { MaterialIcons } from '@expo/vector-icons';  // Ensure MaterialIcons is 
 import FeatherIcon from '@expo/vector-icons/Feather'; // Make sure to import FeatherIcon correctly
 import { Ionicons } from '@expo/vector-icons';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import SimplifyTextButton from '@/components/screen/SimplifyTextButton';
 import ParticipatoryProcessList from '@/components/participate/ParticipatoryProcessList'; // Ensure the correct import
 import { franc } from 'franc';
 import CookieManager from '@react-native-cookies/cookies';
@@ -25,6 +28,7 @@ import AnimatedProgressBar from "@components/progressBar/ProgressBar";
 import { participatoryStyles } from "@styles/ParticipatoryStyles";
 import { useThemeContext } from "../context/ThemeContextProvider";
 import { usePlatformContext } from "@context/PlatformContextProvider";
+import { useSimplifierSettings } from "@context/SimplifierContextProvider";
 import { Colors } from "react-native/Libraries/NewAppScreen";
 import { colorTheme } from "@styles/ColorTheme";
 import IdemToolsModal from '@/components/idemModal/IdemToolsModal';
@@ -33,6 +37,7 @@ import { I18nContext } from "@app/_layout";
 const SubscriptionScreen = () => {
   const styles = participatoryStyles();
   const themeColors = colorTheme();
+  const theme = useThemeContext();
   const { selectedPlatform } = usePlatformContext();
   const webRefer = useRef(null);
   const slideAnim = useRef(new Animated.Value(-150)).current; // Initial position off-screen
@@ -62,6 +67,7 @@ const SubscriptionScreen = () => {
     capitoAssistanceTokens,
   } = useCapitoService();*/
      const { simplify,translateText } = useLanguageService();
+  const { settings: simplifierSettings } = useSimplifierSettings();
   const [isBottomSheetExpanded, setIsBottomSheetExpanded] = useState(false);
   const [selectedText, setSelectedText] = useState("");
   const [languageFrom, setLanguageFrom] = useState("");
@@ -70,14 +76,38 @@ const SubscriptionScreen = () => {
   const { top } = useSafeAreaInsets();
   const snapPoints = useMemo(() => ["75%", "90%"], []);
   const [isWebView, setIsWebView] = useState(selectedPlatform?.webview || false);
-  let bannerImageUri = '';
-  if (selectedPlatform?.webview) {
-    bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
-
-  } else {
-    bannerImageUri = Image.resolveAssetSource(decidimbannerImage).uri;
-
-  }
+  const showSingleSimplify = simplifierSettings.provider === "idem";
+  const decidimBannerSource =
+    theme === "light" ? decidimBannerDarkImage : decidimBannerLightImage;
+  const platformBannerSource = selectedPlatform?.webview
+    ? bannerImage
+    : selectedPlatform?.label?.toLowerCase().includes("bologna")
+      ? decidimbolognaImage
+      : decidimBannerSource;
+  // Keep these diagnostics available in release: APK asset resolution can
+  // differ from Metro, and onError alone does not show an empty source.
+  const logBanner = (event: string, details = {}) => {
+    console.log('[ParticipationBanner]', JSON.stringify({
+      diagnosticVersion: 2,
+      event,
+      platform: selectedPlatform?.label,
+      theme,
+      ...details,
+    }));
+  };
+  useEffect(() => {
+    logBanner('source', {
+      assetId: platformBannerSource,
+      resolved: Image.resolveAssetSource(platformBannerSource),
+    });
+  }, [platformBannerSource, selectedPlatform?.label, theme]);
+  const handleBannerError = (event) => {
+    console.warn('[ParticipationBanner] Image failed to load', {
+      platform: selectedPlatform?.label,
+      theme,
+      error: event.nativeEvent.error,
+    });
+  };
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
   const b1ImageUri = Image.resolveAssetSource(b1Image).uri;
@@ -97,6 +127,14 @@ const SubscriptionScreen = () => {
   const expirationDate = new Date();
   expirationDate.setDate(expirationDate.getDate() + 5); // Adds 5 days
   const [webViewKey, setWebViewKey] = useState(0); // Key to force reload
+
+  useEffect(() => {
+    if (selectedPlatform) {
+      setUrl(selectedPlatform.url);
+      setIsWebView(selectedPlatform.webview || false);
+      setWebViewKey((k) => k + 1);
+    }
+  }, [selectedPlatform]);
 
   useEffect(() => {
     // ✅ Only set cookies if URL exists
@@ -171,19 +209,51 @@ const SubscriptionScreen = () => {
 
 
   const injectedJavaScript = `
-  // Function to handle CKEditor instances
+  (function() {
+  if (window.__idemInteractionInstalled) return;
+  window.__idemInteractionInstalled = true;
+
+  function sendEditorTap(event, element, editor) {
+    if (!event.isTrusted || !element || element.disabled || element.readOnly) return;
+    if (window.getSelection().toString().trim()) return;
+    var inputType = editor ? 'textarea' : (element.type || '').toLowerCase();
+    var inputName = editor ? editor.name : (element.name || element.id || '');
+    var identity = [inputName, element.id, element.autocomplete].join(' ').toLowerCase();
+    if (!inputName || ['text', 'textarea'].indexOf(inputType) < 0) return;
+    if (/password|passwd|pass|login|email|search|button|username/.test(identity) || inputName.toLowerCase() === 'name') return;
+    window.ReactNativeWebView.postMessage(JSON.stringify({
+      type: editor ? 'ckeditor-focused' : 'input-focused',
+      userInitiated: true,
+      inputType: inputType,
+      inputName: inputName,
+      inputValue: editor ? editor.getData() : element.value,
+      elementIndex: Math.max(0, Array.from(document.getElementsByName(inputName)).indexOf(element))
+    }));
+  }
+
+  function setupEditorTap(editor) {
+    function bindEditable() {
+      var editable = editor.editable && editor.editable();
+      var element = editable && editable.$;
+      if (!element || element.__idemTapInstalled) return;
+      element.__idemTapInstalled = true;
+      element.addEventListener('click', function(event) {
+        if (editor.readOnly || element.ownerDocument.getSelection().toString().trim()) return;
+        sendEditorTap(event, editor.element.$, editor);
+      });
+    }
+    if (!editor.__idemTapInstalled) {
+      editor.__idemTapInstalled = true;
+      editor.on('contentDom', bindEditable);
+    }
+    bindEditable();
+  }
+
   function setupCKEditorListeners() {
     if (typeof CKEDITOR !== 'undefined') {
       for (var instance in CKEDITOR.instances) {
-        CKEDITOR.instances[instance].on('focus', function() {
-          window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ckeditor-focused', inputName: this.name, inputValue: this.getData(), elementIndex: Array.from(document.getElementsByName(this.name)).indexOf(document.getElementsByName(this.name)[0]) }));
-        });
-        CKEDITOR.instances[instance].on('blur', function() {
-          window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ckeditor-blurred', inputName: this.name }));
-        });
+        setupEditorTap(CKEDITOR.instances[instance]);
       }
-    } else {
-      console.log('CKEDITOR is not defined');
     }
   }
 
@@ -191,13 +261,13 @@ const SubscriptionScreen = () => {
   window.addEventListener('load', function() {
     setupCKEditorListeners();
   });
+  setupCKEditorListeners();
 
   // Observe DOM changes to dynamically detect CKEditor instances
   var observer = new MutationObserver(function(mutations) {
     mutations.forEach(function(mutation) {
       if (mutation.addedNodes.length > 0 || mutation.removedNodes.length > 0) {
         setupCKEditorListeners();
-        console.log('DOM mutation detected, setting up CKEditor listeners');
       }
     });
   });
@@ -207,10 +277,9 @@ const SubscriptionScreen = () => {
     subtree: true
   });
 
-  // Detect focus on input or textarea elements
-  document.addEventListener('focusin', (event) => {
+  document.addEventListener('click', (event) => {
     if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') {
-      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'input-focused', inputName: event.target.name || event.target.id, inputValue: event.target.value, elementIndex: Array.from(document.getElementsByName(event.target.name || event.target.id)).indexOf(event.target) }));
+      sendEditorTap(event, event.target, null);
     }
   });
 
@@ -233,6 +302,8 @@ const SubscriptionScreen = () => {
       window.getSelection().removeAllRanges();
     }
   }, { passive: false });
+  })();
+  true;
 `;
 
 
@@ -433,44 +504,35 @@ const SubscriptionScreen = () => {
   const handleWebViewMessage = useCallback(
     (event: any) => {
       const data = JSON.parse(event.nativeEvent.data);
-      console.log(
-        `${data.type} --- ${data.inputType} --- ${data.inputName} --- ${data.inputValue} --- ${data.elementIndex}`
-      );
+      console.log('[WebViewInteraction]', {
+        type: data.type,
+        inputType: data.inputType,
+        userInitiated: data.userInitiated === true,
+        textLength: typeof data.text === 'string' ? data.text.length : 0,
+      });
 
       if (data.type === "input-focused" || data.type === "ckeditor-focused") {
+        const inputName = typeof data.inputName === 'string' ? data.inputName : '';
+        const inputType = typeof data.inputType === 'string' ? data.inputType.toLowerCase() : '';
+        if (data.userInitiated !== true || !inputName ||
+          !['text', 'textarea'].includes(inputType) ||
+          /password|passwd|pass|login|email|search|button|username/i.test(inputName) ||
+          inputName.toLowerCase() === 'name') {
+          console.log('[WebViewInteraction] Editor open ignored');
+          return;
+        }
         if (selectionTimer) {
-          console.log("INPUT - FOCUS");
           clearTimeout(selectionTimer);
           setSelectionTimer(null);
-          if (
-            data.inputType !== "submit" &&
-            data.inputType !== "password" &&
-            data.inputType !== "email" &&
-            data.inputName !== "login" &&
-            data.inputName !== "name" &&
-            !data.inputName.includes("pass") &&
-            !data.inputName.includes("button")
-          ) {
-            setFocusedInputName(data.inputName);
-            setFocusedInputIndex(data.elementIndex);
-            setInputValue(stripHtmlTags(data.inputValue)); // Set the current value of the input field, stripped of HTML
-            hideKeyBoard();
-            setTimeout(() => {
-              setModalVisible(true);
-            }, 100);
-          }
-        } else {
-          if (data.type === "ckeditor-focused") {
-            console.log("ckeditor-focused");
-            setFocusedInputName(data.inputName);
-            setFocusedInputIndex(data.elementIndex);
-            setInputValue(stripHtmlTags(data.inputValue)); // Set the current value of the input field, stripped of HTML
-            hideKeyBoard();
-            setTimeout(() => {
-              setModalVisible(true);
-            }, 100);
-          }
         }
+        setFocusedInputName(inputName);
+        setFocusedInputIndex(data.elementIndex);
+        setInputValue(stripHtmlTags(typeof data.inputValue === 'string' ? data.inputValue : ''));
+        hideKeyBoard();
+        console.log('[WebViewInteraction] Opening editor after direct tap', { inputType });
+        setTimeout(() => {
+          setModalVisible(true);
+        }, 100);
       } else {
         console.log(data.type + "---" + data.text?.trim());
         if (selectionTimer) {
@@ -818,9 +880,6 @@ const SubscriptionScreen = () => {
     }
   };
 
-
-
-  const theme = useThemeContext();
   return (
     <SafeAreaView style={[styles.page, { backgroundColor: themeColors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
@@ -832,11 +891,16 @@ const SubscriptionScreen = () => {
             </TouchableOpacity>
           )}
           <View style={styles.bannerContainer}>
-            {selectedPlatform?.webview ? (
-              <Image style={{ width: '35%', height: 45 }} source={{ uri: bannerImageUri }} />
-            ) : (
-              <Image style={{ width: '60%', height: 45 }} source={{ uri: bannerImageUri }} />
-            )}
+            <Image
+              style={{ width: selectedPlatform?.webview ? '35%' : '60%', height: 45 }}
+              source={platformBannerSource}
+              resizeMode="contain"
+              onError={handleBannerError}
+              onLoadStart={() => logBanner('load-start')}
+              onLoad={(event) => logBanner('loaded', { source: event.nativeEvent.source })}
+              onLoadEnd={() => logBanner('load-end')}
+              onLayout={(event) => logBanner('layout', event.nativeEvent.layout)}
+            />
           </View>
           <View style={styles.spacer} />
         </View>
@@ -867,7 +931,7 @@ const SubscriptionScreen = () => {
         {isSelectionStarted && (
           <View style={styles.buttonSimpleContainer}>
             <TouchableOpacity onPress={() => { console.log('Button click'); touchEnd(); }} style={styles.imageButton}>
-              <Image source={{ uri: bannerImageUri }} style={styles.image} />
+              <Image source={platformBannerSource} style={styles.image} resizeMode="contain" onError={handleBannerError} />
             </TouchableOpacity>
           </View>
         )}
@@ -883,32 +947,43 @@ const SubscriptionScreen = () => {
 >
   <View style={styles.contentContainer}>
     <View style={styles.bannerModal}>
-      <Image style={{ width: 140, height: 45 }} source={{ uri: bannerImageUri }} />
+      <Image style={{ width: 140, height: 45 }} source={platformBannerSource} resizeMode="contain" onError={handleBannerError} />
     </View>
 
-    <View style={styles.buttonRow}>
+      <View style={styles.buttonRow}>
       <TouchableOpacity style={styles.iconButton} onPress={handleTranslate}>
         <MaterialIcons name="translate" size={24} color="black" />
       </TouchableOpacity>
 
       <View style={styles.buttonGroup}>
-        <CustomButtonComponent
-          iconUri={b1ImageUri}
-          onPress={() => simplifyText(false, selectedText, "b1")}
-          disabled={isLoading} // ✅ Disable when loading
-        />
-        <CustomButtonComponent
-          iconUri={a2ImageUri}
-          onPress={() => simplifyText(false, selectedText, "a2")}
-          disabled={isLoading} // ✅ Disable when loading
-        />
-        <CustomButtonComponent
-          iconUri={a1ImageUri}
-          onPress={() => simplifyText(false, selectedText, "a1")}
-          disabled={isLoading} // ✅ Disable when loading
-        />
+        {showSingleSimplify ? (
+          <SimplifyTextButton
+            label={i18n("aitextsimplify")}
+            onPress={() => simplifyText(false, selectedText, "a2")}
+            disabled={isLoading}
+            accessibilityLabel={i18n("aitextsimplify")}
+          />
+        ) : (
+          <>
+            <CustomButtonComponent
+              iconUri={b1ImageUri}
+              onPress={() => simplifyText(false, selectedText, "b1")}
+              disabled={isLoading}
+            />
+            <CustomButtonComponent
+              iconUri={a2ImageUri}
+              onPress={() => simplifyText(false, selectedText, "a2")}
+              disabled={isLoading}
+            />
+            <CustomButtonComponent
+              iconUri={a1ImageUri}
+              onPress={() => simplifyText(false, selectedText, "a1")}
+              disabled={isLoading}
+            />
+          </>
+        )}
 
-        {languageFrom === "ca" && (
+        {!showSingleSimplify && languageFrom === "ca" && (
           <View style={styles.cover}>
             {/* Optional: Add text or icon to indicate disabled */}
           </View>

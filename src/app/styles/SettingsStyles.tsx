@@ -270,7 +270,28 @@ export const platformScreenStyles = () => {
       paddingRight: 20,
       paddingTop: 50,
     },
+addPlatformButton: {
+  marginTop: 20,
+  marginBottom: 30,
+  marginHorizontal: 16,
+  paddingVertical: 14,
+  borderRadius: 12,
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: "#007BFF", // Bootstrap-like blue
+  elevation: 3, // Android shadow
+  shadowColor: "#000", // iOS shadow
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.2,
+  shadowRadius: 2,
+},
 
+addPlatformText: {
+  fontSize: 16,
+  fontWeight: "700",
+  color: "white",
+  textAlign: "center",
+},
     headerText: {
       fontSize: 20,
       alignSelf: "center",
@@ -343,8 +364,11 @@ export const platformScreenStyles = () => {
       alignItems: "center",
     },
     noWebViewText: {
-      fontSize: 18,
-      color: "#333",
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#007BFF", // bright blue
+    textAlign: "center",
+    marginVertical: 10,
     },
     textInputContainer: {
       padding: 5,
@@ -389,7 +413,18 @@ export const platformScreenStyles = () => {
       flexGrow: 1,
       flexShrink: 1,
       flexBasis: 0,
-    },
+    },   field: { marginBottom: 14, alignSelf: "stretch" },
+fieldLabel: { fontSize: 14, fontWeight: "600", marginBottom: 6, lineHeight: 18 },
+inputRow: {
+  flexDirection: "row",
+  alignItems: "center",
+  borderWidth: 1,
+  borderRadius: 12,
+  paddingHorizontal: 12,
+  paddingVertical: 10,
+},
+input: { fontSize: 16, lineHeight: 20, paddingVertical: 0 },
+fieldError: { marginTop: 6, color: "#E84C3D", fontSize: 12 },
   });
 };
 

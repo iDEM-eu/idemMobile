@@ -110,14 +110,27 @@ export const useLanguageService = () => {
   };
 };
 */
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { franc } from "franc";
-import { useCapitoService } from "@hooks/useCapitoService";
+import { useLanguageSimplifier } from "@hooks/useLanguageSimplifier";
+import { usePlatformContext } from "@context/PlatformContextProvider";
+import Constants from "expo-constants";
+import { LanguageContext } from "@context/LanguageContextProvider";
 
 export const useLanguageService = () => {
   const [isTranslating, setIsTranslating] = useState(false);
   const [isSimplifying, setIsSimplifying] = useState(false);
-  const { capitoSimplify, capitoAssistanceScores } = useCapitoService();
+  const { simplifyText: simplifyWithProvider, fetchScores, provider } = useLanguageSimplifier();
+  const { language } = useContext(LanguageContext) || {};
+  const { selectedPlatform } = usePlatformContext();
+  const deeplApiKey = (Constants?.expoConfig as any)?.extra?.deeplApiKey || "";
+
+  const platformLanguageHint = (() => {
+    const label = selectedPlatform?.label?.toLowerCase() || "";
+    if (label.includes("bologna")) return "it";
+    if (label.includes("barcelona")) return "ca";
+    return null;
+  })();
 
   const detectLanguage = (text) => {
     const langCode = franc(text);
@@ -129,7 +142,20 @@ export const useLanguageService = () => {
       ita: "it",
       und: "en",
     };
-    return languageMapping[langCode] || "und";
+    const detected = languageMapping[langCode] || "und";
+    if (platformLanguageHint === "it" && (detected === "und" || detected === "ca")) {
+      return "it";
+    }
+    if (platformLanguageHint === "ca" && detected === "und") {
+      return "ca";
+    }
+    return detected;
+  };
+
+  const normalizeTargetLang = (value?: string | null) => {
+    if (!value) return null;
+    const short = value.trim().toLowerCase().split(/[-_]/)[0];
+    return ["en", "es", "it", "ca"].includes(short) ? short : null;
   };
 
   /*const translateText = async (text, fromLang, toLang) => {
@@ -153,7 +179,7 @@ export const useLanguageService = () => {
 
     return translatedBlocks.join(" ");
   };*/
-  const translateText = async (text, fromLang, toLang = "en") => {
+  const translateText = async (text, fromLang, toLang = "en", skipCatalanTwoStep = false) => {
     try {
       if (!text || !fromLang) {
         console.error("❌ Missing required parameters: text or fromLang.");
@@ -179,36 +205,119 @@ export const useLanguageService = () => {
         textBlocks.push(text.substring(i, i + blockSize));
       }
   
-      // Perform parallel translation requests
-      const translatedBlocks = await Promise.all(
-        textBlocks.map(async (block) => {
+      const translatedBlocks: string[] = [];
+
+      const normalizeTranslated = (val: string) => {
+        if (!val) return val;
+        const collapsed = val.replace(/%\s+/g, "%").replace(/\+/g, " ");
+        if (/%[0-9a-fA-F]{2}/.test(collapsed)) {
           try {
-            const apiUrl = `https://api.mymemory.translated.net/get?q=${block}&langpair=${fromLang}|${toLang}`;
-            const response = await fetch(apiUrl);
-            const data = await response.json();
-  
-            if (data.responseData && data.responseData.translatedText) {
-              let translatedText = data.responseData.translatedText;
-  
-              // ✅ Safe decoding: Only decode if it's properly encoded
-              try {
-                translatedText = decodeURIComponent(translatedText);
-              } catch (decodeError) {
-                console.warn("⚠️ Decode failed, returning original translation:", decodeError);
-              }
-  
-              return translatedText;
-            } else {
-              console.warn("⚠️ Translation API returned an unexpected response:", data);
-              return block; // Fallback to original text if translation fails
-            }
-          } catch (error) {
-            console.error("❌ Translation error:", error);
-            return block; // Return original text on failure
+            return decodeURIComponent(collapsed);
+          } catch {
+            // fall through to collapsed
           }
-        })
-      );
-  
+        }
+        return collapsed;
+      };
+      // Special two-step for Catalan: ca -> es (MyMemory) -> target (DeepL if available)
+      if (fromLang === "ca" && toLang !== "ca" && !skipCatalanTwoStep) {
+        try {
+          console.log("🔀 Catalan two-step: ca -> es");
+          const intermediate = await translateText(text, "ca", "es", true); // recurse without re-entering two-step
+          const finalLang = toLang || "en";
+          // After getting Spanish, try DeepL (supported) or fallback MyMemory again
+          try {
+            const dlRes = await fetch("https://api-free.deepl.com/v2/translate", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+                Authorization: `DeepL-Auth-Key ${deeplApiKey}`,
+              },
+              body: `text=${encodeURIComponent(intermediate)}&target_lang=${finalLang.toUpperCase()}&source_lang=ES`,
+            });
+            if (dlRes.ok) {
+              const dlData = await dlRes.json();
+              const dlText = dlData?.translations?.[0]?.text;
+              if (dlText) {
+                const normalized = removeHtmlTags(dlText);
+                console.log(`✅ DeepL (es -> ${finalLang}) success: ${normalized}`);
+                return normalized;
+              }
+            } else {
+              console.warn("⚠️ DeepL (es->target) failed:", dlRes.status);
+            }
+          } catch (e) {
+            console.warn("⚠️ DeepL (es->target) error, falling back to MyMemory:", e);
+          }
+          // Fallback if DeepL es->target fails
+          return intermediate;
+        } catch (e) {
+          console.warn("⚠️ Catalan two-step failed, continuing:", e);
+        }
+      }
+
+      // Try DeepL first if key is present
+      if (deeplApiKey) {
+        try {
+          const deeplSupportedSources = new Set([
+            "bg","cs","da","de","el","en","es","et","fi","fr","hu","id","it","ja",
+            "ko","lt","lv","nb","nl","pl","pt","ro","ru","sk","sl","sv","tr","uk","zh"
+          ]);
+
+          const sourceForDeepl = deeplSupportedSources.has(fromLang) ? fromLang : "";
+          if (!sourceForDeepl && fromLang && fromLang !== "und") {
+            console.log(`ℹ️ DeepL: source ${fromLang} unsupported, using auto-detect`);
+          }
+
+          console.log(`🔵 DeepL: translating from ${fromLang} to ${toLang}`);
+          const dlRes = await fetch("https://api-free.deepl.com/v2/translate", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              Authorization: `DeepL-Auth-Key ${deeplApiKey}`,
+            },
+            body: `text=${encodeURIComponent(text)}&target_lang=${toLang.toUpperCase()}${
+              sourceForDeepl ? `&source_lang=${sourceForDeepl.toUpperCase()}` : ""
+            }`,
+          });
+          if (dlRes.ok) {
+            const dlData = await dlRes.json();
+            const dlText = dlData?.translations?.[0]?.text;
+            if (dlText) {
+              const normalized = removeHtmlTags(dlText);
+              console.log(`✅ DeepL success: ${normalized}`);
+              return normalized;
+            }
+          } else {
+            console.warn("⚠️ DeepL failed with status:", dlRes.status);
+          }
+        } catch (e) {
+          console.warn("⚠️ DeepL error, falling back to MyMemory:", e);
+        }
+      }
+
+      // MyMemory per-block
+      console.log(`🔁 MyMemory fallback: ${fromLang} -> ${toLang}`);
+      for (const block of textBlocks) {
+        try {
+          const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(block)}&langpair=${fromLang}|${toLang}&de=e.keane@mac.ie`;
+          const response = await fetch(apiUrl);
+          const data = await response.json();
+
+          if (data?.responseData?.translatedText) {
+            translatedBlocks.push(normalizeTranslated(data.responseData.translatedText));
+            console.log(`✅ MyMemory block translated`);
+          } else {
+            console.warn("⚠️ Translation API returned an unexpected response:", data);
+            translatedBlocks.push(block);
+          }
+        } catch (error) {
+          console.error("❌ Translation error:", error);
+          translatedBlocks.push(block);
+        }
+      }
+
+      // Join without additional decode/cleanup to avoid corrupting the output
       const translatedText = removeHtmlTags(translatedBlocks.join(" "));
       console.log(`✅ >>> Translated Text: ${translatedText}`);
       return translatedText;
@@ -217,23 +326,46 @@ export const useLanguageService = () => {
       return text; // Return original text if error occurs
     }
   };
+  const decodeHtmlEntities = (text) => {
+    if (!text) return "";
   
+    return text
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&hellip;/g, '…');
+  };
+  const cleanText = (text) => {
+    if (!text) return "";
+    const noTags = text.replace(/<\/?[^>]+(>|$)/g, ""); // remove HTML tags
+    return decodeHtmlEntities(noTags); // decode basic entities
+  };
 
   
   
   const handleTranslate = async (id, title, body, setTranslatedItems, targetLanguage = "en") => {
     setIsTranslating(true);
     try {
-      // Detect the language of both title and body
-      const detectedLangTitle = detectLanguage(title);
-      const detectedLangBody = detectLanguage(body);
+      const cleanedTitle = cleanText(title);
+      const cleanedDesc= cleanText(body);
+      // Detect language
+      const langCodeTitle = detectLanguage(cleanedTitle);
+      const langCodeBody = detectLanguage(cleanedDesc);
   
-      console.log(`🔍 Detected title language: ${detectedLangTitle}`);
-      console.log(`🔍 Detected body language: ${detectedLangBody}`);
+      console.log(`🔍 Detected title language: ${langCodeTitle}`);
+      console.log(`🔍 Detected body language: ${langCodeBody}`);
   
-      // Translate title and body while passing the detected language and target language
-      const translatedTitle = await translateText(title, detectedLangTitle, targetLanguage);
-      const translatedBody = await translateText(body, detectedLangBody, targetLanguage);
+      // If title language is 'und', fallback to body language
+      const detectedLangTitle = langCodeTitle === "und" ? langCodeBody : langCodeTitle;
+  
+      // Avoid unnecessary translations
+      const translatedTitle =
+        detectedLangTitle === targetLanguage ? title : await translateText(cleanedTitle, detectedLangTitle, targetLanguage);
+      const translatedBody =
+        langCodeBody === targetLanguage ? body : await translateText(cleanedDesc, langCodeBody, targetLanguage);
   
       setTranslatedItems((prev) => ({
         ...prev,
@@ -250,6 +382,7 @@ export const useLanguageService = () => {
       setIsTranslating(false);
     }
   };
+  
   
 
   const handleSimplify = async (id, level, description, setSimplifiedItems) => {
@@ -278,34 +411,52 @@ export const useLanguageService = () => {
    */
 const simplify = async (text, language = null, proficiency) => {
   try {
-    let detectedLanguage = language || detectLanguage(text);
-    let translatetrue =false;
-    console.log('detected ' + detectedLanguage);
-    // If text is in Catalan, translate to English first
-    if ((detectedLanguage === "ca")|| (detectedLanguage === "it")) {
-      console.log("Translating from " + detectedLanguage + " to English before simplification...");
-      console.log(text);
-      text = await translateText(text, detectedLanguage, "en");
-     // detectedLanguage = "en"; // Force English for Capito
-      translatetrue = true;
+    const detectedLanguage = detectLanguage(text);
+    const preferredLanguage = language || detectedLanguage;
+    const effectiveLanguage = detectedLanguage !== "und" ? detectedLanguage : preferredLanguage;
+    const translateToEnglish = (effectiveLanguage === "ca" || effectiveLanguage === "it") && provider !== "idem";
+    if (!translateToEnglish && (effectiveLanguage === "ca" || effectiveLanguage === "it")) {
+      console.log(`🔤 Skipping pre-translation for ${effectiveLanguage} because provider=${provider}`);
     }
 
-    // Call Capito API
-    const response = await capitoSimplify(text, translatetrue ==true ? 'en' : detectedLanguage, proficiency);
-
-    // Ensure response has valid data
-    if (!response || !response.content) {
-      console.error("Unexpected Capito API response:", response);
-      return text; // Return the original text as a fallback
+    let workingText = text;
+    if (translateToEnglish) {
+      console.log("Translating from " + effectiveLanguage + " to English before simplification...");
+      workingText = await translateText(text, effectiveLanguage, "en");
     }
 
-    let simplifiedText = response.content;
-   // console.log(detectedLanguage + ' !!!!!!!!!!');
-    // If original text was Catalan, translate back to Catalan
-    if (translatetrue) {
-      console.log("Translating back from English to " + detectedLanguage);
-      simplifiedText = await translateText(simplifiedText, "en", detectedLanguage);
-      console.log(simplifiedText);
+    const targetLanguage =
+      provider === "idem"
+        ? normalizeTargetLang(language) || effectiveLanguage
+        : translateToEnglish
+          ? "en"
+          : effectiveLanguage;
+
+    const simplifiedTextResponse = await simplifyWithProvider(
+      workingText,
+      targetLanguage,
+      proficiency
+    );
+
+    if (!simplifiedTextResponse) {
+      console.error("Unexpected simplifier response:", simplifiedTextResponse);
+      return text;
+    }
+
+    let simplifiedText = simplifiedTextResponse;
+    if (translateToEnglish) {
+      console.log("Translating back from English to " + effectiveLanguage);
+      simplifiedText = await translateText(simplifiedText, "en", effectiveLanguage);
+    }
+    if (provider === "idem" && targetLanguage && targetLanguage !== effectiveLanguage) {
+      const detectedSimplifiedLang = detectLanguage(simplifiedText);
+      if (detectedSimplifiedLang && detectedSimplifiedLang !== targetLanguage) {
+        console.log(`🌍 Translating iDEM output from ${detectedSimplifiedLang} to ${targetLanguage}`);
+        simplifiedText = await translateText(simplifiedText, detectedSimplifiedLang, targetLanguage);
+        console.log(`✅ iDEM translated output (${targetLanguage}):`, simplifiedText);
+      } else {
+        console.log(`✅ iDEM output already in target (${targetLanguage})`);
+      }
     }
 
     return simplifiedText;
@@ -324,17 +475,20 @@ const simplify = async (text, language = null, proficiency) => {
    */
   const calculateTtlScore = async (text, language = null) => {
     try {
-      let detectedLanguage = language || detectLanguage(text);
+      let detectedLanguage = detectLanguage(text);
+      if (detectedLanguage === "und" && language) {
+        detectedLanguage = language;
+      }
   
-      // Translate if the detected language is Catalan (ca)
-      if (detectedLanguage === "ca") {
-        console.log("Translating from Catalan to English before scoring...");
-        text = await translateText(text, "ca", "en");
+      // Translate if the detected language is Catalan or Italian before scoring
+      if (detectedLanguage === "ca" || detectedLanguage === "it") {
+        console.log(`Translating from ${detectedLanguage} to English before scoring...`);
+        text = await translateText(text, detectedLanguage, "en");
         detectedLanguage = "en"; // Force English for scoring
       }
   
       // Fetch scores
-      const scores = await capitoAssistanceScores(text, detectedLanguage);
+      const scores = await fetchScores(text, detectedLanguage);
   
       // Ensure the API response contains expected properties
       if (!scores || !scores.a1 || !scores.a2 || !scores.b1) {
@@ -346,7 +500,7 @@ const simplify = async (text, language = null, proficiency) => {
       return scores;
     } catch (e) {
       console.error("Error fetching TTL score:", e);
-      return { a1: { combined: 0 }, a2: { combined: 0 }, b1: { combined: 0 } }; // Prevent crashes
+      return { a1: { combined: 100 }, a2: { combined: 100 }, b1: { combined: 100 } }; // Prevent crashes
     }
   };
   
@@ -363,4 +517,3 @@ const simplify = async (text, language = null, proficiency) => {
     calculateTtlScore,
   };
 };
-

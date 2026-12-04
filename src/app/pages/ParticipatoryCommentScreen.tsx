@@ -6,10 +6,10 @@ import { participatoryCommentStyles } from '@styles/ParticipatoryCommentStyles';
 import FeatherIcon from '@expo/vector-icons/Feather';
 import { MaterialIcons, Ionicons } from '@expo/vector-icons';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import SimplifyTextButton from '@/components/screen/SimplifyTextButton';
 import a1Image from '@assets/iconLanguages/a1.png';
 import a2Image from '@assets/iconLanguages/a2.png';
 import b1Image from '@assets/iconLanguages/b1.png';
-import decidimbannerImage from '@assets/images/decidimbanner.png';
 import bannerImage from '@assets/images/bannerlogo.png';
 import caFlag from '@assets/flags/ca.png';
 import esFlag from '@assets/flags/es.png';
@@ -28,6 +28,9 @@ import { subsciptionStyles } from '../styles/SubscriptionStyles';
 import Colors from "@styles/Colors";
 import { colorTheme } from "@styles/ColorTheme";
 import { I18nContext } from "@app/_layout";
+import { useSharedComments } from "@hooks/useSharedComments";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSimplifierSettings } from "@context/SimplifierContextProvider";
 const ParticipatoryCommentScreen = () => {
   const styles = participatoryCommentStyles();
   const themeStyles = subsciptionStyles();
@@ -36,7 +39,7 @@ const ParticipatoryCommentScreen = () => {
    const { i18n } = useContext(I18nContext) || {} as I18nType; // Multilingual integration
   const { id, itemId } = useLocalSearchParams();
   const { components, loading, error, getParticipatoryProcessComponents, updateComponentsInStorage } = useDecidimData();
-  const { simplify, calculateTtlScore } = useLanguageService();
+  const { simplify, calculateTtlScore, detectLanguage } = useLanguageService();
   const [modalVisible, setModalVisible] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [selectedNode, setSelectedNode] = useState(null);
@@ -61,11 +64,192 @@ const ParticipatoryCommentScreen = () => {
   const [a2Score, seta2Score] = useState(0);
   const [b1Score, setb1Score] = useState(0);
   const [ttlScore, setttlScore] = useState(0);
+  const [sharedComments, setSharedComments] = useState([]);
+  const proposalRef = useRef<any>(null);
+  const [lastMergedKey, setLastMergedKey] = useState<string | null>(null);
+  const lastRemoteHash = useRef<string>("");
   const languages = [
     { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
     { id: 'es', value: 'es', label: 'Español', flag: Image.resolveAssetSource(esFlag).uri },
     { id: 'en', value: 'en', label: 'English', flag: Image.resolveAssetSource(enFlag).uri },
+    { id: 'it', value: 'it', label: 'Italiano', flag: Image.resolveAssetSource(require("@assets/flags/it.png")).uri },
   ];
+  const detectCommentFlagLang = (value: string) => {
+    const clean = (value || "").replace(/\s+/g, " ").trim();
+    const lower = clean.toLowerCase();
+    const normalized = lower.replace(/[^\wÀ-ÿ\s]/g, " ");
+    const englishHintPattern =
+      /(^|\s)(test|again|you|got|this|the|and|is|are|to|of|for|with|on|in|please|thanks|ok)(\s|$)/;
+    const strongCatalanMarkers = [
+      " em sembla ",
+      " la seva ",
+      " però ",
+      " tinc dubtes ",
+      " la solució ",
+      " finançat ",
+      " fons públics ",
+      " hi ha ",
+      " es poden ",
+      " història ",
+      " llengua ",
+      " qualsevol ",
+      " si es comença ",
+      " més burocràcia ",
+      " més despesa ",
+      " sovint ",
+      " convivència ",
+      " potser ",
+      " espais culturals ",
+      " hi tinguin ",
+      " igualtat de condicions ",
+      " en lloc de ",
+    ];
+    const catalanMarkerHits = strongCatalanMarkers.filter((marker) =>
+      ` ${lower} `.includes(marker)
+    ).length;
+    // Let obvious short English comments show EN instead of unknown.
+    if (clean.length < 40 && englishHintPattern.test(lower)) {
+      console.log("[CommentFlag] english hint", {
+        preview: clean.slice(0, 120),
+        englishHint: true,
+      });
+      return "en";
+    }
+    if (catalanMarkerHits >= 2) {
+      console.log("[CommentFlag] catalan markers", {
+        preview: clean.slice(0, 120),
+        catalanMarkerHits,
+      });
+      return "ca";
+    }
+    const words = normalized.split(" ").filter(Boolean);
+    const hintSets = {
+      it: new Set(["mi", "stai", "sul", "ciao", "grazie", "per", "sono", "con", "non", "sei"]),
+      es: new Set(["que", "tal", "hola", "gracias", "para", "con", "estoy", "eres", "muy"]),
+      ca: new Set([
+        "que",
+        "hola",
+        "gracies",
+        "per",
+        "amb",
+        "soc",
+        "ets",
+        "molt",
+        "sembla",
+        "important",
+        "reconeixer",
+        "reconèixer",
+        "cultura",
+        "ciutat",
+        "dubtes",
+        "solucio",
+        "solució",
+        "equipaments",
+        "centres",
+        "programes",
+        "historia",
+        "història",
+        "llengua",
+        "patrimoni",
+        "sense",
+        "haver",
+        "estructura",
+        "col·lectiu",
+        "resultat",
+        "despesa",
+        "distancia",
+        "distància",
+        "comunitats",
+        "convivencia",
+        "convivència",
+        "potser",
+        "coherent",
+        "reforcar",
+        "reforçar",
+        "espais",
+        "compartits",
+        "garantir",
+        "inclosa",
+        "tinguin",
+        "igualtat",
+        "condicions",
+        "lloc",
+      ]),
+    } as const;
+    const score = (set: Set<string>) => words.reduce((n, w) => n + (set.has(w) ? 1 : 0), 0);
+    const itScore = score(hintSets.it);
+    const esScore = score(hintSets.es);
+    const caScore = score(hintSets.ca);
+    const maxScore = Math.max(itScore, esScore, caScore);
+    const hinted =
+      maxScore >= 2
+        ? itScore === maxScore && itScore > esScore && itScore > caScore
+          ? "it"
+          : esScore === maxScore && esScore > itScore && esScore > caScore
+            ? "es"
+            : caScore === maxScore && caScore > itScore && caScore > esScore
+              ? "ca"
+              : null
+        : null;
+    const hasStrongHint = maxScore >= 3;
+    // Short snippets: prefer hint or unknown.
+    if (!clean || clean.length < 12 || words.length < 3) {
+      console.log("[CommentFlag] short/empty", {
+        preview: clean.slice(0, 120),
+        wordCount: words.length,
+        catalanMarkerHits,
+        itScore,
+        esScore,
+        caScore,
+        hinted,
+      });
+      return hinted;
+    }
+    if (hasStrongHint && hinted) {
+      console.log("[CommentFlag] using strong hint", {
+        preview: clean.slice(0, 120),
+        wordCount: words.length,
+        catalanMarkerHits,
+        itScore,
+        esScore,
+        caScore,
+        hinted,
+      });
+      return hinted;
+    }
+    const code = franc(clean);
+    const mapping = { cat: "ca", spa: "es", eng: "en", ita: "it" } as const;
+    const mapped = mapping[code as keyof typeof mapping] || null;
+    console.log("[CommentFlag] franc result", {
+      preview: clean.slice(0, 120),
+      wordCount: words.length,
+      catalanMarkerHits,
+      itScore,
+      esScore,
+      caScore,
+      hinted,
+      francCode: code,
+      mapped,
+      chosen: mapped || hinted || null,
+    });
+    return mapped || hinted || null;
+  };
+  const resolveLanguageForFlag = (value: string) => {
+    const clean = (value || "").replace(/\s+/g, " ").trim().toLowerCase();
+    const directCatalanPattern =
+      /\b(em sembla|però|tinc|solució|llengua|qualsevol|aixecar|convivència|potser|tinguin|igualtat|ciutat|equipaments|història|patrimoni|col·lectiu)\b/;
+    const detected = directCatalanPattern.test(clean) ? "ca" : detectCommentFlagLang(value);
+    console.log("[CommentFlag] final language", {
+      preview: (value || "").replace(/\s+/g, " ").trim().slice(0, 120),
+      directCatalanMatch: directCatalanPattern.test(clean),
+      detected,
+    });
+    return languages.find((lang) => lang.id === detected);
+  };
+  const resolveTopicLanguageForFlag = (value: string) => {
+    const detected = (detectLanguage(value) || "").toLowerCase();
+    return languages.find((lang) => lang.id === detected) || null;
+  };
 
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
@@ -74,6 +258,11 @@ const ParticipatoryCommentScreen = () => {
   const   bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
 
   const { speak, stop, isSpeaking } = useSpeech(); // Use SpeechProvider
+  const { selectedPlatform } = usePlatformContext();
+  const { fetchSharedComments, isConfigured } = useSharedComments();
+  const { bottom } = useSafeAreaInsets();
+  const { settings: simplifierSettings } = useSimplifierSettings();
+  const showSingleSimplify = simplifierSettings.provider === "idem";
 
   useEffect(() => {
     if (id && isMounted) {
@@ -95,21 +284,60 @@ const ParticipatoryCommentScreen = () => {
 
       // Set the proposal based on the passed id
       const foundProposal = components
-        .flatMap(component => component.proposals.edges)
-        .find(edge => edge.node.id === itemId)?.node;
+        .flatMap(component => component?.proposals?.edges || [])
+        .find(edge => edge?.node?.id === itemId)?.node;
       setProposal(foundProposal);
+      proposalRef.current = foundProposal;
     }
   }, [components, itemId]);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
- 
+
+  useEffect(() => {
+    proposalRef.current = proposal;
+  }, [proposal]);
+
+  const refreshShared = useCallback(async () => {
+    const current = proposalRef.current;
+    if (!current || !isConfigured) return;
+    const remote = await fetchSharedComments(current.id, selectedPlatform?.url);
+    const remoteHash = `${current.id}|${selectedPlatform?.url}|${remote
+      .map((c) => `${c.id}:${c.body}`)
+      .join("|")}`;
+    if (remoteHash === lastRemoteHash.current) {
+      return;
+    }
+    lastRemoteHash.current = remoteHash;
+    console.log(
+      `🧰 SharedComments: proposal=${current.id} platform=${selectedPlatform?.url} local=${current?.comments?.length || 0} shared=${remote.length}`
+    );
+    setSharedComments(remote);
+  }, [fetchSharedComments, isConfigured, selectedPlatform?.url]);
+
+  useEffect(() => {
+    refreshShared();
+  }, [selectedPlatform?.url, proposal?.id]);
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshShared();
+    }, [refreshShared])
+  );
 
 
 
   const removeHtmlTags = (text) => {
-    return text.replace(/<\/?[^>]+(>|$)/g, "");
+    if (!text) return "";
+    return text
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/p>/gi, "\n\n")
+      .replace(/<li>/gi, "• ")
+      .replace(/<\/li>/gi, "\n")
+      .replace(/<\/?[^>]+(>|$)/g, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
   };
 
   const translateText = async (text: any, languageFrom: any) => {
@@ -154,18 +382,8 @@ const ParticipatoryCommentScreen = () => {
 
   const handleTranslateComment = async (id, text) => {
     setIsTranslating(true);
-    const langCodeBody = franc(text);
-    console.log("Detected language code for comment:", langCodeBody);
-  
-    const languageMapping = {
-      'cat': 'ca',
-      'spa': 'es',
-      'eng': 'en',
-      'fra': 'fr',
-      'und': 'en'
-    };
-  
-    const detectedLang = languageMapping[langCodeBody] || 'en';
+    const detectedLang = detectLanguage(text) || "en";
+    console.log("Detected language for comment:", detectedLang);
   
     try {
       if (detectedLang !== 'en') {  
@@ -193,17 +411,8 @@ const ParticipatoryCommentScreen = () => {
 
   const handleTranslateTitleBody = async (id, title, body) => {
     setIsTranslating(true);
-    const langCodeBody = franc(body);
-    console.log("Detected language code for body:", langCodeBody);
-
-    const languageMapping = {
-      'cat': 'ca',
-      'spa': 'es',
-      'eng': 'en',
-      'und': 'en',
-    };
-
-    const detectedLang = languageMapping[langCodeBody] || 'en';
+    const detectedLang = detectLanguage(body) || "en";
+    console.log("Detected language for body:", detectedLang);
 
     try {
       console.log('Title:', title, 'Language:', detectedLang);
@@ -391,17 +600,6 @@ const handlePlayStop = (textToSpeak, description) => {
   };
 
 
-  const detectLanguage = (text) => {
-    const langCode = franc(text);
-    const languageMapping = {
-      'cat': 'ca',
-      'spa': 'es',
-      'eng': 'en',
-      'fra': 'fr',
-      'und': 'en'
-    };
-    return languageMapping[langCode] || 'und';
-  };
   const renderComment = ({ item }) => {
     const translatedText = translatedItems[item.id]?.translatedBody;
     const simplifiedText = simplifiedItems[item.id]?.simplifiedDescription;
@@ -424,36 +622,51 @@ const handlePlayStop = (textToSpeak, description) => {
     console.log(`🔄 Last Action: ${lastAction}`);
     console.log(`🟢 Final Display: ${displayText}`);
   
-    const langCodeDescription = detectLanguage(displayText);
-    const language = languages.find(lang => lang.id === langCodeDescription);
+    const commentLanguage = resolveLanguageForFlag(displayText);
   
     return (
       <View style={styles.commentContainer}>
         <View style={styles.commentHeader}>
           <Text style={styles.commentBody}>{displayText}</Text>
-          {language && <Image source={{ uri: language.flag }} style={styles.commentFlagIcon} />}
+          {commentLanguage ? (
+            <Image source={{ uri: commentLanguage.flag }} style={styles.commentFlagIcon} />
+          ) : (
+            <View style={styles.unknownFlagBadge}>
+              <Text style={styles.unknownFlagText}>?</Text>
+            </View>
+          )}
         </View>
         <Text style={styles.commentDate}>Created Date: {new Date(item.createdAt).toLocaleDateString()}</Text>
-        <View style={styles.buttonRow}>
+       <View style={styles.buttonRow}>
           <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslateComment(item.id, item.body)} accessibilityRole="button" accessibilityLabel={i18n("translate_text")}>
             <MaterialIcons name="translate" size={30} color="black" />
           </TouchableOpacity>
           <View style={styles.buttonGroup}>
-            <CustomButtonComponent
-              iconUri={b1ImageUri}
-              onPress={() => handleSimplify(item.id, 'b1', displayText)}
-              accessibilityLabel={i18n("b1button")}
-            />
-            <CustomButtonComponent
-              iconUri={a2ImageUri}
-              onPress={() => handleSimplify(item.id, 'a2', displayText)}
-              accessibilityLabel={i18n("a2button")}
-            />
-            <CustomButtonComponent
-              iconUri={a1ImageUri}
-              onPress={() => handleSimplify(item.id, 'a1', displayText)}
-              accessibilityLabel={i18n("a1button")}
-            />
+            {showSingleSimplify ? (
+              <SimplifyTextButton
+                label={i18n("aitextsimplify")}
+                onPress={() => handleSimplify(item.id, 'a2', displayText)}
+                accessibilityLabel={i18n("aitextsimplify")}
+              />
+            ) : (
+              <>
+                <CustomButtonComponent
+                  iconUri={b1ImageUri}
+                  onPress={() => handleSimplify(item.id, 'b1', displayText)}
+                  accessibilityLabel={i18n("b1button")}
+                />
+                <CustomButtonComponent
+                  iconUri={a2ImageUri}
+                  onPress={() => handleSimplify(item.id, 'a2', displayText)}
+                  accessibilityLabel={i18n("a2button")}
+                />
+                <CustomButtonComponent
+                  iconUri={a1ImageUri}
+                  onPress={() => handleSimplify(item.id, 'a1', displayText)}
+                  accessibilityLabel={i18n("a1button")}
+                />
+              </>
+            )}
           </View>
           <TouchableOpacity
             style={styles.iconButton} accessibilityLabel={i18n("start_playback")}
@@ -484,7 +697,7 @@ const handlePlayStop = (textToSpeak, description) => {
           <FeatherIcon name="chevron-left" size={36} color="#000" />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
-          <Text style={styles.headerTitle}>Comments</Text>
+          <Text style={styles.headerTitle}>{i18n("comments")}</Text>
         </View>
       </View>
                <View style={themeStyles.activityIndicatorContainer}>
@@ -497,8 +710,71 @@ const handlePlayStop = (textToSpeak, description) => {
   const title = translatedTitle || simplifiedItems[proposal.id]?.title || translatedItems[proposal.id]?.title || removeHtmlTags(proposal.title.translations[0].text);
   const description = translatedDescription || simplifiedItems[proposal.id]?.description || translatedItems[proposal.id]?.description || removeHtmlTags(proposal.body.translations[0].text);
 
-  const langCodeDescription = detectLanguage(description);
-  const language = languages.find(lang => lang.id === langCodeDescription);
+  const topicLanguage = resolveTopicLanguageForFlag(description);
+  const localComments = proposal?.comments || [];
+  const uniqueSharedComments = sharedComments.filter(
+    (sc) => !localComments.some((c) => c.id === sc.id)
+  );
+  const combinedComments = [...localComments, ...uniqueSharedComments].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+  const renderTopicHeader = () => (
+    <View style={styles.titleBubble}>
+      <View style={styles.titleContainer}>
+        <Text style={styles.title}>{title}</Text>
+        {topicLanguage ? (
+          <Image source={{ uri: topicLanguage.flag }} style={themeStyles.flagIcon} />
+        ) : (
+          <View style={styles.unknownFlagBadge}>
+            <Text style={styles.unknownFlagText}>?</Text>
+          </View>
+        )}
+      </View>
+      <Text style={styles.description}>{description}</Text>
+      <View style={styles.buttonRow}>
+        <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslateTitleBody(proposal.id, title, description)}  accessibilityRole="button" accessibilityLabel={i18n("translate_text")}>
+          <MaterialIcons name="translate" size={38} color="black" />
+        </TouchableOpacity>
+        <View style={styles.buttonGroup}>
+          {showSingleSimplify ? (
+            <SimplifyTextButton
+              label={i18n("aitextsimplify")}
+              onPress={() => handleSimplify(proposal.id, 'a2', description)}
+              accessibilityLabel={i18n("aitextsimplify")}
+            />
+          ) : (
+            <>
+              <CustomButtonComponent
+                iconUri={b1ImageUri}
+                onPress={() => handleSimplify(proposal.id, 'b1', description)}
+                accessibilityLabel={i18n("b1button")}
+              />
+              <CustomButtonComponent
+                iconUri={a2ImageUri}
+                onPress={() => handleSimplify(proposal.id, 'a2', description)}
+                accessibilityLabel={i18n("a2button")}
+              />
+              <CustomButtonComponent
+                iconUri={a1ImageUri}
+                onPress={() => handleSimplify(proposal.id, 'a1', description)}
+                accessibilityLabel={i18n("a1button")}
+              />
+            </>
+          )}
+        </View>
+        <TouchableOpacity
+          style={styles.iconButton} accessibilityLabel={i18n("start_playback")}
+          onPress={() => handlePlayStop(`${title}. ${description}`,description)}
+        >
+          <MaterialIcons
+            name={isSpeaking ? "stop-circle" : "play-circle"}
+            size={38}
+            color="black"
+          />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -512,60 +788,25 @@ const handlePlayStop = (textToSpeak, description) => {
           <FeatherIcon name="chevron-left" size={36} color="#000" />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
-          <Text style={styles.headerTitle}>Comments</Text>
-        </View>
-      </View>
-      <View style={styles.titleBubble}>
-        <View style={styles.titleContainer}>
-          <Text style={styles.title}>{title}</Text>
-          {language && <Image source={{ uri: language.flag }} style={themeStyles.flagIcon} />}
-        </View>
-        <Text style={styles.description}>{description}</Text>
-        <View style={styles.buttonRow}>
-          <TouchableOpacity style={styles.iconButton} onPress={() => handleTranslateTitleBody(proposal.id, title, description)}  accessibilityRole="button" accessibilityLabel={i18n("translate_text")}>
-            <MaterialIcons name="translate" size={38} color="black" />
-          </TouchableOpacity>
-          <View style={styles.buttonGroup}>
-            <CustomButtonComponent
-              iconUri={b1ImageUri}
-              onPress={() => handleSimplify(proposal.id, 'b1', description)}
-              accessibilityLabel={i18n("b1button")}
-            />
-            <CustomButtonComponent
-              iconUri={a2ImageUri}
-              onPress={() => handleSimplify(proposal.id, 'a2', description)}
-              accessibilityLabel={i18n("a2button")}
-            />
-            <CustomButtonComponent
-              iconUri={a1ImageUri}
-              onPress={() => handleSimplify(proposal.id, 'a1', description)}
-              accessibilityLabel={i18n("a1button")}
-            />
-          </View>
-          <TouchableOpacity
-            style={styles.iconButton} accessibilityLabel={i18n("start_playback")}
-            onPress={() => handlePlayStop(`${title}. ${description}`,description)}
-          >
-            <MaterialIcons
-              name={isSpeaking ? "stop-circle" : "play-circle"}
-              size={38}
-              color="black"
-            />
-          </TouchableOpacity>
+          <Text style={styles.headerTitle}>{i18n("comments")}</Text>
         </View>
       </View>
       <FlatList
-  data={proposal.comments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))}
-  keyExtractor={(item) => `${item.id}-${simplifiedItems[item.id]?.simplifiedBody || ''}`}
-  renderItem={renderComment}
-  contentContainerStyle={styles.listContainer}
-/>
+        style={styles.commentsList}
+        data={combinedComments}
+        keyExtractor={(item) => `${item.id}-${simplifiedItems[item.id]?.simplifiedBody || ''}`}
+        renderItem={renderComment}
+        ListHeaderComponent={renderTopicHeader}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator
+        contentContainerStyle={[styles.listContainer, { paddingBottom: Math.max(bottom, 16) + 60 }]}
+      />
 {(isTranslating || isSimplifying || loading) && (
         <View style={themeStyles.activityIndicatorContainer}>
           <ActivityIndicator size="large" color="#48cee1" />
         </View>
       )}
-      <View style={styles.footerContainer}>
+      <View style={[styles.footerContainer, { paddingBottom: Math.max(bottom, 12) }]}>
         <TouchableOpacity style={styles.publishButton} accessibilityRole="button" accessibilityLabel={i18n("publish")}onPress={() => handlePublish(proposal)}>
           <Text style={styles.publishButtonText}>Participate</Text>
         </TouchableOpacity>

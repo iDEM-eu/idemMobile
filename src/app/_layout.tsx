@@ -1,6 +1,6 @@
 // RootLayout.tsx
-import { Stack } from "expo-router";
-import { View, Text } from "react-native";
+import { Stack, router, useRouter } from "expo-router";
+import { Alert, View, Text } from "react-native";
 import { useEffect, useState, createContext, useContext } from "react";
 import { getLocales } from 'expo-localization';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -24,13 +24,14 @@ import React from "react";
 import StarFiltersContextProvider from "@context/StarFiltersContextProvider";
 import { LanguageProvider, LanguageContext } from "@context/LanguageContextProvider"; // Correct import
 import { SpeechProvider } from "@context/SpeechProvider";
+import { SimplifierContextProvider, useSimplifierSettings } from "@context/SimplifierContextProvider";
+
 export interface I18nType {
   i18n: (key: string) => string;
   locale: string;
 }
 
 export const I18nContext = createContext<I18nType | null>(null);
-
 export default function RootLayout() {
   const [appReady, setAppReady] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
@@ -71,31 +72,33 @@ export default function RootLayout() {
     return <AnimatedSplashScreen onAnimationFinish={() => setShowSplash(false)} />;
   }
   return (
-    <LanguageProvider initialLanguage={systemLanguage}>
-      <SpeechProvider>
-      <ThemeProvider>
-        <PlatformProvider>
-          <FavsContextProvider>
-            <StarFiltersContextProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <RootSiblingParent>
-                  <Animated.View style={{ flex: 1 }} entering={FadeIn}>
-                    <VoiceProvider>
-                      <OCRContextProvider>
-                        <ApolloClientProvider>
-                          <LanguageContextConsumer />
-                        </ApolloClientProvider>
-                      </OCRContextProvider>
-                    </VoiceProvider>
-                  </Animated.View>
-                </RootSiblingParent>
-              </GestureHandlerRootView>
-            </StarFiltersContextProvider>
-          </FavsContextProvider>
-        </PlatformProvider>
-      </ThemeProvider>
-      </SpeechProvider>
-    </LanguageProvider>
+    <SimplifierContextProvider>
+      <LanguageProvider initialLanguage={systemLanguage}>
+        <SpeechProvider>
+          <ThemeProvider>
+            <PlatformProvider>
+              <FavsContextProvider>
+                <StarFiltersContextProvider>
+                  <GestureHandlerRootView style={{ flex: 1 }}>
+                    <RootSiblingParent>
+                      <Animated.View style={{ flex: 1 }} entering={FadeIn}>
+                        <VoiceProvider>
+                          <OCRContextProvider>
+                            <ApolloClientProvider>
+                              <LanguageContextConsumer />
+                            </ApolloClientProvider>
+                          </OCRContextProvider>
+                        </VoiceProvider>
+                      </Animated.View>
+                    </RootSiblingParent>
+                  </GestureHandlerRootView>
+                </StarFiltersContextProvider>
+              </FavsContextProvider>
+            </PlatformProvider>
+          </ThemeProvider>
+        </SpeechProvider>
+      </LanguageProvider>
+    </SimplifierContextProvider>
   );
 }
 function LanguageContextConsumer() {
@@ -107,9 +110,53 @@ function LanguageContextConsumer() {
 
   return (
     <I18nContext.Provider value={{ i18n: i18nInstance.t.bind(i18nInstance), locale: i18nInstance.locale }}>
+      <SimplifierIntroNotice />
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
     </I18nContext.Provider>
   );
 }
+
+const SimplifierIntroNotice = () => {
+  const { i18n } = useContext(I18nContext);
+  const { settings, isLoaded, markIntroSeen } = useSimplifierSettings();
+  const nav = useRouter();
+
+  useEffect(() => {
+    console.log(
+      "[SimplifierIntro] loaded:",
+      isLoaded,
+      "introDismissed:",
+      settings.introDismissed,
+      "provider:",
+      settings.provider
+    );
+    if (!i18n || !isLoaded || settings.introDismissed) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      console.log("[SimplifierIntro] showing default simplifier dialog");
+      Alert.alert(
+        i18n("simplifier_default_dialog_title"),
+        i18n("simplifier_default_dialog_message"),
+        [
+          {
+            text: i18n("simplifier_open_settings"),
+            onPress: () => {
+              markIntroSeen();
+              nav.push("/pages/SimplifierScreen");
+            },
+          },
+          { text: i18n("simplifier_dialog_confirm"), onPress: markIntroSeen },
+        ],
+        { cancelable: true }
+      );
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [i18n, isLoaded, markIntroSeen, settings.introDismissed]);
+
+  return null;
+};

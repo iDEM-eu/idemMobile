@@ -1,0 +1,19 @@
+diff --git a/node_modules/expo-dev-menu/android/build.gradle b/node_modules/expo-dev-menu/android/build.gradle
+index cf409d4..c52b811 100644
+--- a/node_modules/expo-dev-menu/android/build.gradle
++++ b/node_modules/expo-dev-menu/android/build.gradle
+@@ -135,9 +135,11 @@ task copyAssets(type: Copy) {
+   into 'src/debug/assets'
+ }
+ 
+-project.afterEvaluate {
+-  packageDebugAssets.dependsOn copyAssets
+-  packageReleaseWithDevMenuAssets.dependsOn copyAssets
++tasks.configureEach { task ->
++  if (task.name in ['packageDebugAssets', 'mergeDebugAssets',
++                   'packageReleaseWithDevMenuAssets', 'mergeReleaseWithDevMenuAssets']) {
++    task.dependsOn copyAssets
++  }
+ }
+ 
+ repositories {

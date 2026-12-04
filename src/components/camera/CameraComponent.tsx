@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   View,
   Pressable,
@@ -13,14 +13,18 @@ import { useNavigation } from "@react-navigation/native";
 import { Camera } from "react-native-vision-camera";
 import { Ionicons } from "@expo/vector-icons";
 import { useCamera } from "@context/OCRContextProvider";
+import { I18nContext } from "@app/_layout";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 interface CameraComponentProps {
   allowNavigation: boolean;
 }
 const CameraComponent: React.FC<CameraComponentProps> = ({ allowNavigation}) => {
   const navigation = useNavigation();
+  const { i18n } = useContext(I18nContext) || {} as I18nType;
   const { width, height } = Dimensions.get("window");
   const cameraHeight = (width * 16) / 9; // for a 16:9 aspect ratio
   const [cameraActive, setCameraActive] = useState(false);
+  const { bottom } = useSafeAreaInsets();
   const handleCameraError = (e: any) => {
     console.log("Error ->", e);
   };
@@ -69,10 +73,16 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ allowNavigation}) => 
             device={backCamera}
             isActive={showCamera}
             photo={true}
+            orientation="portrait"
             onError={handleCameraError}
             onInitialized={() => setCameraActive(true)}
           />
-          <View style={cameraStyles.cameraButtonsContainer}>
+          <View
+            style={[
+              cameraStyles.cameraButtonsContainer,
+              { paddingBottom: Math.max(bottom, 12), height: 100 + Math.max(bottom, 12) },
+            ]}
+          >
             <Ionicons
               name="images-outline"
               onPress={openGallery}
@@ -123,7 +133,15 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ allowNavigation}) => 
           {photoSource !== "" && (
             <>
               <Image source={{ uri: photoSource }} style={cameraStyles.image} />
-              <View style={photoOptionStyles.buttonOptionsContainer}>
+              <View
+                style={[
+                  photoOptionStyles.buttonOptionsContainer,
+                  {
+                    paddingBottom: Math.max(bottom, 12),
+                    minHeight: 150 + Math.max(bottom, 12),
+                  },
+                ]}
+              >
                 <Pressable
                   onPress={() => {
                     resetPhotoPath();
@@ -135,7 +153,7 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ allowNavigation}) => 
                   ]}
                 >
                   <Ionicons name="reload" size={20} color="white" />
-                  <Text style={photoOptionStyles.iconText}>Re-take</Text>
+                  <Text style={photoOptionStyles.iconText}>{i18n("camera_retake")}</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => {
@@ -148,7 +166,7 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ allowNavigation}) => 
                 >
                   <Ionicons name="bookmark" size={20} color="white" />
                   <Text style={photoOptionStyles.iconText}>
-                    Use this Picture
+                    {i18n("camera_use_picture")}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -164,7 +182,7 @@ const CameraComponent: React.FC<CameraComponentProps> = ({ allowNavigation}) => 
                 >
                   <Ionicons name="images" size={20} color="white" />
                   <Text style={photoOptionStyles.iconText}>
-                    Save to Gallery
+                    {i18n("camera_save_gallery")}
                   </Text>
                 </Pressable>
               </View>
@@ -233,7 +251,6 @@ const photoOptionStyles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 1)",
     position: "absolute",
     width: "100%",
-    height: "17%",
     bottom: 0,
     paddingBottom: 10,
     paddingTop: 2,

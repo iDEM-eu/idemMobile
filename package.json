@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "scripts": {
+    "postinstall": "patch-package",
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
@@ -78,7 +79,8 @@
   },
   "devDependencies": {
     "@babel/core": "^7.24.5",
-    "@types/react-native": "^0.73.0"
+    "@types/react-native": "^0.73.0",
+    "patch-package": "^8.0.1"
   },
   "private": true
 }

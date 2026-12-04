@@ -1,5 +1,4 @@
 import React, { createContext, useState, useContext } from "react";
-import { useColorScheme } from "react-native";
 
 type Theme = "light" | "dark";
 type ToggleTheme = () => void;
@@ -16,10 +15,7 @@ export const useThemeUpdate = () => {
 };
 
 export const ThemeProvider = ({ children }: any) => {
-  const userColorScheme = useColorScheme();
-  const initialTheme: Theme = userColorScheme || "light"; 
-
-  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [theme, setTheme] = useState<Theme>("light");
 
   const toggleTheme: ToggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));

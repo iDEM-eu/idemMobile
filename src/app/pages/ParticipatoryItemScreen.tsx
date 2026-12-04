@@ -1,17 +1,20 @@
-import React, { useEffect, useState, useCallback, useContext } from 'react';
-import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, SafeAreaView, StatusBar, Image } from 'react-native';
-import { Stack, router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
+import React, { useEffect, useState, useCallback, useContext, useRef } from 'react';
+import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, SafeAreaView, StatusBar, Image, RefreshControl } from 'react-native';
+import { Stack, router, useLocalSearchParams, useNavigation, useFocusEffect } from 'expo-router';
 import useDecidimData from '@hooks/useDecidimData';
 import FeatherIcon from '@expo/vector-icons/Feather';
 import CustomButtonComponent from '@/components/screen/CustomButtonComponent';
+import SimplifyTextButton from '@/components/screen/SimplifyTextButton';
 import Colors from '@styles/Colors';
 import Constants from 'expo-constants';
 import { MaterialIcons } from '@expo/vector-icons';
 import uuid from 'react-native-uuid';
 import { useSpeech } from "@context/SpeechProvider"; // Import SpeechProvider hook
+import { useSharedComments } from "@hooks/useSharedComments";
 import caFlag from '@assets/flags/ca.png';
 import esFlag from '@assets/flags/es.png';
 import enFlag from '@assets/flags/en.png';
+import itFlag from '@assets/flags/it.png';
 import a1Image from '@assets/iconLanguages/a1.png';
 import a2Image from '@assets/iconLanguages/a2.png';
 import b1Image from '@assets/iconLanguages/b1.png';
@@ -22,10 +25,14 @@ import { participatoryItemStyles } from '@styles/ParticipatoryItemStyles';
 import { useLanguageService } from '@hooks/useLanguageService';
 import { LanguageContext } from "@context/LanguageContextProvider";
 import { I18nContext } from "@app/_layout";
+import { usePlatformContext } from "@context/PlatformContextProvider";
+import { useSimplifierSettings } from "@context/SimplifierContextProvider";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 const languages = [
   { id: 'ca', value: 'ca', label: 'Català', flag: Image.resolveAssetSource(caFlag).uri },
   { id: 'es', value: 'es', label: 'Español', flag: Image.resolveAssetSource(esFlag).uri },
   { id: 'en', value: 'en', label: 'English', flag: Image.resolveAssetSource(enFlag).uri },
+  { id: 'it', value: 'it', label: 'Italian', flag: Image.resolveAssetSource(itFlag).uri },
 ];
 
 const ParticipatoryItemScreen = () => {
@@ -43,8 +50,14 @@ const ParticipatoryItemScreen = () => {
   const [currentTextToSpeak, setCurrentTextToSpeak] = useState("");
   const [newComment, setNewComment] = useState("");
   const [localComponents, setLocalComponents] = useState([]);
+  const { fetchSharedComments, isConfigured: sharedConfigured } = useSharedComments();
+  const [sharedCounts, setSharedCounts] = useState<Record<string, number>>({});
+  const lastSharedKeyRef = useRef<string>("");
+  const isFetchingSharedRef = useRef(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const { isTranslating, isSimplifying, detectLanguage, handleTranslate, handleSimplify, simplify } = useLanguageService();
+  const { selectedPlatform } = usePlatformContext();
 
   const a1ImageUri = Image.resolveAssetSource(a1Image).uri;
   const a2ImageUri = Image.resolveAssetSource(a2Image).uri;
@@ -52,6 +65,9 @@ const ParticipatoryItemScreen = () => {
   const bannerImageUri = Image.resolveAssetSource(bannerImage).uri;
   const styles = participatoryItemStyles();
   const { language } = useContext(LanguageContext);
+  const { bottom } = useSafeAreaInsets();
+  const { settings: simplifierSettings } = useSimplifierSettings();
+  const showSingleSimplify = simplifierSettings.provider === "idem";
   useEffect(() => {
     if (id) {
       getParticipatoryProcessComponents(id);
@@ -64,11 +80,54 @@ const ParticipatoryItemScreen = () => {
     }
   }, [components]);
 
+  const refreshSharedCounts = useCallback(
+    async (inputComponents?: any[]) => {
+      if (!sharedConfigured) return;
+      const list = inputComponents ?? components;
+      if (!list.length) return;
+      if (isFetchingSharedRef.current) return;
+      isFetchingSharedRef.current = true;
+
+      try {
+        const map: Record<string, number> = {};
+        for (const component of list) {
+          for (const edge of component?.proposals?.edges || []) {
+            const pid = edge?.node?.id;
+            if (!pid) continue;
+            const localIds = new Set((edge?.node?.comments || []).map((c: any) => c.id));
+            const shared = await fetchSharedComments(pid, selectedPlatform?.url);
+            const uniqueShared = shared.filter((c) => !localIds.has(c.id));
+            map[pid] = uniqueShared.length;
+          }
+        }
+        setSharedCounts(map);
+      } finally {
+        isFetchingSharedRef.current = false;
+      }
+    },
+    [components, fetchSharedComments, selectedPlatform?.url, sharedConfigured]
+  );
+
+  useEffect(() => {
+    refreshSharedCounts(components);
+  }, [components, selectedPlatform?.url, refreshSharedCounts]);
+
+  // Refresh when returning to this screen so counts/comments stay in sync after posting
   useFocusEffect(
     useCallback(() => {
-      if (id) {
-        getParticipatoryProcessComponents(id);
-      }
+      let cancelled = false;
+      let inProgress = false;
+      const refresh = async () => {
+        if (!id || cancelled || inProgress) return;
+        inProgress = true;
+        await getParticipatoryProcessComponents(id, true);
+        await refreshSharedCounts();
+        inProgress = false;
+      };
+      refresh();
+      return () => {
+        cancelled = true;
+      };
     }, [id])
   );
 
@@ -141,7 +200,7 @@ const handlePlayStop = (textToSpeak, description) => {
       translatedItem.translatedBody ||
       removeHtmlTags(node?.body?.translations?.[0]?.text) ||
       "No description available";
-    const commentCount = node?.comments?.length || 0;
+    const commentCount = (node?.comments?.length || 0) + (sharedCounts[node.id] || 0);
 
     const detectedLanguage = detectLanguage(description);
     const languagefind = languages.find(lang => lang.id === detectedLanguage);
@@ -162,21 +221,31 @@ const handlePlayStop = (textToSpeak, description) => {
             <MaterialIcons name="translate" size={38} color="black" />
           </TouchableOpacity>
           <View style={styles.buttonGroup}>
-            <CustomButtonComponent
-              iconUri={b1ImageUri}
-              onPress={() => handleSimplify(node.id, 'b1', description, setSimplifiedItems)}
-              accessibilityLabel={i18n("b1button")}
-            />
-            <CustomButtonComponent
-              iconUri={a2ImageUri}
-              onPress={() => handleSimplify(node.id, 'a2', description, setSimplifiedItems)}
-              accessibilityLabel={i18n("a2button")}
-            />
-            <CustomButtonComponent
-              iconUri={a1ImageUri}
-              onPress={() => handleSimplify(node.id, 'a1', description, setSimplifiedItems)}
-              accessibilityLabel={i18n("a1button")}
-            />
+            {showSingleSimplify ? (
+              <SimplifyTextButton
+                label={i18n("aitextsimplify")}
+                onPress={() => handleSimplify(node.id, 'a2', description, setSimplifiedItems)}
+                accessibilityLabel={i18n("aitextsimplify")}
+              />
+            ) : (
+              <>
+                <CustomButtonComponent
+                  iconUri={b1ImageUri}
+                  onPress={() => handleSimplify(node.id, 'b1', description, setSimplifiedItems)}
+                  accessibilityLabel={i18n("b1button")}
+                />
+                <CustomButtonComponent
+                  iconUri={a2ImageUri}
+                  onPress={() => handleSimplify(node.id, 'a2', description, setSimplifiedItems)}
+                  accessibilityLabel={i18n("a2button")}
+                />
+                <CustomButtonComponent
+                  iconUri={a1ImageUri}
+                  onPress={() => handleSimplify(node.id, 'a1', description, setSimplifiedItems)}
+                  accessibilityLabel={i18n("a1button")}
+                />
+              </>
+            )}
           </View>
          {/* Pass detected language */}
           <TouchableOpacity
@@ -211,14 +280,32 @@ const handlePlayStop = (textToSpeak, description) => {
           <FeatherIcon name="chevron-left" size={36} color="#000" />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
-          <Text style={[styles.headerTitle,{color:themeColors.text}]}>Let's Participate</Text>
+          <Text style={[styles.headerTitle,{color:themeColors.text}]}>{i18n("lets_participate")}</Text>
         </View>
       </View>
       <FlatList
-        data={localComponents[0]?.proposals?.edges || []}
+        data={(localComponents[0]?.proposals?.edges || []).filter(edge => edge?.node)}
         keyExtractor={(item) => item.node.id}
         renderItem={renderItem}
-        contentContainerStyle={styles.listContainer}
+        contentContainerStyle={[styles.listContainer, { paddingBottom: Math.max(bottom, 16) + 24 }]}
+        showsVerticalScrollIndicator
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              try {
+                if (id) {
+                  await getParticipatoryProcessComponents(id);
+                }
+                await refreshSharedCounts();
+              } finally {
+                setRefreshing(false);
+              }
+            }}
+            tintColor="#48cee1"
+          />
+        }
       />
       {(loading || isSimplifying || isTranslating) && (
         <View style={styles.activityIndicatorOverlay}>
