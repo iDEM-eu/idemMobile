@@ -77,12 +77,12 @@ export const useCapitoService = () => {
       const url = "https://auth.capito.eu/oauth/token";
       const data = new URLSearchParams({
         grant_type: "password",
-        username: "j.oflaherty@mac.ie",
-        password: "MACltd1",
+        username: "",
+        password: "",
         audience: "https://api.capito.ai",
         scope:
           "read:simplification:me:v2 read:purchases:me:v2 update:purchases:me:v2 read:shop:v2",
-        client_id: "Q3Qa1dnsHJIIPwRxcMfWHMFpAz1tXxv8",
+        client_id: "",
       });
 
       const response = await axios.post(url, data.toString(), {
